@@ -29,8 +29,25 @@
 #dbDialog #dbPages{margin:10px 0}
 @media(max-width:580px){#dbDialog .dbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#dbDialog header strong{width:100%}#dbDialog .dbLine{grid-template-columns:45px 1fr 1fr 55px;font-size:11px}#dbBar button,#dbDialog button{font-size:11px;padding:5px}#dbDialog section{padding:10px}#dbBar{gap:3px}}
 #liveNav,#liveHelp,.liveMode #replayPanel>.replayNav:not(#liveNav),.liveMode #replayPanel .studyFoot,.liveMode #pveControls,.liveMode #libEditNote,.liveMode .localLibraryActions,.liveMode #openRecord,.liveMode #copyRecord,.liveMode .recordCard>.hint,.liveMode #stepBtn{display:none!important}
-.liveMode #liveNav{display:grid!important;grid-template-columns:repeat(3,1fr) 1.3fr;gap:4px}
-.liveMode #liveJump:enabled{color:white;background:#126950;border-color:#126950}
+.liveMode #liveNav{display:grid!important;grid-template-columns:1.5fr 1fr 1fr 1.5fr;gap:4px}
+#liveMatches,.liveMode #liveReturn[hidden],.liveMode #liveImport[hidden]{display:none!important}
+.liveMode #liveHome,.liveMode #liveReturn{font:inherit;color:var(--accent);background:none;border:0;padding:2px;cursor:pointer}
+.liveMode #liveHome:disabled{opacity:.45}
+.liveMode .recordCard #libComment:not(.hidden):has(+ #liveMatches>div){display:none!important}
+.liveMode #libComment:not(.hidden)+#liveMatches:not(:empty){display:block!important;min-width:0}
+.liveMode #liveMatches:has(>div){flex:1 1 auto;min-height:88px;height:155px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:7px}
+#liveMatches>div,#liveMatches>button{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 7px;font:11px/1.4 system-ui;color:var(--muted)}
+#liveMatches>div{position:sticky;top:0;background:var(--panel)}
+#liveMatches button{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:0}
+#liveMatches>button{width:100%;border-top:1px solid var(--line);color:var(--text);font-size:12px;text-align:left;padding:6px;overflow-wrap:anywhere}
+#liveMatches>button[aria-current=true]{box-shadow:inset 3px 0 #126950;background:#eff7f1;color:#126950}
+#liveMatches>button:hover,#liveMatches>button:focus-visible,#liveMatches>button.liveEnd{background:#e7f3ed;color:#126950}
+#liveMatches>button.liveEnd{justify-content:center;border:0;border-radius:6px;padding:4px}
+#liveMatches small,#dbDialog .dbMatch>span{white-space:nowrap;color:#126950}
+#dbDialog button.dbMatch{width:100%;text-align:left;background:white;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:10px}
+#dbDialog button.dbMatch:hover{background:var(--soft)}
+@media(max-height:650px),(max-width:580px){.liveMode #liveMatches:has(>div){height:94px;min-height:76px}}
+.liveMode #liveBack:enabled,.liveMode #liveJump:enabled{color:white;background:#126950;border-color:#126950}
 .liveMode #liveHelp{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px;justify-content:space-between;font-size:11px;color:var(--muted)}
 #liveImport{font:inherit;background:transparent;color:var(--accent);border:0;cursor:pointer;padding:2px}
 #liveImport:disabled{display:none}

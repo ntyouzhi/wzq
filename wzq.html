@@ -21,7 +21,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-a26df7f8aa1ad922">
+<meta name="wzq-build" content="room-cb8e4454ef564408">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -958,7 +958,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-a26df7f8aa1ad922","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-cb8e4454ef564408","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   const expectedWorkerURL=new URL('./wzq-isolation-sw.js',location.href).href;
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
@@ -1352,8 +1352,25 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 #dbDialog #dbPages{margin:10px 0}
 @media(max-width:580px){#dbDialog .dbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#dbDialog header strong{width:100%}#dbDialog .dbLine{grid-template-columns:45px 1fr 1fr 55px;font-size:11px}#dbBar button,#dbDialog button{font-size:11px;padding:5px}#dbDialog section{padding:10px}#dbBar{gap:3px}}
 #liveNav,#liveHelp,.liveMode #replayPanel>.replayNav:not(#liveNav),.liveMode #replayPanel .studyFoot,.liveMode #pveControls,.liveMode #libEditNote,.liveMode .localLibraryActions,.liveMode #openRecord,.liveMode #copyRecord,.liveMode .recordCard>.hint,.liveMode #stepBtn{display:none!important}
-.liveMode #liveNav{display:grid!important;grid-template-columns:repeat(3,1fr) 1.3fr;gap:4px}
-.liveMode #liveJump:enabled{color:white;background:#126950;border-color:#126950}
+.liveMode #liveNav{display:grid!important;grid-template-columns:1.5fr 1fr 1fr 1.5fr;gap:4px}
+#liveMatches,.liveMode #liveReturn[hidden],.liveMode #liveImport[hidden]{display:none!important}
+.liveMode #liveHome,.liveMode #liveReturn{font:inherit;color:var(--accent);background:none;border:0;padding:2px;cursor:pointer}
+.liveMode #liveHome:disabled{opacity:.45}
+.liveMode .recordCard #libComment:not(.hidden):has(+ #liveMatches>div){display:none!important}
+.liveMode #libComment:not(.hidden)+#liveMatches:not(:empty){display:block!important;min-width:0}
+.liveMode #liveMatches:has(>div){flex:1 1 auto;min-height:88px;height:155px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:7px}
+#liveMatches>div,#liveMatches>button{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 7px;font:11px/1.4 system-ui;color:var(--muted)}
+#liveMatches>div{position:sticky;top:0;background:var(--panel)}
+#liveMatches button{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:0}
+#liveMatches>button{width:100%;border-top:1px solid var(--line);color:var(--text);font-size:12px;text-align:left;padding:6px;overflow-wrap:anywhere}
+#liveMatches>button[aria-current=true]{box-shadow:inset 3px 0 #126950;background:#eff7f1;color:#126950}
+#liveMatches>button:hover,#liveMatches>button:focus-visible,#liveMatches>button.liveEnd{background:#e7f3ed;color:#126950}
+#liveMatches>button.liveEnd{justify-content:center;border:0;border-radius:6px;padding:4px}
+#liveMatches small,#dbDialog .dbMatch>span{white-space:nowrap;color:#126950}
+#dbDialog button.dbMatch{width:100%;text-align:left;background:white;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:10px}
+#dbDialog button.dbMatch:hover{background:var(--soft)}
+@media(max-height:650px),(max-width:580px){.liveMode #liveMatches:has(>div){height:94px;min-height:76px}}
+.liveMode #liveBack:enabled,.liveMode #liveJump:enabled{color:white;background:#126950;border-color:#126950}
 .liveMode #liveHelp{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px;justify-content:space-between;font-size:11px;color:var(--muted)}
 #liveImport{font:inherit;background:transparent;color:var(--accent);border:0;cursor:pointer;padding:2px}
 #liveImport:disabled{display:none}
@@ -5406,7 +5423,7 @@ return async({data:q})=>{
   try{
     if(type==='search')recent=serial;
     await ready('moves');
-    if(!['search','advance'].includes(type)||Object.values(q.filters||{}).some(Boolean))await ready('games');
+    if(!['search','advance','previous'].includes(type)||Object.values(q.filters||{}).some(Boolean))await ready('games');
     if(type==='search'){
       if(recent!==serial)return;
       const r=db.search(q,filters(q.filters));
@@ -5419,14 +5436,22 @@ return async({data:q})=>{
           if(recent===serial)send({type:'info',games:sample.map(describe)});
         }catch(e){if(recent===serial)send({type:'info',error:e.message})}
       }
+    }else if(type==='previous'){
+      const moves=q.moves.slice(),allow=filters(q.filters);
+      while(moves.length){
+        moves.pop();
+        if(!moves.length||db.search({moves,strict:q.strict},allow).rows.filter(r=>r.i>=0).length>1)break;
+      }
+      send({cursor:moves.length});
     }else if(type==='advance'){
       // A transposition may add games at any later ply. Re-query each position.
       const moves=q.moves.slice(),path=[],allow=filters(q.filters);
       let terminal=false;
       while(moves.length<=225){
         const choices=db.search({moves,strict:q.strict},allow).rows.filter(r=>r.i>=0);
-        if(choices.length!==1){terminal=!choices.length;break}
-        const i=choices[0].i;
+        const chosen=!path.length&&choices.length>1?choices.find(r=>r.i===q.first):null;
+        if(!chosen&&choices.length!==1){terminal=!choices.length;break}
+        const i=(chosen||choices[0]).i;
         if(moves.includes(i))throw Error('实战路线包含重复坐标');
         moves.push(i);path.push(i);
       }
@@ -5480,7 +5505,7 @@ function setupLive(){
   function ask(type,args={}){
     pending={type,serial:++serial,...args};
     if(type==='search')queryId=serial;
-    if(type!=='advance'&&busy){busy=false;controls()}
+    if(type!=='advance'&&type!=='previous'&&busy){busy=false;controls()}
     if(local){local({data:pending});return}
     try{
       if(!worker){
@@ -5500,11 +5525,18 @@ function setupLive(){
   const comment=$('libComment');
   const nav=document.createElement('div');
   nav.id='liveNav';nav.className='replayNav';
-  nav.innerHTML='<button id="liveHome">开头</button><button id="livePrev">上一步</button><button id="liveNext">下一步</button><button id="liveJump" title="沿唯一续着走到下个分叉或终局（End）">到分叉</button>';
+  nav.innerHTML='<button id="liveBack">到上一分叉</button><button id="livePrev">上一步</button><button id="liveNext">下一步</button><button id="liveJump" title="沿已选路线或唯一续着走到下一分叉或终局（End）">到下一分叉</button>';
   $('replayPanel').append(nav);
   const help=document.createElement('div');
-  help.id='liveHelp';help.innerHTML='<span id="liveHint"></span><button id="liveImport" title="从对战研究复制当前盘面，不改动原棋谱">带入研究局面</button>';
+  help.id='liveHelp';help.innerHTML='<button id="liveHome">开头</button><span id="liveHint"></span><button id="liveImport" title="从对战研究复制当前盘面，不改动原棋谱">带入研究局面</button>';
   $('replayPanel').after(help);
+  const matches=node('div','');matches.id='liveMatches';comment.after(matches);
+  const back=button('返回原局面',()=>{
+    const origin=pinned.origin;
+    pinned=null;resume(origin);draw();
+  });
+  back.id='liveReturn';back.hidden=true;help.append(back);
+  const atEnd=()=>selected()&&state.history.length===pinned.moves.length;
   function hold(){
     const {board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,mode}=state;
     return {position:{board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,mode,...copyOutcome(state)},
@@ -5543,7 +5575,7 @@ function setupLive(){
     resume(study);study=null;layout();draw();savePositionNow();
   }
   function setNote(value){
-    note=value;
+    matches.replaceChildren();note=value;
     if(active&&comment.value!==note){comment.value=note;comment.scrollTop=0}
   }
   function describeGame(g){
@@ -5554,13 +5586,35 @@ function setupLive(){
   function selected(){
     return pinned&&libBook===pinned.book&&state.history.length<=pinned.moves.length&&state.history.every((h,j)=>h.i===pinned.moves[j]);
   }
+  function shortName(name){
+    const parts=String(name).split(' / ');
+    return parts.find(p=>/[\u3400-\u9fff]/.test(p))||parts[0];
+  }
   function annotate(games){
-    if(selected())return setNote(describeGame(pinned.game));
+    if(atEnd())return setNote(describeGame(pinned.game));
     if(!result?.total)return setNote('当前局面没有匹配的实战。');
     if(!games?.length)return setNote('共 '+result.total+' 局 · 正在读取对局资料…');
-    if(result.total===1)return setNote(describeGame(games[0]));
+    if(result.total===1){
+      setNote(describeGame(games[0]));
+      if(games[0].length>state.history.length){
+        const end=button('查看终局 · '+games[0].length+' 手',()=>ask('game',{hit:games[0].hit}));
+        end.className='liveEnd';matches.append(end);
+      }
+      return;
+    }
     const pairs=games.map(g=>'黑 '+g.black+'  /  白 '+g.white+' · '+g.result);
-    setNote('匹配 '+result.total+' 局 · '+(result.total>games.length?'列出前 '+games.length+' 局，点“对局”查看全部':'黑白双方')+'\n'+pairs.join('\n'));
+    setNote(pairs.join('\n'));
+    const head=node('div','点选看终局');
+    head.append(button('全部 '+result.total.toLocaleString()+' 局 ›',()=>{next=null;page=0;show('List')}));
+    matches.append(head);
+    for(const g of games){
+      const row=button('',()=>ask('game',{hit:g.hit}));
+      if(selected()&&pinned.game.id===g.id)row.setAttribute('aria-current','true');
+      row.append(node('span','黑 '+shortName(g.black)+'  /  白 '+shortName(g.white)),node('small',g.result+' · '+g.length+'手'));
+      row.title=[g.black,g.white,g.event,g.date||g.year,g.result].filter(Boolean).join(' · ');
+      matches.append(row);
+    }
+    matches.scrollTop=0;
   }
   function unique(){
     const rows=result?.rows.filter(r=>r.i>=0)||[];
@@ -5571,24 +5625,36 @@ function setupLive(){
     const n=state.history.length,locked=busy||!!routePreview,one=unique()!==null;
     const forward=n<studyRecord().length,game=selected();
     $('liveHome').disabled=$('livePrev').disabled=locked||!n;
-    $('liveNext').disabled=locked||(!forward&&!one);
-    $('liveJump').disabled=locked||!one;
-    text('liveJump',busy?'推进中…':'到分叉');
+    $('liveNext').disabled=locked||atEnd()||(!forward&&!one);
+    $('liveBack').disabled=locked||!n||!result;
+    $('liveJump').disabled=locked||!canAdvance();
+    back.hidden=!selected();back.disabled=locked;
+    $('liveImport').hidden=!!selected();
     const count=result?.rows.filter(r=>r.i>=0).length;
-    text('liveHint',busy?'正在沿唯一续着推进':!result?'正在查询':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+' 种续着 · 点棋盘选择');
+    text('liveHint',busy?'正在查找分叉':atEnd()?'已到终局':!result?'正在查询':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+(canAdvance()?' 种续着 · 可沿原谱前进':' 种续着 · 点棋盘选择'));
     text('compactPlayLabel','实战棋谱');
-    if(!state.over)els.status.textContent=result?.total&&!count?'实战终局 · 共 '+n+' 手':(game?'实战回放':'实战检索')+' · '+(state.turn===BLACK?'黑':'白')+'方第 '+(n+1)+' 手';
+    if(!state.over)els.status.textContent=atEnd()||result?.total&&!count?'实战终局 · 共 '+n+' 手':(game?'实战回放':'实战检索')+' · '+(state.turn===BLACK?'黑':'白')+'方第 '+(n+1)+' 手';
   }
   function step(){
-    if(busy||routePreview)return;
+    if(busy||routePreview||atEnd())return;
     const n=state.history.length;
     if(n<studyRecord().length)return jumpReplay(n+1);
     const i=unique();if(i!==null)placeStone(i);
   }
-  function advance(){
-    if(busy||unique()===null||routePreview)return;
+  function canAdvance(){
+    if(atEnd())return false;
+    const first=studyRecord()[state.history.length]?.i;
+    return unique()!==null||result?.rows.some(r=>r.i===first);
+  }
+  function previous(){
+    if(busy||routePreview||!result||!state.history.length)return;
     busy=true;controls();
-    ask('advance',{moves:state.history.map(h=>h.i),strict:$('dbStrict').checked,filters});
+    ask('previous',{moves:state.history.map(h=>h.i),strict:$('dbStrict').checked,filters});
+  }
+  function advance(){
+    if(busy||!canAdvance()||routePreview)return;
+    busy=true;controls();
+    ask('advance',{first:studyRecord()[state.history.length]?.i,moves:state.history.map(h=>h.i),strict:$('dbStrict').checked,filters});
   }
   function land(d){
     busy=false;
@@ -5602,6 +5668,7 @@ function setupLive(){
     }
     toast('已到第 '+end+' 手 · '+(d.terminal?'终局':'请选择后续分支'),2200);
   }
+  bind('liveBack',previous);
   bind('liveHome',()=>jumpReplay(0));
   bind('livePrev',()=>jumpReplay(state.history.length-1));
   bind('liveNext',step);bind('liveJump',advance);
@@ -5614,6 +5681,7 @@ function setupLive(){
     if(!active||dialog.open||e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||
        e.target.closest('input,textarea,select,[contenteditable="true"]')||document.querySelector('dialog[open]')||
        !$('settingsModal').classList.contains('hidden')||routePreview)return;
+    if(e.key==='PageUp'){e.preventDefault();if(!e.repeat)previous();return}
     if(e.key==='End'||e.key==='ArrowRight'||(e.key==='Enter'&&!e.target.closest('button,a,summary'))){
       e.preventDefault();if(!e.repeat)e.key==='End'?advance():step();
     }
@@ -5630,14 +5698,14 @@ function setupLive(){
     if(state.history.some((h,j)=>h.color!==1+j%2)||state.turn!==1+moves.length%2){
       fail('仅支持黑先、黑白交替的实战局面');return;
     }
-    setNote(selected()?describeGame(pinned.game):'正在匹配当前局面…');
+    setNote(atEnd()?describeGame(pinned.game):'正在匹配当前局面…');
     message('正在匹配实战…');
     timer=setTimeout(()=>ask('search',{moves,strict:$('dbStrict').checked,filters,withNames:true}),40);
   }
   function paint(){
     if(!active)return;
     refresh();controls();
-    if(!result||routePreview||scanMarks?.length||analysisRoute?.length||state.over)return;
+    if(atEnd()||!result||routePreview||scanMarks?.length||analysisRoute?.length||state.over)return;
     ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
     const top=result.rows.find(r=>r.i>=0);
     for(const row of result.rows){
@@ -5690,7 +5758,7 @@ function setupLive(){
     if(!active)return;
     if(d.type==='info'){
       if(d.serial===queryId&&result){
-        if(d.error&&!selected())setNote('对局资料读取失败，请点“对局”重试');
+        if(d.error&&!atEnd())setNote('对局资料读取失败，请点“对局”重试');
         else annotate(d.games);
       }
       return;
@@ -5699,6 +5767,10 @@ function setupLive(){
     if(d.type==='advance'&&!d.error){land(d);return}
 
     if(d.error){fail(d.error);return}
+    if(d.type==='previous'){
+      busy=false;jumpReplay(d.cursor);
+      toast(d.cursor?'上一分叉 · 第 '+d.cursor+' 手':'已到开头');return;
+    }
     if(d.type==='search'){
       result=d;annotate(d.games);stats();draw();
       if(dialog.open&&tab==='List')list();
@@ -5708,21 +5780,21 @@ function setupLive(){
       text('dbTrends',d.trends);
       const root=$('dbGames');root.replaceChildren();
       for(const g of d.list){
-        const line=node('div',''),info=node('div',g.black+' vs '+g.white+' · '+g.result+' · '+g.length+' 手');line.className='dbMatch';
+        const info=node('div',g.black+' vs '+g.white+' · '+g.result+' · '+g.length+' 手');
         info.append(node('small',[g.date||g.year||'',g.event,g.round?'第 '+g.round+' 轮':'',g.rule,g.opening].filter(Boolean).join(' · ')));
-        line.append(info,button('回放',()=>ask('game',{hit:g.hit})));root.append(line);
+        const row=button('',()=>ask('game',{hit:g.hit}));
+        row.className='dbMatch';row.append(info,node('span','看终局 ›'));root.append(row);
       }
       if(!d.total)root.append(node('p','无匹配对局'));
     }else if(d.type==='game'){
-      if(!dialog.open||tab!=='List')return;
+      if(dialog.open&&tab!=='List')return;
       const g=d.game,book=RenLibReader.fromRecord(d.moves.map((i,j)=>({i,color:j%2+1})),1+d.moves.length%2);
       const note=[g.black+'（黑） vs '+g.white+'（白）',g.event,g.round?'轮次 '+g.round:'',g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.rule+' · '+g.opening+' · '+g.result,g.source+' · '+g.id,g.comment].filter(Boolean).join('\n');
       book.root.comment=book.moveNodes.at(-1).comment=note;book.stats.comments=2;
-      const n=state.history.length;
-      pinned={book,game:g,moves:d.moves};
+      pinned={book,game:g,moves:d.moves,origin:hold()};
       dialog.close();state.rule=/^Gomoku/i.test(g.rule)?'standard':'renju';openLibBook(book,g.black+' — '+g.white);
-      if(n)selectLibNode(book.moveNodes[n-1]);
-      toast('已定位第 '+n+' 手 · '+g.black+' vs '+g.white+' · '+g.result,3800);
+      selectLibNode(book.moveNodes.at(-1));
+      toast('终局 · '+g.length+' 手 · '+g.black+' vs '+g.white+' · '+g.result,3800);
     }
   }
   bind('renjuOnline',()=>{

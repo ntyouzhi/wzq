@@ -53,6 +53,14 @@ const choose=async(n,strict=false)=>run('advance',{moves:moves.slice(0,n),strict
 const atFork=await choose(6);
 assert.equal(atFork.path.length,0);
 assert.equal(atFork.terminal,false);
+const previous=async(n,filters={})=>(await run('previous',{moves:moves.slice(0,n),strict:false,filters})).cursor;
+assert.equal(await previous(1),0);
+assert.equal(await previous(45,filters),0);
+const prior=await previous(45);
+assert.ok(prior>0&&prior<25);
+const forward=await run('advance',{moves:moves.slice(0,prior),first:moves[prior],filters:{}});
+assert.deepEqual([...forward.path],moves.slice(prior));
+assert.equal(await previous(14),await previous(13));
 const before=await choose(13);
 assert.deepEqual([...before.path],moves.slice(13,14));
 assert.equal(before.terminal,false);
@@ -66,6 +74,12 @@ assert.equal(info.games[0].id,'renjunet:71434');
 assert.ok(info.games[0].white.includes('中村茂'));
 const many=await run('search',{moves:moves.slice(0,6),filters:{},withNames:true});
 assert.equal(many.games.length,4);
+for(const g of many.games){
+  const game=await run('game',{hit:g.hit});
+  assert.equal(game.moves.length,g.length);
+  assert.equal(game.game.id,g.id);
+  assert.deepEqual([...game.moves].slice(0,6).map((i,j)=>i*2+j%2).sort(),moves.slice(0,6).map((i,j)=>i*2+j%2).sort());
+}
 assert.equal((await run('search',{moves:[0],filters:{},withNames:true})).games.length,0);
 
 
