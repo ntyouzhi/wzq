@@ -21,7 +21,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-7388e54797a731f3">
+<meta name="wzq-build" content="room-b405cfa5436db1fe">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -958,7 +958,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-7388e54797a731f3","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-b405cfa5436db1fe","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   const expectedWorkerURL=new URL('./wzq-isolation-sw.js',location.href).href;
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
@@ -2215,7 +2215,7 @@ function getAIWorker() {
   let geo = { size: 0, pad: 0, cell: 0 };
 
   /* ---------------- 打谱回放与路线预览 ---------------- */
-  let replayRecord = null, replayEndTurn = BLACK, replayEndState = null;
+  let replayRecord = null, replayEndTurn = BLACK, replayEndState = null, modeStudySnapshot = null;
   // Loaded libraries have their own tree; replay remains a linear view of the
   // selected variation. Imported labels never enter engine analysis arrays.
   let libBook=null,libCursor=null,libLine=[],libView='comment',libOpenSerial=0;
@@ -4773,6 +4773,14 @@ function renderAnalysis(info) {
     const targetMode = b.dataset.mode;
     if(targetMode===state.mode)return;
     cancelAIWork();
+    if(targetMode==='quiz'&&typeof capturePositionSnapshot==='function'){
+      savePositionNow();modeStudySnapshot=capturePositionSnapshot();
+      try{localStorage.setItem('gomoku_study_before_quiz_v1',JSON.stringify(modeStudySnapshot));}catch(e){}
+    }
+    if(targetMode==='pve'&&state.mode==='quiz'&&typeof restorePositionSnapshot==='function'){
+      const saved=modeStudySnapshot||readStoredPosition('gomoku_study_before_quiz_v1');
+      if(saved&&restorePositionSnapshot(saved))return;
+    }
     if (researchSnapshot) researchSnapshot = null;
     if(targetMode==='quiz')state.pveRule=state.rule;else if(state.mode==='quiz')state.rule=state.pveRule||state.rule;
     state.mode = targetMode;
