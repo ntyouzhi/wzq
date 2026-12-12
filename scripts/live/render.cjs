@@ -16,7 +16,7 @@ module.exports=function render(html,version,admin=false){
       .replace(/    \}else if\(type==='batch'\)[\s\S]*?(?=  \}catch\(e\))/,'    }\n');
   }
   const search="function createSearch(baseURL,postMessage){\nconst version='"+version+"';\n"+read('live/core.js')+'\n'+worker+'\n}\n';
-  const openings=admin?read('renju-openings.cjs').split('module.exports=')[0]:'';
+  const openings=read('renju-openings.cjs').split('module.exports=')[0];
   return html.replace(/<!-- LIVE_PANEL -->[\s\S]*?<!-- END_LIVE_PANEL -->/,()=> '<!-- LIVE_PANEL -->\n'+panel+'<!-- END_LIVE_PANEL -->')
     .replace(/  \/\* LIVE_APP \*\/[\s\S]*?  \/\* END_LIVE_APP \*\//,()=> '  /* LIVE_APP */\n  var livePaint=(()=>{\n'+openings+search+ui+'\nreturn setupLive();})();\n  /* END_LIVE_APP */');
 };

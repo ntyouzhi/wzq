@@ -1,5 +1,5 @@
 
-let db,meta,matches=[],last,queues={},recent=-1;
+let openingData,openingQuery,db,meta,matches=[],last,queues={},recent=-1;
 async function load(name){
   const r=await fetch(new URL(name+'.bin?v='+version,baseURL));
   if(!r.ok)throw Error('数据请求失败 '+r.status);
@@ -8,16 +8,12 @@ async function load(name){
 function ready(name){
   if(!queues[name])queues[name]=load(name).then(async r=>{
     if(name==='moves')db=database(new Uint8Array(await r.arrayBuffer()));
+    else if(name==='openings')openingData=await r.json();
     else meta=await r.json();
   }).catch(e=>{delete queues[name];throw e});
   return queues[name];
 }
-function describe(hit){
-  const k=hit>>3,[id,b,w,e,year,r,o,round,start,end,date,comment,source]=meta.data[k],t=meta.text;
-  return {id,hit,black:t[b],white:t[w],event:t[e],year,rule:t[r],opening:t[o],round:t[round],start:t[start],end:t[end],date,comment,source,
-    result:['黑胜','和棋','白胜','未知'][db.score(k)],length:db.line(k).length};
-}
-
+const describe=hit=>describeHit(db,meta,hit);
 function filters(f){
   if(!Object.values(f).some(Boolean))return ()=>true;
   const keys=Object.fromEntries(['player','event','rule','opening'].map(a=>[a,f[a]?new Set(meta.text.flatMap((s,i)=>s.toLowerCase().includes(f[a].toLowerCase())?[i]:[])):null]));
@@ -29,16 +25,32 @@ function filters(f){
 return async({data:q})=>{
   const {serial,type}=q,send=x=>postMessage({serial,type,...x});
   try{
-    if(type==='search')recent=serial;
-    await ready('moves');
-    if(!['search','advance','previous'].includes(type)||Object.values(q.filters||{}).some(Boolean))await ready('games');
+    if(type==='search'){
+      recent=serial;
+      if(q.quick&&q.moves.length===3&&!Object.values(q.filters||{}).some(Boolean)&&!db){
+        try{await ready('openings')}catch{/* Older deployments can still use the full database. */}
+        if(recent!==serial)return;
+        const record=openingData?.positions[[...q.moves,+!!q.strict].join(',')];
+        if(record){
+          const [results,rows,hits]=record;
+          openingQuery=q;matches=[];last=3;
+          send({results,total:results.reduce((a,b)=>a+b,0),
+            rows:rows.map(([i,count,...scores])=>({i,count,scores})),
+            games:hits.map(hit=>({...openingData.games[hit>>3],hit}))});
+          return;
+        }
+      }
+    }
+    const needGames=!['search','advance','previous'].includes(type)||Object.values(q.filters||{}).some(Boolean);
+    if(needGames)await Promise.all([ready('moves'),ready('games')]);
+    else await ready('moves');
     if(type==='names'){
       const values=col=>[...new Set(meta.data.map(r=>meta.text[r[col]]))];
       send({lists:{dbNames:[...new Set([...values(1),...values(2)])],dbEvents:values(3),dbRules:values(5)}});
     }else if(type==='search'){
       if(recent!==serial)return;
       const r=db.search(q,filters(q.filters));
-      matches=r.hits;last=q.moves.length;
+      openingQuery=null;matches=r.hits;last=q.moves.length;
       const sample=matches.slice(0,4);
       send({rows:r.rows,total:matches.length,results:r.results,games:q.withNames&&meta?sample.map(describe):undefined});
       if(q.withNames&&!meta&&sample.length){
@@ -51,6 +63,7 @@ return async({data:q})=>{
       const moves=q.moves.slice(),allow=filters(q.filters);
       while(moves.length){
         moves.pop();
+        if(q.openingFloor&&moves.length<3)break;
         if(!moves.length||db.search({moves,strict:q.strict},allow).rows.filter(r=>r.i>=0).length>1)break;
       }
       send({cursor:moves.length});
@@ -68,6 +81,7 @@ return async({data:q})=>{
       }
       send({path,terminal});
     }else if(type==='page'){
+      if(openingQuery){matches=db.search(openingQuery).hits;openingQuery=null}
       const hits=q.next==null?matches:matches.filter(h=>(maps[h&7][db.line(h>>3)[last]]??-1)===q.next);
       const rank=(cols,year=false)=>{
         const counts=new Map();

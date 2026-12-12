@@ -139,6 +139,24 @@ function setupLive(){
     }
     matches.scrollTop=0;
   }
+  // Before move three only use the standard diagrams. Free placement stays available.
+  function openingGuide(moves){
+    const n=moves.length,rows=[];
+    if(!n)rows.push({i:112,mark:'天元'});
+    else if(moves[0]===112){
+      const radius=n===1?1:2;
+      for(let x=-radius;x<=radius;x++)for(let y=-radius;y<=radius;y++){
+        const i=112+x+15*y;
+        if(moves.includes(i))continue;
+        const mark=n===1?(x&&y?'斜':'直'):classify([...moves,i])?.name;
+        if(mark)rows.push({i,mark});
+      }
+    }
+    const hint=['首手落天元 H8','第二手选直指或斜指','第三手确定开局'][n];
+    result={guide:true,rows,hint:rows.length?hint:'请继续落子'};
+    message(result.hint+' · 满三手查实战');
+    setNote(rows.length?'标准开局 · '+hint+'\n落满三手后显示实战续着和对局名单。':'自由局面 · 落满三手后开始检索实战。');
+  }
   function unique(){
     const rows=result?.rows.filter(r=>r.i>=0)||[];
     return rows.length===1?rows[0].i:null;
@@ -154,9 +172,9 @@ function setupLive(){
     back.hidden=!selected();back.disabled=locked;
     $('liveImport').hidden=!!selected();
     const count=result?.rows.filter(r=>r.i>=0).length;
-    text('liveHint',busy?'正在查找分叉':atEnd()?'已到终局':!result?'正在查询':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+(canAdvance()?' 种续着 · 可沿原谱前进':' 种续着 · 点棋盘选择'));
+    text('liveHint',busy?'正在查找分叉':result?.guide?result.hint:atEnd()?'已到终局':!result?'正在查询':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+(canAdvance()?' 种续着 · 可沿原谱前进':' 种续着 · 点棋盘选择'));
     text('compactPlayLabel','实战棋谱');
-    if(!state.over)els.status.textContent=atEnd()||result?.total&&!count?'实战终局 · 共 '+n+' 手':(game?'实战回放':'实战检索')+' · '+(state.turn===BLACK?'黑':'白')+'方第 '+(n+1)+' 手';
+    if(!state.over)els.status.textContent=atEnd()||result?.total&&!count?'实战终局 · 共 '+n+' 手':(result?.guide?'选择开局':game?'实战回放':'实战检索')+' · '+(state.turn===BLACK?'黑':'白')+'方第 '+(n+1)+' 手';
   }
   function step(){
     if(busy||routePreview||atEnd())return;
@@ -171,11 +189,13 @@ function setupLive(){
   }
   function previous(){
     if(busy||routePreview||!result||!state.history.length)return;
+    if(state.history.length<=3)return jumpReplay(state.history.length-1);
     busy=true;controls();
-    ask('previous',{moves:state.history.map(h=>h.i),strict:$('dbStrict').checked,filters});
+    ask('previous',{openingFloor:true,moves:state.history.map(h=>h.i),strict:$('dbStrict').checked,filters});
   }
   function advance(){
     if(busy||!canAdvance()||routePreview)return;
+    if(result.guide)return step();
     busy=true;controls();
     ask('advance',{first:studyRecord()[state.history.length]?.i,moves:state.history.map(h=>h.i),strict:$('dbStrict').checked,filters});
   }
@@ -218,12 +238,15 @@ function setupLive(){
     if(!force&&key===stamp)return;
     serial++;queryId=0;busy=false;stamp=key;result=null;next=null;page=0;clearTimeout(timer);
     $('dbRows').replaceChildren();$('dbGames').replaceChildren();text('dbPage','');text('dbTrends','');
+    $('dbShowList').disabled=$('dbTabList').disabled=moves.length<3;
     if(state.history.some((h,j)=>h.color!==1+j%2)||state.turn!==1+moves.length%2){
       fail('仅支持黑先、黑白交替的实战局面');return;
     }
-    setNote(atEnd()?describeGame(pinned.game):'正在匹配当前局面…');
-    message('正在匹配实战…');
-    timer=setTimeout(()=>ask('search',{moves,strict:$('dbStrict').checked,filters,withNames:true}),40);
+    if(moves.length<3){openingGuide(moves);return}
+    const opening=moves.length===3&&classify(moves);
+    setNote(atEnd()?describeGame(pinned.game):opening?opening.name+' · 正在读取开局资料…':'正在匹配当前局面…');
+    message(opening?opening.name+' · 正在读取开局资料…':'正在匹配实战…');
+    timer=setTimeout(()=>ask('search',{moves,quick:!!opening,strict:$('dbStrict').checked,filters,withNames:true}),opening?0:40);
   }
   function paint(){
     if(!active)return;
@@ -233,19 +256,21 @@ function setupLive(){
     const top=result.rows.find(r=>r.i>=0);
     for(const row of result.rows){
       const i=row.i;if(i<0||state.board[i])continue;
-      const x=px(i%15),y=py(Math.floor(i/15)),s=String(row.count);
+      const x=px(i%15),y=py(Math.floor(i/15)),s=row.mark||String(row.count);
       ctx.beginPath();ctx.arc(x,y,geo.cell*.42,0,2*Math.PI);
-      ctx.fillStyle=row===top?'#09634f':'#fffdf2';ctx.fill();ctx.strokeStyle='#156852';ctx.lineWidth=1;ctx.stroke();
-      ctx.fillStyle=row===top?'white':'#155744';
-      ctx.font='bold '+Math.max(7,Math.floor(geo.cell*Math.min(.43,1.18/s.length)))+'px Arial';
+      ctx.fillStyle=(!result.guide||result.rows.length===1)&&row===top?'#09634f':'#fffdf2';ctx.fill();ctx.strokeStyle='#156852';ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle=(!result.guide||result.rows.length===1)&&row===top?'white':'#155744';
+      ctx.font='bold '+Math.max(7,Math.floor(geo.cell*Math.min(.43,(row.mark ? .76 : 1.18)/s.length)))+'px Arial';
       ctx.fillText(s,x,y+.5,geo.cell*.76);
     }
     ctx.restore();
   }
   function stats(){
     if(!result)return;
+    if(result.guide){message(result.hint+' · 满三手查实战');return}
     const {rows,total,results}=result;
-    message(label()+' · '+total.toLocaleString()+' 局 · '+scores(results));
+    const opening=state.history.length===3&&classify(state.history);
+    message((opening?opening.name+' · ':'')+label()+' · '+total.toLocaleString()+' 局 · '+scores(results));
     const root=$('dbRows');root.replaceChildren();
     if(!total)root.append(node('p','没有匹配对局。可退一手、取消严格手顺或重置筛选。'));
     for(const row of rows){
@@ -261,7 +286,7 @@ function setupLive(){
     }
   }
   function list(){
-    if(!result)return;
+    if(!result||result.guide)return;
     $('dbNext').disabled=$('dbPrev').disabled=true;
     $('dbGames').replaceChildren();text('dbPage','读取对局资料…');text('dbTrends','');
     ask('page',{offset:page*30,next});

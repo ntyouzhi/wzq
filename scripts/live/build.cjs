@@ -1,6 +1,6 @@
 const fs=require('fs'),zlib=require('zlib'),crypto=require('crypto');
 const {classify}=require('../renju-openings.cjs');
-const {canonical,parseMoves,database}=require('./core');
+const {canonical,parseMoves,database,describeHit}=require('./core');
 const dest='pages-release/live/';
 fs.mkdirSync(dest,{recursive:true});
 const hashes={
@@ -50,8 +50,24 @@ function pack(name,b){
   digest.update(zipped);fs.writeFileSync(dest+name,zipped);
   console.log(name,zipped.length);
 }
-pack('moves.bin',Buffer.concat(chunks));
+const all=Buffer.concat(chunks);
+pack('moves.bin',all);
 pack('games.bin',Buffer.from(JSON.stringify({text,data})));
+// Keep every orientation: symmetric openings can break ties differently in search().
+const db=database(all),index={positions:{},games:{}};
+for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+  if(!dx&&!dy)continue;
+  for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++){
+    const moves=[112,112+dx+15*dy,112+x+15*y];
+    if(!classify(moves))continue;
+    for(const strict of [false,true]){
+      const {hits,results,rows}=db.search({moves,strict}),sample=hits.slice(0,4);
+      index.positions[[...moves,+strict].join(',')]=[results,rows.map(r=>[r.i,r.count,...r.scores]),sample];
+      for(const h of sample)index.games[h>>3]=describeHit(db,{text,data},h);
+    }
+  }
+}
+pack('openings.bin',Buffer.from(JSON.stringify(index)));
 const version=digest.digest('hex').slice(0,16);
 console.log('Games',data.length,version);
 module.exports=version;

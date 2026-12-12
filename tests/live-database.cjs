@@ -20,12 +20,14 @@ assert.doesNotMatch(html,/dbTabAdd|dbNew|dbEntry|dbBatch|dbFull|renjuDownload|re
 assert.ok(!fs.readdirSync('pages-release').some(f=>/\.lib$|admin-local/i.test(f)));
 const admin=require('../scripts/live/render.cjs')(html,'test',true);
 assert.match(admin,/dbTabAdd/);
+const requests=[];
 let respond;
 function init(page){
   const fn=page.slice(page.indexOf('function createSearch('),page.indexOf('function setupLive()'));
   const env={URL,Uint8Array,Response,DecompressionStream,fetch:async url=>{
+    requests.push(url.pathname);
     assert.equal(url.origin,'https://code.ntcyz.cn');
-    assert.match(url.pathname,/^\/wzq\/live\/(moves|games)\.bin$/);
+    assert.match(url.pathname,/^\/wzq\/live\/(moves|games|openings)\.bin$/);
     return new Response(fs.readFileSync('pages-release/live/'+url.pathname.split('/').pop()));
   }};
   const factory=vm.runInNewContext('('+fn+')',env);
@@ -43,6 +45,24 @@ async function run(type,args){
   assert.ok(result);assert.ok(!result.error,result.error);return result;
 }
 (async()=>{
+ const packed=fs.readFileSync('pages-release/live/openings.bin');
+ const index=JSON.parse(zlib.gunzipSync(packed));
+ assert.equal(Object.keys(index.positions).length,368);
+ assert.ok(packed.length<bytes.length/10);
+ const opening=moves.slice(0,3);
+ for(const strict of [false,true])for(const t of maps){
+   const line=opening.map(i=>t[i]),actual=await run('search',{moves:line,quick:true,strict,filters:{},withNames:true});
+   const expected=db.search({moves:line,strict});
+   assert.deepEqual(JSON.parse(JSON.stringify(actual.rows)),expected.rows);
+   assert.deepEqual(Array.from(actual.games,g=>g.hit),expected.hits.slice(0,4));
+   assert.equal(actual.total,expected.hits.length);
+ }
+ assert.deepEqual(requests,['/wzq/live/openings.bin','/wzq/live/openings.bin']);
+ const preview=await run('search',{moves:opening,quick:true,filters:{},withNames:true});
+ const list=await run('page',{offset:0,next:null});
+ assert.equal(list.total,preview.total);
+ assert.equal(list.list[0].id,preview.games[0].id);
+ assert.equal((await run('previous',{moves:opening,openingFloor:true,filters:{}})).cursor,2);
  const filters={player:'祁观',from:'2017',to:'2017',opening:'丘月',event:'World Championship'};
  await run('search',{moves,filters});
  const p=await run('page',{offset:0,next:-1});

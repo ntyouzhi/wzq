@@ -45,4 +45,10 @@ function database(bytes){
   }
   return {search,line,score:k=>bytes[offsets[k]+1],count:offsets.length};
 }
-if(typeof module!=='undefined')module.exports={database,maps,parseMoves,notation,canonical};
+function describeHit(db,meta,hit){
+  const k=hit>>3,[id,b,w,e,year,r,o,round,start,end,date,comment,source]=meta.data[k],t=meta.text;
+  return {id,hit,black:t[b],white:t[w],event:t[e],year,rule:t[r],opening:t[o],round:t[round],start:t[start],end:t[end],date,comment,source,
+    result:['黑胜','和棋','白胜','未知'][db.score(k)],length:db.line(k).length};
+}
+
+if(typeof module!=='undefined')module.exports={database,describeHit,maps,parseMoves,notation,canonical};
