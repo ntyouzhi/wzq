@@ -31,7 +31,7 @@ return async({data:q})=>{
   try{
     if(type==='search')recent=serial;
     await ready('moves');
-    if(type!=='search'||Object.values(q.filters||{}).some(Boolean))await ready('games');
+    if(!['search','advance'].includes(type)||Object.values(q.filters||{}).some(Boolean))await ready('games');
     if(type==='names'){
       const values=col=>[...new Set(meta.data.map(r=>meta.text[r[col]]))];
       send({lists:{dbNames:[...new Set([...values(1),...values(2)])],dbEvents:values(3),dbRules:values(5)}});
@@ -39,7 +39,26 @@ return async({data:q})=>{
       if(recent!==serial)return;
       const r=db.search(q,filters(q.filters));
       matches=r.hits;last=q.moves.length;
-      send({rows:r.rows,total:matches.length,results:r.results});
+      const sample=matches.slice(0,4);
+      send({rows:r.rows,total:matches.length,results:r.results,games:q.withNames&&meta?sample.map(describe):undefined});
+      if(q.withNames&&!meta&&sample.length){
+        try{
+          await ready('games');
+          if(recent===serial)send({type:'info',games:sample.map(describe)});
+        }catch(e){if(recent===serial)send({type:'info',error:e.message})}
+      }
+    }else if(type==='advance'){
+      // A transposition may add games at any later ply. Re-query each position.
+      const moves=q.moves.slice(),path=[],allow=filters(q.filters);
+      let terminal=false;
+      while(moves.length<=225){
+        const choices=db.search({moves,strict:q.strict},allow).rows.filter(r=>r.i>=0);
+        if(choices.length!==1){terminal=!choices.length;break}
+        const i=choices[0].i;
+        if(moves.includes(i))throw Error('实战路线包含重复坐标');
+        moves.push(i);path.push(i);
+      }
+      send({path,terminal});
     }else if(type==='page'){
       const hits=q.next==null?matches:matches.filter(h=>(maps[h&7][db.line(h>>3)[last]]??-1)===q.next);
       const rank=(cols,year=false)=>{

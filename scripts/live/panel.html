@@ -28,6 +28,18 @@
 #dbDialog summary{cursor:pointer;color:var(--green);padding:6px 0}
 #dbDialog #dbPages{margin:10px 0}
 @media(max-width:580px){#dbDialog .dbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#dbDialog header strong{width:100%}#dbDialog .dbLine{grid-template-columns:45px 1fr 1fr 55px;font-size:11px}#dbBar button,#dbDialog button{font-size:11px;padding:5px}#dbDialog section{padding:10px}#dbBar{gap:3px}}
+#liveNav,#liveHelp,.liveMode #replayPanel>.replayNav:not(#liveNav),.liveMode #replayPanel .studyFoot,.liveMode #pveControls,.liveMode #libEditNote,.liveMode .localLibraryActions,.liveMode #openRecord,.liveMode #copyRecord,.liveMode .recordCard>.hint,.liveMode #stepBtn{display:none!important}
+.liveMode #liveNav{display:grid!important;grid-template-columns:repeat(3,1fr) 1.3fr;gap:4px}
+.liveMode #liveJump:enabled{color:white;background:#126950;border-color:#126950}
+.liveMode #liveHelp{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px;justify-content:space-between;font-size:11px;color:var(--muted)}
+#liveImport{font:inherit;background:transparent;color:var(--accent);border:0;cursor:pointer;padding:2px}
+#liveImport:disabled{display:none}
+.liveMode .recordCard .codeBtns{grid-template-columns:repeat(2,1fr)!important}
+.liveMode .recordCard #libComment{flex:1 1 auto;min-height:72px;max-height:230px;height:130px;line-height:1.55;cursor:text}
+.liveMode .recordCard #libComment:not(.hidden){display:block}
+.liveMode #modeSeg [data-mode=pve]{background:transparent;box-shadow:none;color:inherit}
+@media(max-width:580px),(max-height:650px){.liveMode .recordCard #libComment{min-height:50px;height:65px}.liveMode #liveHelp{font-size:10px}}
+
 </style>
 <dialog id="dbDialog" aria-label="实战棋谱库">
 <header><strong>实战棋谱库</strong><button id="dbTabStats">后续变化</button><button id="dbTabList">对局列表</button><button id="dbTabAdd">录入</button><button id="dbClose">返回棋盘</button></header>

@@ -49,6 +49,26 @@ async function run(type,args){
  const match=p.list.find(g=>g.id==='renjunet:71434');assert.ok(match);assert.equal(match.result,'黑胜');
  assert.ok(match.white.includes('中村茂'));
  assert.equal(notation((await run('game',{hit:match.hit})).moves),notation(moves));
+const choose=async(n,strict=false)=>run('advance',{moves:moves.slice(0,n),strict,filters:{}});
+const atFork=await choose(6);
+assert.equal(atFork.path.length,0);
+assert.equal(atFork.terminal,false);
+const before=await choose(13);
+assert.deepEqual([...before.path],moves.slice(13,14));
+assert.equal(before.terminal,false);
+const tail=await choose(25);
+assert.deepEqual([...tail.path],moves.slice(25));
+assert.equal(tail.terminal,true);
+assert.equal((await choose(45)).path.length,0);
+await run('search',{moves:moves.slice(0,30),filters:{},withNames:true});
+const info=await run('search',{moves:moves.slice(0,30),filters:{},withNames:true});
+assert.equal(info.games[0].id,'renjunet:71434');
+assert.ok(info.games[0].white.includes('中村茂'));
+const many=await run('search',{moves:moves.slice(0,6),filters:{},withNames:true});
+assert.equal(many.games.length,4);
+assert.equal((await run('search',{moves:[0],filters:{},withNames:true})).games.length,0);
+
+
  handle=init(admin);
  assert.ok((await run('batch',{lines:[moves,moves]})).errors.length>=2);
  assert.equal((await run('batch',{lines:[[0,1,2,3]]})).errors.length,0);

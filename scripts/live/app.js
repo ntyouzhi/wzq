@@ -13,7 +13,7 @@ function setupLive(){
   const scores=r=>'黑胜 '+r[0]+' · 和 '+r[1]+' · 白胜 '+r[2]+(r[3]?' · 未知 '+r[3]:'');
   function message(s){text('dbMessage',s);text('dbSummary',s)}
   function fail(s){
-    clearTimeout(timer);message(s+' · 点击重试');result=null;
+    busy=false;clearTimeout(timer);setNote(s);message(s+' · 点击重试');result=null;
     $('dbRows').replaceChildren();$('dbGames').replaceChildren();text('dbEntryMsg',s);
   }
   const sourceBase=new URL('./live/',document.baseURI).href;
@@ -27,6 +27,8 @@ function setupLive(){
   }
   function ask(type,args={}){
     pending={type,serial:++serial,...args};
+    if(type==='search')queryId=serial;
+    if(type!=='advance'&&busy){busy=false;controls()}
     if(local){local({data:pending});return}
     try{
       if(!worker){
@@ -41,27 +43,148 @@ function setupLive(){
     }catch{fallback()}
   }
 
-  function closeLive(){
-    active=false;bar.hidden=true;stamp='';serial++;clearTimeout(timer);result=null;
-    if(dialog.open)dialog.close();
-    $('renjuOnline').setAttribute('aria-pressed','false');layout();draw();
+  // Keep the research tree, local-library context and unsaved input separate.
+  let study=null,browse=null,pinned=null,note='',busy=false,queryId=0;
+  const comment=$('libComment');
+  const nav=document.createElement('div');
+  nav.id='liveNav';nav.className='replayNav';
+  nav.innerHTML='<button id="liveHome">开头</button><button id="livePrev">上一步</button><button id="liveNext">下一步</button><button id="liveJump" title="沿唯一续着走到下个分叉或终局（End）">到分叉</button>';
+  $('replayPanel').append(nav);
+  const help=document.createElement('div');
+  help.id='liveHelp';help.innerHTML='<span id="liveHint"></span><button id="liveImport" title="从对战研究复制当前盘面，不改动原棋谱">带入研究局面</button>';
+  $('replayPanel').after(help);
+  function hold(){
+    const {board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,mode}=state;
+    return {position:{board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,mode,...copyOutcome(state)},
+      libBook,libCursor,libLine,libView,replayRecord,replayEndTurn,replayEndState,transformUndoStack,clearBackup,
+      localGameContext,localTreeContext,researchSnapshot,codeDirty,code:$('posCode').value,recordPage,recordHistoryKey};
   }
+  function resume(saved){
+    Object.assign(state,saved.position);
+    state.aiPaused=!!state.aiMask;state.thinking=false;state.version++;
+    ({libBook,libCursor,libLine,libView,replayRecord,replayEndTurn,replayEndState,transformUndoStack,clearBackup,
+      localGameContext,localTreeContext,researchSnapshot,codeDirty,recordPage,recordHistoryKey}=saved);
+    $('posCode').value=saved.code;hover=null;hideWinBanner();syncUI();
+  }
+  function enterLive(){
+    cancelAIWork();resetAnalyzer();savePositionNow();study=hold();
+    localTreeRequest++;localTreeBusy=false;localGameContext=null;localTreeContext=null;
+    active=true;bar.hidden=false;document.body.classList.add('liveMode');
+    $('renjuOnline').setAttribute('aria-pressed','true');
+    comment.readOnly=true;comment.placeholder='实战对局信息';comment.setAttribute('aria-label','当前分支的实战对局');
+    $('liveImport').disabled=!study.position.history.length;
+    if(browse)resume(browse);
+    else{
+      researchSnapshot=null;clearBackup=null;state.score={black:0,white:0};state.aiMask=0;
+      state.rule='renju';libView='comment';loadPositionFromCode('');
+    }
+    layout();draw();
+  }
+  function closeLive(){
+    if(!active)return;
+    cancelAIWork();resetAnalyzer();browse=hold();
+    active=false;bar.hidden=true;stamp='';serial++;queryId=0;clearTimeout(timer);result=null;busy=false;
+    if(dialog.open)dialog.close();
+    document.body.classList.remove('liveMode');
+    $('renjuOnline').setAttribute('aria-pressed','false');
+    comment.readOnly=false;comment.placeholder='暂无注释，直接输入即可自动保存';comment.setAttribute('aria-label','当前棋谱节点的注释');
+    resume(study);study=null;layout();draw();savePositionNow();
+  }
+  function setNote(value){
+    note=value;
+    if(active&&comment.value!==note){comment.value=note;comment.scrollTop=0}
+  }
+  function describeGame(g){
+    return ['黑方：'+g.black,'白方：'+g.white,[g.event,g.round?'第 '+g.round+' 轮':''].filter(Boolean).join(' · '),
+      [g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.opening,g.rule,g.result,g.length+' 手'].filter(Boolean).join(' · '),
+      [g.source,g.id].join(' · '),g.comment].filter(Boolean).join('\n');
+  }
+  function selected(){
+    return pinned&&libBook===pinned.book&&state.history.length<=pinned.moves.length&&state.history.every((h,j)=>h.i===pinned.moves[j]);
+  }
+  function annotate(games){
+    if(selected())return setNote(describeGame(pinned.game));
+    if(!result?.total)return setNote('当前局面没有匹配的实战。');
+    if(!games?.length)return setNote('共 '+result.total+' 局 · 正在读取对局资料…');
+    if(result.total===1)return setNote(describeGame(games[0]));
+    const pairs=games.map(g=>'黑 '+g.black+'  /  白 '+g.white+' · '+g.result);
+    setNote('匹配 '+result.total+' 局 · '+(result.total>games.length?'列出前 '+games.length+' 局，点“对局”查看全部':'黑白双方')+'\n'+pairs.join('\n'));
+  }
+  function unique(){
+    const rows=result?.rows.filter(r=>r.i>=0)||[];
+    return rows.length===1?rows[0].i:null;
+  }
+  function controls(){
+    if(!active)return;
+    const n=state.history.length,locked=busy||!!routePreview,one=unique()!==null;
+    const forward=n<studyRecord().length,game=selected();
+    $('liveHome').disabled=$('livePrev').disabled=locked||!n;
+    $('liveNext').disabled=locked||(!forward&&!one);
+    $('liveJump').disabled=locked||!one;
+    text('liveJump',busy?'推进中…':'到分叉');
+    const count=result?.rows.filter(r=>r.i>=0).length;
+    text('liveHint',busy?'正在沿唯一续着推进':!result?'正在查询':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+' 种续着 · 点棋盘选择');
+    text('compactPlayLabel','实战棋谱');
+    if(!state.over)els.status.textContent=result?.total&&!count?'实战终局 · 共 '+n+' 手':(game?'实战回放':'实战检索')+' · '+(state.turn===BLACK?'黑':'白')+'方第 '+(n+1)+' 手';
+  }
+  function step(){
+    if(busy||routePreview)return;
+    const n=state.history.length;
+    if(n<studyRecord().length)return jumpReplay(n+1);
+    const i=unique();if(i!==null)placeStone(i);
+  }
+  function advance(){
+    if(busy||unique()===null||routePreview)return;
+    busy=true;controls();
+    ask('advance',{moves:state.history.map(h=>h.i),strict:$('dbStrict').checked,filters});
+  }
+  function land(d){
+    busy=false;
+    if(!d.path.length){controls();return}
+    const end=state.history.length+d.path.length;
+    const line=studyRecord();
+    if(d.path.every((i,j)=>line[state.history.length+j]?.i===i))jumpReplay(end);
+    else{
+      const code=state.history.map(h=>pt(h.i)).join('')+d.path.map(pt).join('');
+      pinned=null;loadPositionFromCode(code);
+    }
+    toast('已到第 '+end+' 手 · '+(d.terminal?'终局':'请选择后续分支'),2200);
+  }
+  bind('liveHome',()=>jumpReplay(0));
+  bind('livePrev',()=>jumpReplay(state.history.length-1));
+  bind('liveNext',step);bind('liveJump',advance);
+  bind('liveImport',()=>{
+    const h=study.position.history;
+    if(h.some((m,i)=>m.color!==i%2+1)||study.position.turn!==h.length%2+1)return toast('仅可带入黑先交替的局面');
+    pinned=null;libView='comment';loadPositionFromCode(h.map(m=>pt(m.i)).join(''));
+  });
+  document.addEventListener('keydown',e=>{
+    if(!active||dialog.open||e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||
+       e.target.closest('input,textarea,select,[contenteditable="true"]')||document.querySelector('dialog[open]')||
+       !$('settingsModal').classList.contains('hidden')||routePreview)return;
+    if(e.key==='End'||e.key==='ArrowRight'||(e.key==='Enter'&&!e.target.closest('button,a,summary'))){
+      e.preventDefault();if(!e.repeat)e.key==='End'?advance():step();
+    }
+  },true);
+
+
   function refresh(force=false){
     if(!active)return;
     if(state.mode==='quiz'){closeLive();return}
     const moves=state.history.map(h=>h.i),key=moves.join(',')+'/'+state.turn+'/'+state.version;
     if(!force&&key===stamp)return;
-    serial++;stamp=key;result=null;next=null;page=0;clearTimeout(timer);
+    serial++;queryId=0;busy=false;stamp=key;result=null;next=null;page=0;clearTimeout(timer);
     $('dbRows').replaceChildren();$('dbGames').replaceChildren();text('dbPage','');text('dbTrends','');
     if(state.history.some((h,j)=>h.color!==1+j%2)||state.turn!==1+moves.length%2){
       fail('仅支持黑先、黑白交替的实战局面');return;
     }
+    setNote(selected()?describeGame(pinned.game):'正在匹配当前局面…');
     message('正在匹配实战…');
-    timer=setTimeout(()=>ask('search',{moves,strict:$('dbStrict').checked,filters}),40);
+    timer=setTimeout(()=>ask('search',{moves,strict:$('dbStrict').checked,filters,withNames:true}),40);
   }
   function paint(){
     if(!active)return;
-    refresh();
+    refresh();controls();
     if(!result||routePreview||scanMarks?.length||analysisRoute?.length||state.over)return;
     ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
     const top=result.rows.find(r=>r.i>=0);
@@ -114,11 +237,20 @@ function setupLive(){
     else if(result)stats();
   }
   function receive(d){
-    if(d.serial!==serial||!active)return;
+    if(!active)return;
+    if(d.type==='info'){
+      if(d.serial===queryId&&result){
+        if(d.error&&!selected())setNote('对局资料读取失败，请点“对局”重试');
+        else annotate(d.games);
+      }
+      return;
+    }
+    if(d.serial!==serial)return;
+    if(d.type==='advance'&&!d.error){land(d);return}
 
     if(d.error){fail(d.error);return}
     if(d.type==='search'){
-      result=d;stats();draw();
+      result=d;annotate(d.games);stats();draw();
       if(dialog.open&&tab==='List')list();
       if(dialog.open&&tab==='Add')ask('names');
     }else if(d.type==='names'){
@@ -140,6 +272,7 @@ function setupLive(){
       const note=[g.black+'（黑） vs '+g.white+'（白）',g.event,g.round?'轮次 '+g.round:'',g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.rule+' · '+g.opening+' · '+g.result,g.source+' · '+g.id,g.comment].filter(Boolean).join('\n');
       book.root.comment=book.moveNodes.at(-1).comment=note;book.stats.comments=2;
       const n=state.history.length;
+      pinned={book,game:g,moves:d.moves};
       dialog.close();state.rule=/^Gomoku/i.test(g.rule)?'standard':'renju';openLibBook(book,g.black+' — '+g.white);
       if(n)selectLibNode(book.moveNodes[n-1]);
       toast('已定位第 '+n+' 手 · '+g.black+' vs '+g.white+' · '+g.result,3800);
@@ -209,23 +342,24 @@ function setupLive(){
   bind('renjuOnline',()=>{
     if(active){if(!result)refresh(true);show('Stats');return}
     if(state.mode==='quiz')els.modeSeg.querySelector('[data-mode="pve"]').click();
-    cancelAIWork();state.aiPaused=!!state.aiMask;resetAnalyzer();active=true;bar.hidden=false;
-    $('renjuOnline').setAttribute('aria-pressed','true');syncUI();layout();refresh(true);draw();
+    enterLive();
   });
   els.modeSeg.addEventListener('click',e=>{if(active&&e.target.closest('[data-mode]'))closeLive()},true);
   bind('dbExit',closeLive);bind('dbClose',()=>dialog.close());
-  dialog.onclose=()=>{if(active&&result){serial++;stats()}};
+  dialog.onclose=()=>{if(active&&result){if(!busy)serial++;stats()}};
   bind('dbSummary',()=>{if(!result)refresh(true);show('Stats')});
   bind('dbShowList',()=>{next=null;page=0;show('List')});bind('dbNew',()=>show('Add'));
   for(const t of ['Stats','List','Add'])bind('dbTab'+t,()=>show(t));
   bind('dbPrev',()=>{if(page){page--;list()}});bind('dbNext',()=>{page++;list()});
   bind('dbAll',()=>{next=null;page=0;list()});
-  $('dbStrict').onchange=()=>{refresh(true);draw()};
+  $('dbStrict').onchange=()=>{pinned=null;refresh(true);draw()};
   $('dbFilterForm').onsubmit=e=>{
     e.preventDefault();const f=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));
     if(f.from&&f.to&&f.from>f.to)return toast('起始年份应早于或等于截止年份');
-    filters=f;refresh(true);draw();
+    filters=f;pinned=null;refresh(true);draw();
   };
-  bind('dbReset',()=>{$('dbFilterForm').reset();filters={};refresh(true);draw()});
+  bind('dbReset',()=>{$('dbFilterForm').reset();filters={};pinned=null;refresh(true);draw()});
+  paint.active=()=>active;
+  paint.note=()=>note;
   return paint;
 }
