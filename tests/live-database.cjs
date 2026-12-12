@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict'),fs=require('fs'),zlib=require('zlib'),vm=require('vm');
+const {database,parseMoves,notation,canonical,maps}=require('../scripts/live/core');
+const moves=parseMoves('H8H7G9F9I8G8E10I7J7F7F6H6G7I9G5H9I10E8E7D8F8D6D7H10J5J8G11H5G6K6K7H4H3G12I12L7L10J12E11F10I11H11H13G13J6');
+const bytes=fs.readFileSync('pages-release/live/moves.bin'),db=database(zlib.gunzipSync(bytes));
+assert.ok(db.count>=110963);
+assert.throws(()=>parseMoves('A1A1'));assert.throws(()=>parseMoves('B16'));
+const data=JSON.parse(zlib.gunzipSync(fs.readFileSync('pages-release/live/games.bin')));
+assert.equal(db.count,data.data.length);
+const original=k=>data.data[k][0].startsWith('renjunet:');
+assert.equal(db.search({moves:[]},original).hits.length,110963);
+for(const t of maps){
+  const rotated=moves.map(i=>t[i]);assert.equal(canonical(rotated),canonical(moves));
+  const six=rotated.slice(0,6),r=db.search({moves:six},original);
+  assert.equal(r.hits.length,234);assert.equal(db.search({moves:six,strict:true},original).hits.length,17);
+  assert.deepEqual(r.rows.map(x=>[x.i,x.count]),[[t[moves[6]],202],[t[parseMoves('I6')[0]],32]]);
+  assert.equal(db.search({moves:rotated.slice(0,10)},original).hits.length,207);
+}
+const env={location:{search:''},Uint8Array,Response,DecompressionStream,fetch:async url=>new Response(fs.readFileSync('pages-release/live/'+url))};
+vm.runInNewContext(fs.readFileSync('pages-release/live/search.js','utf8'),env);
+let serial=0;
+async function run(type,args){
+  let result;env.postMessage=x=>result=x;
+  await env.onmessage({data:{serial:++serial,type,...args}});
+  assert.ok(result);assert.ok(!result.error,result.error);return result;
+}
+(async()=>{
+ const filters={player:'祁观',from:'2017',to:'2017',opening:'丘月',event:'World Championship'};
+ await run('search',{moves,filters});
+ const p=await run('page',{offset:0,next:-1});
+ const match=p.list.find(g=>g.id==='renjunet:71434');assert.ok(match);assert.equal(match.result,'黑胜');
+ assert.ok(match.white.includes('中村茂'));
+ assert.equal(notation((await run('game',{hit:match.hit})).moves),notation(moves));
+ assert.ok((await run('batch',{lines:[moves,moves]})).errors.length>=2);
+ assert.equal((await run('batch',{lines:[[0,1,2,3]]})).errors.length,0);
+ assert.ok((await run('duplicate',{moves})).game);
+ console.log('PASS: live games, all symmetries, transpositions, strict sequence, statistics, filters, terminal game replay and duplicates');
+})().catch(e=>{console.error(e);process.exitCode=1});

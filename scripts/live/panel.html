@@ -1,0 +1,77 @@
+<style>
+#dbBar,#dbDialog{--green:#126950;--ink:#203d36;--soft:#e7f3ed;--line:#d8e6df;font:13px/1.5 "Microsoft YaHei",sans-serif;color:var(--ink)}
+#dbBar{display:flex;align-items:center;gap:5px;flex:none;margin:0 0 5px}
+#dbBar[hidden],#dbDialog [hidden]{display:none!important}
+#dbBar button,#dbDialog button,#dbDialog a{font:inherit;border-radius:7px;background:var(--soft);border:1px solid var(--line);color:var(--green);cursor:pointer;padding:6px 10px;text-decoration:none}
+#dbBar button{padding:4px 8px;white-space:nowrap;font-size:12px}
+#dbBar #dbSummary{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;text-align:left}
+#dbBar #dbSummary,#dbDialog .dbPrimary,#dbDialog button[aria-pressed=true],#modeSeg #renjuOnline[aria-pressed=true]{background:#126950;color:white}
+#dbBar button:hover,#dbDialog button:hover,#dbDialog a:hover{filter:brightness(.93)}
+#dbDialog button:disabled{opacity:.5;cursor:default}
+#dbDialog{background:white;border:0;border-radius:16px;padding:0;width:min(820px,96vw);max-width:96vw;max-height:94dvh;box-shadow:0 18px 90px #0c332f44;color-scheme:light}
+#dbDialog::backdrop{background:#142a2c80}
+#dbDialog .dbRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#dbDialog header{display:flex;height:auto;position:sticky;top:0;background:white;padding:13px 16px;margin:0;gap:6px;border-bottom:1px solid var(--line);z-index:1;justify-content:start;flex-wrap:wrap}
+#dbDialog header strong{font-size:16px;margin-right:auto}
+#dbDialog section{padding:14px 16px}
+#dbDialog .dbGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+#dbDialog label{display:block;font-size:12px;color:#49665d}
+#dbDialog input:not([type=checkbox]),#dbDialog select,#dbDialog textarea{display:block;box-sizing:border-box;margin:3px 0;width:100%;min-width:0;background:#f8faf9;border:1px solid #cedcd6;color:#183b31;font-size:14px;line-height:1.5;font-family:inherit;padding:8px;border-radius:6px}
+#dbDialog textarea{resize:vertical;height:80px;overflow-wrap:anywhere}
+#dbDialog .dbNote{font-size:12px;color:#577269;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#dbDialog #dbMessage{padding:9px 16px;background:#eff7f1;overflow-wrap:anywhere}
+#dbDialog .dbLine{display:grid;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);grid-template-columns:60px 1fr 1fr 75px;gap:7px;font-variant-numeric:tabular-nums}
+#dbDialog .dbLine i{display:block;height:4px;border-radius:3px;background:#28936c;margin:3px 0}
+#dbDialog .dbMatch{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+#dbDialog .dbMatch div{flex:1}
+#dbDialog .dbMatch small{display:block;color:#577269;font-size:12px}
+#dbDialog summary{cursor:pointer;color:var(--green);padding:6px 0}
+#dbDialog #dbPages{margin:10px 0}
+@media(max-width:580px){#dbDialog .dbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#dbDialog header strong{width:100%}#dbDialog .dbLine{grid-template-columns:45px 1fr 1fr 55px;font-size:11px}#dbBar button,#dbDialog button{font-size:11px;padding:5px}#dbDialog section{padding:10px}#dbBar{gap:3px}}
+</style>
+<dialog id="dbDialog" aria-label="实战棋谱库">
+<header><strong>实战棋谱库</strong><button id="dbTabStats">后续变化</button><button id="dbTabList">对局列表</button><button id="dbTabAdd">录入</button><button id="dbClose">返回棋盘</button></header>
+<div id="dbMessage" role="status"></div>
+<section id="dbBrowse">
+<div class="dbRow"><label><input type="checkbox" id="dbStrict"> 严格手顺</label><button id="dbReset">重置筛选</button><button id="dbFull">打开完整 RenjuNet LIB（56.8 MB）</button></div>
+<details id="dbFilters"><summary>筛选棋手、赛事、规则、开局和年份</summary>
+<form id="dbFilterForm"><div class="dbGrid">
+<label>棋手（黑方或白方）<input name="player" placeholder="祁观"></label>
+<label>赛事<input name="event" placeholder="World Championship"></label>
+<label>规则<input name="rule" placeholder="Soosyrv-8"></label>
+<label>开局<input name="opening" placeholder="丘月 / D9"></label>
+<label>起始年份<input name="from" type="number" min="1000" max="9999"></label>
+<label>截止年份<input name="to" type="number" min="1000" max="9999"></label>
+</div><button class="dbPrimary">应用筛选</button></form></details>
+<div id="dbStats"><p class="dbNote">点坐标落子，点“对局”查看该变化的实战。统计合并旋转与镜像，每局只计一次。实战频次不代表引擎推荐。</p><div id="dbRows"></div></div>
+<div id="dbList" hidden><div class="dbRow" id="dbPages"><button id="dbPrev">上一页</button><span id="dbPage"></span><button id="dbNext">下一页</button><button id="dbAll">全部续着</button></div><details id="dbProfile"><summary>棋手、赛事与开局统计</summary><div id="dbTrends" class="dbNote"></div></details><div id="dbGames"></div></div>
+</section>
+<section id="dbAdd" hidden>
+<details id="dbBatch"><summary>从 Excel 批量粘贴</summary>
+<p class="dbNote">每行一局，按下方列顺序复制，不含表头。日期可空，使用 YYYY-MM-DD。结果填黑胜、白胜、和棋或未知。最多 500 行。</p>
+<strong>黑方　白方　赛事　规则　结果　坐标　日期　轮次</strong>
+<textarea id="dbPaste" aria-label="Excel 多行棋谱" placeholder="粘贴以制表符分隔的单元格"></textarea>
+<button id="dbCheckBatch">批量校验并查重</button><p id="dbBatchMsg" role="status"></p>
+<div id="dbBatchDone" hidden><button id="dbBatchExport">下载批量 JSON</button> <a target="_blank" rel="noopener noreferrer" href="https://github.com/ntyouzhi/wzq/upload/main/database/inbox">在 GitHub 上传文件 ↗</a></div></details>
+<form id="dbEntry">
+<div class="dbGrid">
+<label>黑方 *<input required name="black" maxlength="120" list="dbNames"></label>
+<label>白方 *<input required name="white" maxlength="120" list="dbNames"></label>
+<label>赛事 *<input required name="event" maxlength="200" list="dbEvents"></label>
+<label>对局日期<input type="date" name="date"></label>
+<label>轮次<input name="round" maxlength="20"></label>
+<label>规则 *<input required name="rule" maxlength="80" list="dbRules" placeholder="如 Soosyrv-8"></label>
+<label>结果<select name="result"><option value="*">未知</option><option value="1-0">黑胜</option><option value="0-1">白胜</option><option value="1/2-1/2">和棋</option></select></label>
+<label>来源<input name="source" maxlength="150"></label>
+<label>开局（自动识别）<input id="dbOpening" readonly></label>
+</div>
+<datalist id="dbNames"></datalist><datalist id="dbEvents"></datalist><datalist id="dbRules"></datalist>
+<div class="dbRow"><b>坐标棋谱 *</b><button type="button" id="dbCapture">读取当前盘面手顺</button><span id="dbLength"></span></div>
+<textarea name="moves" required maxlength="1500" placeholder="H8H7G9F9I8G8…" aria-label="棋谱坐标"></textarea>
+<label>对局注释<textarea name="comment" maxlength="2000"></textarea></label>
+<button class="dbPrimary">校验并查重</button>
+<p id="dbEntryMsg" role="status" class="dbNote"></p>
+<div class="dbRow" id="dbSave" hidden><button type="button" id="dbExport">下载 JSON</button><a id="dbSubmit" target="_blank" rel="noopener noreferrer">在 GitHub 确认提交 ↗</a></div>
+<p class="dbNote">只录入可公开分享的实战。GitHub 提交需要仓库写入权限，确认提交至 main 后自动更新。长注释请下载 JSON 后上传到 database/inbox。</p>
+</form></section>
+</dialog>

@@ -21,7 +21,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-82215e1073948258">
+<meta name="wzq-build" content="room-d56321240ba6155e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -958,7 +958,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-82215e1073948258","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-d56321240ba6155e","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   const expectedWorkerURL=new URL('./wzq-isolation-sw.js',location.href).href;
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 </head>
 <body>
 <div class="app">
-<header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">对战研究</button><button data-mode="quiz">习题练习</button><button type="button" id="renjuOnline" title="标准 26 开局 · 终局注释版 · 首次下载约 57 MB">RenjuNet<span> 棋谱研究</span></button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
+<header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">对战研究</button><button data-mode="quiz">习题练习</button><button type="button" id="renjuOnline" aria-pressed="false" title="RenjuNet · 按当前局面查找实战变化">实战棋谱库</button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
         <div class="winbar left" id="barBlack"><i id="barBlackFill"></i><span id="barBlackTxt">黑 50%</span></div>
         <canvas id="board" tabindex="0" aria-keyshortcuts="Enter" aria-label="五子棋棋盘"></canvas>
         <div class="winbar right" id="barWhite"><i id="barWhiteFill"></i><span id="barWhiteTxt">白 50%</span></div>
@@ -1323,6 +1323,85 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 #renjuDownload::backdrop{background:#132e2966}
 #renjuDownload progress{width:100%;accent-color:var(--accent);margin-bottom:14px}
 </style>
+<!-- LIVE_PANEL -->
+<style>
+#dbBar,#dbDialog{--green:#126950;--ink:#203d36;--soft:#e7f3ed;--line:#d8e6df;font:13px/1.5 "Microsoft YaHei",sans-serif;color:var(--ink)}
+#dbBar{display:flex;align-items:center;gap:5px;flex:none;margin:0 0 5px}
+#dbBar[hidden],#dbDialog [hidden]{display:none!important}
+#dbBar button,#dbDialog button,#dbDialog a{font:inherit;border-radius:7px;background:var(--soft);border:1px solid var(--line);color:var(--green);cursor:pointer;padding:6px 10px;text-decoration:none}
+#dbBar button{padding:4px 8px;white-space:nowrap;font-size:12px}
+#dbBar #dbSummary{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;text-align:left}
+#dbBar #dbSummary,#dbDialog .dbPrimary,#dbDialog button[aria-pressed=true],#modeSeg #renjuOnline[aria-pressed=true]{background:#126950;color:white}
+#dbBar button:hover,#dbDialog button:hover,#dbDialog a:hover{filter:brightness(.93)}
+#dbDialog button:disabled{opacity:.5;cursor:default}
+#dbDialog{background:white;border:0;border-radius:16px;padding:0;width:min(820px,96vw);max-width:96vw;max-height:94dvh;box-shadow:0 18px 90px #0c332f44;color-scheme:light}
+#dbDialog::backdrop{background:#142a2c80}
+#dbDialog .dbRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#dbDialog header{display:flex;height:auto;position:sticky;top:0;background:white;padding:13px 16px;margin:0;gap:6px;border-bottom:1px solid var(--line);z-index:1;justify-content:start;flex-wrap:wrap}
+#dbDialog header strong{font-size:16px;margin-right:auto}
+#dbDialog section{padding:14px 16px}
+#dbDialog .dbGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+#dbDialog label{display:block;font-size:12px;color:#49665d}
+#dbDialog input:not([type=checkbox]),#dbDialog select,#dbDialog textarea{display:block;box-sizing:border-box;margin:3px 0;width:100%;min-width:0;background:#f8faf9;border:1px solid #cedcd6;color:#183b31;font-size:14px;line-height:1.5;font-family:inherit;padding:8px;border-radius:6px}
+#dbDialog textarea{resize:vertical;height:80px;overflow-wrap:anywhere}
+#dbDialog .dbNote{font-size:12px;color:#577269;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#dbDialog #dbMessage{padding:9px 16px;background:#eff7f1;overflow-wrap:anywhere}
+#dbDialog .dbLine{display:grid;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);grid-template-columns:60px 1fr 1fr 75px;gap:7px;font-variant-numeric:tabular-nums}
+#dbDialog .dbLine i{display:block;height:4px;border-radius:3px;background:#28936c;margin:3px 0}
+#dbDialog .dbMatch{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+#dbDialog .dbMatch div{flex:1}
+#dbDialog .dbMatch small{display:block;color:#577269;font-size:12px}
+#dbDialog summary{cursor:pointer;color:var(--green);padding:6px 0}
+#dbDialog #dbPages{margin:10px 0}
+@media(max-width:580px){#dbDialog .dbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#dbDialog header strong{width:100%}#dbDialog .dbLine{grid-template-columns:45px 1fr 1fr 55px;font-size:11px}#dbBar button,#dbDialog button{font-size:11px;padding:5px}#dbDialog section{padding:10px}#dbBar{gap:3px}}
+</style>
+<dialog id="dbDialog" aria-label="实战棋谱库">
+<header><strong>实战棋谱库</strong><button id="dbTabStats">后续变化</button><button id="dbTabList">对局列表</button><button id="dbTabAdd">录入</button><button id="dbClose">返回棋盘</button></header>
+<div id="dbMessage" role="status"></div>
+<section id="dbBrowse">
+<div class="dbRow"><label><input type="checkbox" id="dbStrict"> 严格手顺</label><button id="dbReset">重置筛选</button><button id="dbFull">打开完整 RenjuNet LIB（56.8 MB）</button></div>
+<details id="dbFilters"><summary>筛选棋手、赛事、规则、开局和年份</summary>
+<form id="dbFilterForm"><div class="dbGrid">
+<label>棋手（黑方或白方）<input name="player" placeholder="祁观"></label>
+<label>赛事<input name="event" placeholder="World Championship"></label>
+<label>规则<input name="rule" placeholder="Soosyrv-8"></label>
+<label>开局<input name="opening" placeholder="丘月 / D9"></label>
+<label>起始年份<input name="from" type="number" min="1000" max="9999"></label>
+<label>截止年份<input name="to" type="number" min="1000" max="9999"></label>
+</div><button class="dbPrimary">应用筛选</button></form></details>
+<div id="dbStats"><p class="dbNote">点坐标落子，点“对局”查看该变化的实战。统计合并旋转与镜像，每局只计一次。实战频次不代表引擎推荐。</p><div id="dbRows"></div></div>
+<div id="dbList" hidden><div class="dbRow" id="dbPages"><button id="dbPrev">上一页</button><span id="dbPage"></span><button id="dbNext">下一页</button><button id="dbAll">全部续着</button></div><details id="dbProfile"><summary>棋手、赛事与开局统计</summary><div id="dbTrends" class="dbNote"></div></details><div id="dbGames"></div></div>
+</section>
+<section id="dbAdd" hidden>
+<details id="dbBatch"><summary>从 Excel 批量粘贴</summary>
+<p class="dbNote">每行一局，按下方列顺序复制，不含表头。日期可空，使用 YYYY-MM-DD。结果填黑胜、白胜、和棋或未知。最多 500 行。</p>
+<strong>黑方　白方　赛事　规则　结果　坐标　日期　轮次</strong>
+<textarea id="dbPaste" aria-label="Excel 多行棋谱" placeholder="粘贴以制表符分隔的单元格"></textarea>
+<button id="dbCheckBatch">批量校验并查重</button><p id="dbBatchMsg" role="status"></p>
+<div id="dbBatchDone" hidden><button id="dbBatchExport">下载批量 JSON</button> <a target="_blank" rel="noopener noreferrer" href="https://github.com/ntyouzhi/wzq/upload/main/database/inbox">在 GitHub 上传文件 ↗</a></div></details>
+<form id="dbEntry">
+<div class="dbGrid">
+<label>黑方 *<input required name="black" maxlength="120" list="dbNames"></label>
+<label>白方 *<input required name="white" maxlength="120" list="dbNames"></label>
+<label>赛事 *<input required name="event" maxlength="200" list="dbEvents"></label>
+<label>对局日期<input type="date" name="date"></label>
+<label>轮次<input name="round" maxlength="20"></label>
+<label>规则 *<input required name="rule" maxlength="80" list="dbRules" placeholder="如 Soosyrv-8"></label>
+<label>结果<select name="result"><option value="*">未知</option><option value="1-0">黑胜</option><option value="0-1">白胜</option><option value="1/2-1/2">和棋</option></select></label>
+<label>来源<input name="source" maxlength="150"></label>
+<label>开局（自动识别）<input id="dbOpening" readonly></label>
+</div>
+<datalist id="dbNames"></datalist><datalist id="dbEvents"></datalist><datalist id="dbRules"></datalist>
+<div class="dbRow"><b>坐标棋谱 *</b><button type="button" id="dbCapture">读取当前盘面手顺</button><span id="dbLength"></span></div>
+<textarea name="moves" required maxlength="1500" placeholder="H8H7G9F9I8G8…" aria-label="棋谱坐标"></textarea>
+<label>对局注释<textarea name="comment" maxlength="2000"></textarea></label>
+<button class="dbPrimary">校验并查重</button>
+<p id="dbEntryMsg" role="status" class="dbNote"></p>
+<div class="dbRow" id="dbSave" hidden><button type="button" id="dbExport">下载 JSON</button><a id="dbSubmit" target="_blank" rel="noopener noreferrer">在 GitHub 确认提交 ↗</a></div>
+<p class="dbNote">只录入可公开分享的实战。GitHub 提交需要仓库写入权限，确认提交至 main 后自动更新。长注释请下载 JSON 后上传到 database/inbox。</p>
+</form></section>
+</dialog>
+<!-- END_LIVE_PANEL -->
 <dialog id="renjuDownload" aria-label="RenjuNet 棋谱研究"><strong>RenjuNet · 标准 26 开局</strong><p id="renjuInfo" role="status"></p><progress id="renjuMeter" max="56798148" aria-label="棋谱下载进度"></progress><form method="dialog"><button class="btn" id="renjuCancel">取消</button></form></dialog>
 <dialog id="localLibraryDialog" aria-labelledby="localLibraryTitle">
 <div class="localLibraryHead"><h2 id="localLibraryTitle">本地棋谱库</h2><button id="localLibraryClose" aria-label="关闭本地棋谱库">×</button></div>
@@ -3037,6 +3116,7 @@ function getAIWorker() {
         ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(k+1),px(p[0]),py(p[1])+1);ctx.restore();
       });
     }
+    if(typeof livePaint==='function')livePaint();
     drawPointFeedback();
     // 悬停预览
     if (!routePreview && hover && !state.over && !state.thinking && !state.board[idx(hover.x, hover.y)]) {
@@ -5218,7 +5298,6 @@ function renderAnalysis(info) {
   function initializeLocalLibrary(){
     if(!window.WZQLocalLibrary)return;
     localLibraryUI=WZQLocalLibrary.create({persistActive:queueLocalLibrarySave,beginLoad:beginLocalGameLoad,restoreToken:localLoadToken,apply:applyLocalCatalogGame,applyTree:applyLocalCatalogTree,focusBoard:()=>{canvas.focus?.({preventScroll:true});draw();},warn:m=>toast(m,4500)});
-    $('renjuOnline').addEventListener('click',openRenjuNet);
     localLibraryUI.boot().catch(e=>toast('本地棋谱库：'+e.message,4500));
   }
 
@@ -5292,6 +5371,237 @@ function renderAnalysis(info) {
   syncUI();
   window.addEventListener("load", layout);
   initializeLocalLibrary();
+  /* LIVE_APP */
+  var livePaint=(()=>{
+/* Standard RIF opening diagrams: https://www.renju.net/openings/ .
+ * Coordinates below are offsets from H8, with white 2 normalized to H9/D or I9/I.
+ * All eight board symmetries are accepted without changing any recorded moves. */
+const direct=[[0,2],[1,2],[2,2],[1,1],[2,1],[1,0],[2,0],[0,-1],[1,-1],[2,-1],[0,-2],[1,-2],[2,-2]];
+const indirect=[[2,2],[2,1],[2,0],[2,-1],[2,-2],[1,0],[1,-1],[1,-2],[0,-1],[0,-2],[-1,-1],[-1,-2],[-2,-2]];
+const names={D:['寒星','溪月','疏星','花月','残月','雨月','金星','松月','丘月','新月','瑞星','山月','游星'],I:['长星','峡月','恒星','水月','流星','云月','浦月','岚月','银月','明星','斜月','名月','彗星']};
+const transforms=[[1,0,0,1],[0,-1,1,0],[-1,0,0,-1],[0,1,-1,0],[-1,0,0,1],[0,-1,-1,0],[1,0,0,-1],[0,1,1,0]];
+function classify(record){const moves=record.slice(0,3).map(m=>typeof m==='number'?m:m.i);if(moves.length<3||moves.some(i=>!Number.isInteger(i)||i<0||i>=225)||new Set(moves).size!==3||moves[0]!==112)return null;const second=[moves[1]%15-7,Math.floor(moves[1]/15)-7],third=[moves[2]%15-7,Math.floor(moves[2]/15)-7];for(const t of transforms){const map=p=>[t[0]*p[0]+t[1]*p[1],t[2]*p[0]+t[3]*p[1]],w=map(second),b=map(third),kind=w[0]===0&&w[1]===1?'D':w[0]===1&&w[1]===1?'I':null;if(!kind)continue;const n=(kind==='D'?direct:indirect).findIndex(p=>p[0]===b[0]&&p[1]===b[1]);if(n>=0)return{code:kind+(n+1),name:names[kind][n],kind:kind==='D'?'直指':'斜指',sourceId:kind==='D'?n+14:n+1,canonical:['H8',kind==='D'?'H9':'I9',String.fromCharCode(72+b[0])+(8+b[1])]};}return null;}
+function setupLive(){
+  const dialog=$('dbDialog'),bar=document.createElement('div'),entry=$('dbEntry');
+  bar.id='dbBar';bar.hidden=true;
+  bar.innerHTML='<button id="dbSummary"></button><button id="dbShowList">对局</button><button id="dbNew">录入</button><button id="dbExit">退出</button>';
+  document.querySelector('.boardStage').before(bar);
+  const bind=(id,fn)=>$(id).addEventListener('click',fn);
+  let active=false,worker,serial=0,stamp='',result,filters={},page=0,next=null,tab='Stats',timer,stored,revision=0;
+  const pt=i=>coordinate([i%15,Math.floor(i/15)]);
+  const text=(id,s)=>$(id).textContent=s;
+  const button=(s,fn)=>{const b=document.createElement('button');b.textContent=s;b.onclick=fn;return b};
+  const node=(tag,s)=>{const e=document.createElement(tag);e.textContent=s;return e};
+  const label=()=>($('dbStrict').checked?'严格手顺':'同局面')+(Object.values(filters).some(Boolean)?' · 已筛选':'');
+  const scores=r=>'黑胜 '+r[0]+' · 和 '+r[1]+' · 白胜 '+r[2]+(r[3]?' · 未知 '+r[3]:'');
+  function message(s){text('dbMessage',s);text('dbSummary',s)}
+  function fail(s){
+    clearTimeout(timer);message(s+' · 点击重试');result=null;
+    $('dbRows').replaceChildren();$('dbGames').replaceChildren();text('dbEntryMsg',s);
+  }
+  function ask(type,args={}){
+
+    try{
+      if(!worker){
+        worker=new Worker('./live/search.js?v=c5f98203a32f9974');
+        worker.onmessage=({data})=>receive(data);
+        worker.onerror=()=>{worker.terminate();worker=null;fail('实战库加载失败，请联网后重试')};
+      }
+      worker.postMessage({type,serial:++serial,...args});
+    }catch(e){fail('请通过网站打开实战库')}
+  }
+  function closeLive(){
+    active=false;bar.hidden=true;stamp='';serial++;clearTimeout(timer);result=null;
+    if(dialog.open)dialog.close();
+    $('renjuOnline').setAttribute('aria-pressed','false');layout();draw();
+  }
+  function refresh(force=false){
+    if(!active)return;
+    if(state.mode==='quiz'){closeLive();return}
+    const moves=state.history.map(h=>h.i),key=moves.join(',')+'/'+state.turn+'/'+state.version;
+    if(!force&&key===stamp)return;
+    serial++;stamp=key;result=null;next=null;page=0;clearTimeout(timer);
+    $('dbRows').replaceChildren();$('dbGames').replaceChildren();text('dbPage','');text('dbTrends','');
+    if(state.history.some((h,j)=>h.color!==1+j%2)||state.turn!==1+moves.length%2){
+      fail('仅支持黑先、黑白交替的实战局面');return;
+    }
+    message('正在匹配实战…');
+    timer=setTimeout(()=>ask('search',{moves,strict:$('dbStrict').checked,filters}),40);
+  }
+  function paint(){
+    if(!active)return;
+    refresh();
+    if(!result||routePreview||scanMarks?.length||analysisRoute?.length||state.over)return;
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+    const top=result.rows.find(r=>r.i>=0);
+    for(const row of result.rows){
+      const i=row.i;if(i<0||state.board[i])continue;
+      const x=px(i%15),y=py(Math.floor(i/15)),s=String(row.count);
+      ctx.beginPath();ctx.arc(x,y,geo.cell*.42,0,2*Math.PI);
+      ctx.fillStyle=row===top?'#09634f':'#fffdf2';ctx.fill();ctx.strokeStyle='#156852';ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle=row===top?'white':'#155744';
+      ctx.font='bold '+Math.max(7,Math.floor(geo.cell*Math.min(.43,1.18/s.length)))+'px Arial';
+      ctx.fillText(s,x,y+.5,geo.cell*.76);
+    }
+    ctx.restore();
+  }
+  function stats(){
+    if(!result)return;
+    const {rows,total,results}=result;
+    message(label()+' · '+total.toLocaleString()+' 局 · '+scores(results));
+    const root=$('dbRows');root.replaceChildren();
+    if(!total)root.append(node('p','没有匹配对局。可退一手、取消严格手顺或重置筛选。'));
+    for(const row of rows){
+      const {i,count}=row,pct=100*count/total;
+      const line=node('div','');line.className='dbLine';
+      const share=node('span',count+' 局 · '+pct.toFixed(1)+'%'),fill=node('i','');fill.style.width=pct+'%';share.append(fill);
+      const move=button(i<0?'终局':pt(i),()=>{
+        if(!humanAllowed()||state.board[i])return toast('请先停止计算或退出预览');
+        dialog.close();placeStone(i);
+      });move.disabled=i<0;
+      const rates=node('span',scores(row.scores)+' · 黑胜率 '+(row.scores[0]*100/count).toFixed(1)+'%');
+      line.append(move,share,rates,button('对局',()=>{next=i;page=0;show('List')}));root.append(line);
+    }
+  }
+  function list(){
+    if(!result)return;
+    $('dbNext').disabled=$('dbPrev').disabled=true;
+    $('dbGames').replaceChildren();text('dbPage','读取对局资料…');text('dbTrends','');
+    ask('page',{offset:page*30,next});
+  }
+  function show(t){
+    tab=t;
+    for(const x of ['Add','Stats','List']){
+      $('db'+x).hidden=x!==t;$('dbTab'+x).setAttribute('aria-pressed',String(t===x));
+    }
+    $('dbBrowse').hidden=t==='Add';
+    if(result)serial++;
+    if(!dialog.open)dialog.showModal();
+    dialog.scrollTop=0;
+    if(t==='List')list();
+    if(t==='Add'){message('新增实战 · 大写或小写连续坐标均可');if(!entry.elements.moves.value)capture();if(result)ask('names')}
+    else if(result)stats();
+  }
+  function receive(d){
+    if(d.serial!==serial||!active)return;
+
+    if(d.error){fail(d.error);return}
+    if(d.type==='search'){
+      result=d;stats();draw();
+      if(dialog.open&&tab==='List')list();
+      if(dialog.open&&tab==='Add')ask('names');
+    }else if(d.type==='names'){
+      for(const [id,items] of Object.entries(d.lists))$(id).replaceChildren(...items.map(v=>new Option(v,v)));
+    }else if(d.type==='page'){
+      text('dbPage',(next==null?'全部':next<0?'终局':pt(next))+' · '+d.total+' 局 · '+(page+1)+' / '+Math.max(1,Math.ceil(d.total/30)));
+      $('dbPrev').disabled=!page;$('dbNext').disabled=(page+1)*30>=d.total;$('dbAll').hidden=next==null;
+      text('dbTrends',d.trends);
+      const root=$('dbGames');root.replaceChildren();
+      for(const g of d.list){
+        const line=node('div',''),info=node('div',g.black+' vs '+g.white+' · '+g.result+' · '+g.length+' 手');line.className='dbMatch';
+        info.append(node('small',[g.date||g.year||'',g.event,g.round?'第 '+g.round+' 轮':'',g.rule,g.opening].filter(Boolean).join(' · ')));
+        line.append(info,button('回放',()=>ask('game',{hit:g.hit})));root.append(line);
+      }
+      if(!d.total)root.append(node('p','无匹配对局'));
+    }else if(d.type==='game'){
+      if(!dialog.open||tab!=='List')return;
+      const g=d.game,book=RenLibReader.fromRecord(d.moves.map((i,j)=>({i,color:j%2+1})),1+d.moves.length%2);
+      const note=[g.black+'（黑） vs '+g.white+'（白）',g.event,g.round?'轮次 '+g.round:'',g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.rule+' · '+g.opening+' · '+g.result,g.source+' · '+g.id,g.comment].filter(Boolean).join('\n');
+      book.root.comment=book.moveNodes.at(-1).comment=note;book.stats.comments=2;
+      const n=state.history.length;
+      dialog.close();state.rule=/^Gomoku/i.test(g.rule)?'standard':'renju';openLibBook(book,g.black+' — '+g.white);
+      if(n)selectLibNode(book.moveNodes[n-1]);
+      toast('已定位第 '+n+' 手 · '+g.black+' vs '+g.white+' · '+g.result,3800);
+    }else if(d.type==='batch'){
+      if(batchRevision!==d.revision)return;
+      $('dbBatchDone').hidden=!!d.errors.length;
+      text('dbBatchMsg',d.errors.length?d.errors.slice(0,8).join(' · '):batch.length+' 局校验通过，请下载后上传至 GitHub。');
+    }else if(d.type==='duplicate'){
+      if(stored?.revision!==revision)return;
+      if(d.game){text('dbEntryMsg','已有相同棋谱（含旋转镜像） · '+d.game.black+' vs '+d.game.white+' · '+d.game.event);return}
+      const s=JSON.stringify(stored.record,null,2),url='https://github.com/ntyouzhi/wzq/new/main/database/inbox?filename='+stored.record.id+'.json&value='+encodeURIComponent(s);
+      $('dbSave').hidden=false;$('dbSubmit').href=url.length<6500?url:'https://github.com/ntyouzhi/wzq/upload/main/database/inbox';
+      text('dbSubmit',url.length<6500?'在 GitHub 确认提交 ↗':'下载后到 GitHub 上传 ↗');text('dbEntryMsg','校验通过 · 当前实战库未找到重复棋谱。');
+    }
+  }
+  function capture(){entry.elements.moves.value=state.history.map(h=>pt(h.i)).join('');update()}
+  function update(){
+    revision++;$('dbSave').hidden=true;text('dbEntryMsg','');
+    const s=entry.elements.moves.value.trim();
+    try{
+      if(!s||s.includes(':'))throw Error();
+      const h=parsePositionCode(s).history,o=classify(h);
+      $('dbOpening').value=o?o.code+' '+o.name:'其他';text('dbLength',h.length+' 手');
+    }catch{$('dbOpening').value='';text('dbLength',s?'请检查坐标':'')}
+  }
+  entry.oninput=update;
+  entry.onsubmit=e=>{
+    e.preventDefault();
+    if(!$('dbOpening').value||!result)return text('dbEntryMsg','请检查坐标并等待实战库加载完毕');
+    const m=Object.fromEntries([...new FormData(entry)].map(([k,v])=>[k,v.trim()]));
+    if(!m.black||!m.white||!m.event||!m.rule)return text('dbEntryMsg','请填写必填项');
+    const moves=parsePositionCode(m.moves).history.map(h=>h.i);
+    stored={revision,record:{...m,id:'local-'+crypto.randomUUID(),moves:moves.map(pt).join(''),opening:$('dbOpening').value}};
+    text('dbEntryMsg','正在核对…');ask('duplicate',{moves});
+  };
+  function download(records,name){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));
+    a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  }
+  bind('dbExport',()=>download(stored.record,stored.record.id));
+  let batch=[],batchRevision=0;
+  $('dbPaste').oninput=()=>{batchRevision++;$('dbBatchDone').hidden=true;text('dbBatchMsg','')};
+  bind('dbBatchExport',()=>download(batch,'games-'+batch[0].id));
+  bind('dbCheckBatch',()=>{
+    const rows=$('dbPaste').value.split(/\r?\n/).filter(s=>s.trim());
+    let line=0;
+    try{
+      if(!result)throw Error('请等待实战库加载完成');
+      if(!rows.length||rows.length>500)throw Error('请粘贴 1 至 500 行');
+      const lines=[];
+      batch=rows.map(s=>{
+        line++;
+        const fields=s.split('\t').map(v=>v.trim());
+        const [black,white,event,rule,score,raw,date='',round='']=fields;
+        const result=new Map([['黑胜','1-0'],['白胜','0-1'],['和棋','1/2-1/2'],['未知','*']]).get(score)||score;
+        if(fields.length>8||!black||!white||!event||!rule||!raw||raw.includes(':')||!['1-0','0-1','1/2-1/2','*'].includes(result))throw Error('请检查列顺序、必填项和结果');
+        if(date&&(!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date))throw Error('日期无效');
+        const moves=parsePositionCode(raw).history.map(h=>h.i),o=classify(moves);
+        lines.push(moves);
+        return {id:'local-'+crypto.randomUUID(),black,white,event,rule,result,date,round,moves:moves.map(pt).join(''),opening:o?o.code+' '+o.name:'其他'};
+      });
+      text('dbBatchMsg','查重中…');ask('batch',{lines,revision:batchRevision});
+    }catch(e){text('dbBatchMsg',(line?'第 '+line+' 行 · ':'')+e.message)}
+  });
+  bind('dbCapture',capture);
+  bind('renjuOnline',()=>{
+    if(active){if(!result)refresh(true);show('Stats');return}
+    if(state.mode==='quiz')els.modeSeg.querySelector('[data-mode="pve"]').click();
+    cancelAIWork();state.aiPaused=!!state.aiMask;resetAnalyzer();active=true;bar.hidden=false;
+    $('renjuOnline').setAttribute('aria-pressed','true');syncUI();layout();refresh(true);draw();
+  });
+  els.modeSeg.addEventListener('click',e=>{if(active&&e.target.closest('[data-mode]'))closeLive()},true);
+  bind('dbExit',closeLive);bind('dbClose',()=>dialog.close());
+  dialog.onclose=()=>{if(active&&result){serial++;stats()}};
+  bind('dbFull',()=>{closeLive();openRenjuNet()});
+  bind('dbSummary',()=>{if(!result)refresh(true);show('Stats')});
+  bind('dbShowList',()=>{next=null;page=0;show('List')});bind('dbNew',()=>show('Add'));
+  for(const t of ['Stats','List','Add'])bind('dbTab'+t,()=>show(t));
+  bind('dbPrev',()=>{if(page){page--;list()}});bind('dbNext',()=>{page++;list()});
+  bind('dbAll',()=>{next=null;page=0;list()});
+  $('dbStrict').onchange=()=>{refresh(true);draw()};
+  $('dbFilterForm').onsubmit=e=>{
+    e.preventDefault();const f=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));
+    if(f.from&&f.to&&f.from>f.to)return toast('起始年份应早于或等于截止年份');
+    filters=f;refresh(true);draw();
+  };
+  bind('dbReset',()=>{$('dbFilterForm').reset();filters={};refresh(true);draw()});
+  return paint;
+}
+
+return setupLive();})();
+  /* END_LIVE_APP */
 })();
 </script>
 </body>

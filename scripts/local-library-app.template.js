@@ -62,7 +62,6 @@
   function initializeLocalLibrary(){
     if(!window.WZQLocalLibrary)return;
     localLibraryUI=WZQLocalLibrary.create({persistActive:queueLocalLibrarySave,beginLoad:beginLocalGameLoad,restoreToken:localLoadToken,apply:applyLocalCatalogGame,applyTree:applyLocalCatalogTree,focusBoard:()=>{canvas.focus?.({preventScroll:true});draw();},warn:m=>toast(m,4500)});
-    $('renjuOnline').addEventListener('click',openRenjuNet);
     localLibraryUI.boot().catch(e=>toast('本地棋谱库：'+e.message,4500));
   }
 
