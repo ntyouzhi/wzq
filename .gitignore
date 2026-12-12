@@ -1,0 +1,10 @@
+/pages-release/
+/tests/fixtures/
+/tests/scale-data/
+/本地棋谱库/
+**/*.lib
+*.log
+.DS_Store
+/source-bundle.zip
+/engine-data.part1
+/engine-data.part2

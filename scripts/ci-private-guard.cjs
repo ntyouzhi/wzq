@@ -1,0 +1,2 @@
+// Public CI must never depend on local chess libraries or private fixtures.
+const fs=require('fs');const read=fs.readFileSync,exists=fs.existsSync;const privatePath=p=>typeof p!=='number'&&(/\.lib$/i.test(String(p))||/(?:^|[\\/])(?:fixtures|scale-data)(?:[\\/]|$)/.test(String(p)));fs.readFileSync=function(p,...args){if(privatePath(p))throw Error('Private chess data is unavailable in public CI: '+p);return read.call(this,p,...args);};fs.existsSync=function(p){return privatePath(p)?false:exists.call(this,p);};

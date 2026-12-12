@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('wzq.html','utf8');
+const begin=html.indexOf('  function rapfiThink(color, level)'),end=html.indexOf('  /* ---------------- 引擎加载进度界面',begin);
+let request;
+const scope={anaColor:0,N:15,state:{mode:'pve',aiPaused:false,aiMask:2,ponderEnabled:true,maxDepth:64,board:new Uint8Array(225),rule:'renju',version:9,history:[]},document:{visibilityState:'visible'},window:{RAPFI:{multi:true,think:r=>(request=r)}}};
+vm.createContext(scope);vm.runInContext(html.slice(html.indexOf('  function nativeRule('),html.indexOf('  function ruleName('))+html.slice(begin,end),scope);
+const level={timeMs:900,strength:100,depth:14};
+scope.rapfiThink(2,level);assert.equal(request.depth,64);assert.equal(request.timeMs,900);assert.equal(request.strength,100);assert.equal(request.tag,9);assert.equal(request.ponder,true);
+scope.rapfiThink(2,{...level,strength:45});assert.equal(request.ponder,false);assert.equal(request.depth,14);assert.equal(request.strength,45);
+ scope.state.ponderEnabled=false;scope.rapfiThink(2,level);assert.equal(request.depth,14);
+scope.state.ponderEnabled=true;scope.window.RAPFI.multi=false;scope.rapfiThink(2,level);assert.equal(request.depth,14);
+scope.window.RAPFI.multi=true;scope.document.visibilityState='hidden';scope.rapfiThink(2,level);assert.equal(request.depth,14);assert.equal(request.ponder,false);
+console.log('PASS: pondering uses configured depth while keeping difficulty time and strength, single-thread and hidden-page limits');

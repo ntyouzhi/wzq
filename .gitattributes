@@ -1,0 +1,3 @@
+*.data -text
+*.wasm -text
+*.zip -text

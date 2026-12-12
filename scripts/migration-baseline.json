@@ -1,0 +1,42 @@
+{
+  "from": "https://code.ntcyz.cn/wzq.html",
+  "to": "https://code.ntcyz.cn/wzq/",
+  "quizCount": 348,
+  "quizSHA256": "01228455aec639ba5a3a73667911287cb3c075e3586462d4b411c97cd5368744",
+  "engineVersion": "rapfi-00ad9d0d28d1daea",
+  "files": [
+    {
+      "name": "rapfi-single-simd128.js",
+      "size": 39563,
+      "sha256": "3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"
+    },
+    {
+      "name": "rapfi-single-simd128.wasm",
+      "size": 1105309,
+      "sha256": "e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"
+    },
+    {
+      "name": "rapfi-multi-simd128.js",
+      "size": 46434,
+      "sha256": "413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"
+    },
+    {
+      "name": "rapfi-multi-simd128.wasm",
+      "size": 1137577,
+      "sha256": "642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"
+    },
+    {
+      "name": "rapfi.data",
+      "size": 40306406,
+      "sha256": "2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"
+    }
+  ],
+  "storageKeys": [
+    "gomoku_position_v1",
+    "gomoku_clear_backup_v1",
+    "gomoku_quiz_solved_v1",
+    "gomoku_appearance_v1",
+    "wzq_local_game_recovery_v1",
+    "wzq-local-library-v1"
+  ]
+}
