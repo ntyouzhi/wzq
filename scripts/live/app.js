@@ -17,11 +17,12 @@ function setupLive(){
     $('dbRows').replaceChildren();$('dbGames').replaceChildren();text('dbEntryMsg',s);
   }
   const sourceBase=new URL('./live/',document.baseURI).href;
-  let pending=null,local;
+  let pending=null,local,warmed=false;
   function fallback(){
     worker?.terminate();worker=null;
     if(!active)return;
     local=createSearch(sourceBase,receive);
+    if(pending?.type==='warm'){local({data:pending});return}
     if(!pending||pending.type!=='search'){refresh(true);return}
     local({data:pending});
   }
@@ -77,6 +78,7 @@ function setupLive(){
     cancelAIWork();resetAnalyzer();savePositionNow();study=hold();
     localTreeRequest++;localTreeBusy=false;localGameContext=null;localTreeContext=null;
     active=true;bar.hidden=false;document.body.classList.add('liveMode');
+    if(!warmed){warmed=true;ask('warm')}
     $('renjuOnline').setAttribute('aria-pressed','true');
     comment.readOnly=true;comment.placeholder='实战对局信息';comment.setAttribute('aria-label','当前分支的实战对局');
     $('liveImport').disabled=!study.position.history.length;
@@ -172,7 +174,7 @@ function setupLive(){
     back.hidden=!selected();back.disabled=locked;
     $('liveImport').hidden=!!selected();
     const count=result?.rows.filter(r=>r.i>=0).length;
-    text('liveHint',busy?'正在查找分叉':result?.guide?result.hint:atEnd()?'已到终局':!result?'正在查询':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+(canAdvance()?' 种续着 · 可沿原谱前进':' 种续着 · 点棋盘选择'));
+    text('liveHint',busy?'正在查找分叉':result?.guide?result.hint:atEnd()?'已到终局':!result?'可继续落子':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+(canAdvance()?' 种续着 · 可沿原谱前进':' 种续着 · 点棋盘选择'));
     text('compactPlayLabel','实战棋谱');
     if(!state.over)els.status.textContent=atEnd()||result?.total&&!count?'实战终局 · 共 '+n+' 手':(result?.guide?'选择开局':game?'实战回放':'实战检索')+' · '+(state.turn===BLACK?'黑':'白')+'方第 '+(n+1)+' 手';
   }
@@ -245,7 +247,7 @@ function setupLive(){
     if(moves.length<3){openingGuide(moves);return}
     const opening=moves.length===3&&classify(moves);
     setNote(atEnd()?describeGame(pinned.game):opening?opening.name+' · 正在读取开局资料…':'正在匹配当前局面…');
-    message(opening?opening.name+' · 正在读取开局资料…':'正在匹配实战…');
+    message((opening?opening.name+' · ':'')+'匹配中，可继续落子');
     timer=setTimeout(()=>ask('search',{moves,quick:!!opening,strict:$('dbStrict').checked,filters,withNames:true}),opening?0:40);
   }
   function paint(){

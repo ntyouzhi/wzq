@@ -22,18 +22,20 @@ const admin=require('../scripts/live/render.cjs')(html,'test',true);
 assert.match(admin,/dbTabAdd/);
 const requests=[];
 let respond;
-function init(page){
+function init(page,delay,sendTo){
   const fn=page.slice(page.indexOf('function createSearch('),page.indexOf('function setupLive()'));
   const env={URL,Uint8Array,Response,DecompressionStream,fetch:async url=>{
     requests.push(url.pathname);
+    if(delay)await delay(url.pathname);
     assert.equal(url.origin,'https://code.ntcyz.cn');
     assert.match(url.pathname,/^\/wzq\/live\/(moves|games|openings)\.bin$/);
     return new Response(fs.readFileSync('pages-release/live/'+url.pathname.split('/').pop()));
   }};
   const factory=vm.runInNewContext('('+fn+')',env);
-  const send=x=>respond(x);
+  const send=sendTo||(x=>respond(x));
   const direct=factory('https://code.ntcyz.cn/wzq/live/',send);
   const threaded=vm.runInNewContext('('+factory.toString()+')',env)('https://code.ntcyz.cn/wzq/live/',send);
+  if(delay)return threaded;
   return async event=>{await direct(event);await threaded(event)};
 }
 let handle=init(html);
@@ -45,6 +47,27 @@ async function run(type,args){
   assert.ok(result);assert.ok(!result.error,result.error);return result;
 }
 (async()=>{
+ // Keep both large files blocked while the opening and subsequent moves are played.
+ let releaseMoves,releaseGames;
+ const moveGate=new Promise(resolve=>releaseMoves=resolve),gameGate=new Promise(resolve=>releaseGames=resolve);
+ const messages=[];
+ const slow=init(html,path=>path.endsWith('moves.bin')?moveGate:path.endsWith('games.bin')?gameGate:null,m=>messages.push(m));
+ const warm=slow({data:{type:'warm',serial:1}});
+ const files=['/wzq/live/openings.bin','/wzq/live/moves.bin','/wzq/live/games.bin'];
+ assert.deepEqual(requests,files);
+ const play=n=>slow({data:{type:'search',serial:n,moves:moves.slice(0,n),filters:{},withNames:true,quick:n===3}});
+ await play(3);
+ assert.equal(messages.length,1);
+ assert.equal(messages[0].total,db.search({moves:moves.slice(0,3)}).hits.length);
+ const fourth=play(4),fifth=play(5);
+ releaseMoves();
+ await fourth;
+ releaseGames();
+ await Promise.all([warm,fifth]);
+ assert.deepEqual(messages.map(m=>m.serial),[3,5,5]);
+ assert.equal(messages.at(-1).type,'info');
+ assert.deepEqual(requests,files);
+ requests.length=0;
  const packed=fs.readFileSync('pages-release/live/openings.bin');
  const index=JSON.parse(zlib.gunzipSync(packed));
  assert.equal(Object.keys(index.positions).length,368);

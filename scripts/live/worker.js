@@ -25,10 +25,15 @@ function filters(f){
 return async({data:q})=>{
   const {serial,type}=q,send=x=>postMessage({serial,type,...x});
   try{
+    if(type==='warm'){
+      // Share the in-flight downloads with later searches. Only foreground requests report errors.
+      await Promise.allSettled(['openings','moves','games'].map(ready));
+      return;
+    }
     if(type==='search'){
       recent=serial;
-      if(q.quick&&q.moves.length===3&&!Object.values(q.filters||{}).some(Boolean)&&!db){
-        try{await ready('openings')}catch{/* Older deployments can still use the full database. */}
+      if(q.quick&&q.moves.length===3&&!Object.values(q.filters||{}).some(Boolean)&&(!db||openingData)){
+        try{const small=ready('openings');await (queues.moves?Promise.any([small,queues.moves]):small)}catch{/* Older deployments can still use the full database. */}
         if(recent!==serial)return;
         const record=openingData?.positions[[...q.moves,+!!q.strict].join(',')];
         if(record){

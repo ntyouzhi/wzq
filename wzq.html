@@ -21,7 +21,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-0c57bbda8b2d36d3">
+<meta name="wzq-build" content="room-378ffad5d8893217">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -958,7 +958,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-0c57bbda8b2d36d3","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-378ffad5d8893217","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   const expectedWorkerURL=new URL('./wzq-isolation-sw.js',location.href).href;
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
@@ -5431,10 +5431,15 @@ function filters(f){
 return async({data:q})=>{
   const {serial,type}=q,send=x=>postMessage({serial,type,...x});
   try{
+    if(type==='warm'){
+      // Share the in-flight downloads with later searches. Only foreground requests report errors.
+      await Promise.allSettled(['openings','moves','games'].map(ready));
+      return;
+    }
     if(type==='search'){
       recent=serial;
-      if(q.quick&&q.moves.length===3&&!Object.values(q.filters||{}).some(Boolean)&&!db){
-        try{await ready('openings')}catch{/* Older deployments can still use the full database. */}
+      if(q.quick&&q.moves.length===3&&!Object.values(q.filters||{}).some(Boolean)&&(!db||openingData)){
+        try{const small=ready('openings');await (queues.moves?Promise.any([small,queues.moves]):small)}catch{/* Older deployments can still use the full database. */}
         if(recent!==serial)return;
         const record=openingData?.positions[[...q.moves,+!!q.strict].join(',')];
         if(record){
@@ -5522,11 +5527,12 @@ function setupLive(){
     $('dbRows').replaceChildren();$('dbGames').replaceChildren();
   }
   const sourceBase=new URL('./live/',document.baseURI).href;
-  let pending=null,local;
+  let pending=null,local,warmed=false;
   function fallback(){
     worker?.terminate();worker=null;
     if(!active)return;
     local=createSearch(sourceBase,receive);
+    if(pending?.type==='warm'){local({data:pending});return}
     if(!pending||pending.type!=='search'){refresh(true);return}
     local({data:pending});
   }
@@ -5582,6 +5588,7 @@ function setupLive(){
     cancelAIWork();resetAnalyzer();savePositionNow();study=hold();
     localTreeRequest++;localTreeBusy=false;localGameContext=null;localTreeContext=null;
     active=true;bar.hidden=false;document.body.classList.add('liveMode');
+    if(!warmed){warmed=true;ask('warm')}
     $('renjuOnline').setAttribute('aria-pressed','true');
     comment.readOnly=true;comment.placeholder='实战对局信息';comment.setAttribute('aria-label','当前分支的实战对局');
     $('liveImport').disabled=!study.position.history.length;
@@ -5677,7 +5684,7 @@ function setupLive(){
     back.hidden=!selected();back.disabled=locked;
     $('liveImport').hidden=!!selected();
     const count=result?.rows.filter(r=>r.i>=0).length;
-    text('liveHint',busy?'正在查找分叉':result?.guide?result.hint:atEnd()?'已到终局':!result?'正在查询':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+(canAdvance()?' 种续着 · 可沿原谱前进':' 种续着 · 点棋盘选择'));
+    text('liveHint',busy?'正在查找分叉':result?.guide?result.hint:atEnd()?'已到终局':!result?'可继续落子':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+(canAdvance()?' 种续着 · 可沿原谱前进':' 种续着 · 点棋盘选择'));
     text('compactPlayLabel','实战棋谱');
     if(!state.over)els.status.textContent=atEnd()||result?.total&&!count?'实战终局 · 共 '+n+' 手':(result?.guide?'选择开局':game?'实战回放':'实战检索')+' · '+(state.turn===BLACK?'黑':'白')+'方第 '+(n+1)+' 手';
   }
@@ -5750,7 +5757,7 @@ function setupLive(){
     if(moves.length<3){openingGuide(moves);return}
     const opening=moves.length===3&&classify(moves);
     setNote(atEnd()?describeGame(pinned.game):opening?opening.name+' · 正在读取开局资料…':'正在匹配当前局面…');
-    message(opening?opening.name+' · 正在读取开局资料…':'正在匹配实战…');
+    message((opening?opening.name+' · ':'')+'匹配中，可继续落子');
     timer=setTimeout(()=>ask('search',{moves,quick:!!opening,strict:$('dbStrict').checked,filters,withNames:true}),opening?0:40);
   }
   function paint(){
