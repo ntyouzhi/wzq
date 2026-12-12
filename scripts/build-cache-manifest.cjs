@@ -22,4 +22,5 @@ fs.writeFileSync('wzq.html',html);
 fs.writeFileSync('pages-release/wzq-isolation-sw.js',fs.readFileSync('scripts/cache-worker.template.js','utf8').replace('__MANIFEST__',JSON.stringify(manifest)));
 fs.copyFileSync('wzq.html','pages-release/index.html');fs.copyFileSync('wzq.html','pages-release/wzq.html');fs.writeFileSync('pages-release/.nojekyll','');
 fs.writeFileSync('scripts/cache-manifest.json',JSON.stringify(manifest,null,2)+'\n');
+fs.copyFileSync('wzqxt.html','pages-release/wzqxt.html');
 console.log(manifest.engineVersion,manifest.pageVersion);
