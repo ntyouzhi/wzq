@@ -15,12 +15,31 @@ for(const t of maps){
   assert.deepEqual(r.rows.map(x=>[x.i,x.count]),[[t[moves[6]],202],[t[parseMoves('I6')[0]],32]]);
   assert.equal(db.search({moves:rotated.slice(0,10)},original).hits.length,207);
 }
-const env={location:{search:''},Uint8Array,Response,DecompressionStream,fetch:async url=>new Response(fs.readFileSync('pages-release/live/'+url))};
-vm.runInNewContext(fs.readFileSync('pages-release/live/search.js','utf8'),env);
+const html=fs.readFileSync('pages-release/index.html','utf8');
+assert.doesNotMatch(html,/dbTabAdd|dbNew|dbEntry|dbBatch|dbFull|renjuDownload|renjunet-26\.lib|live\/search\.js|github\.com\/ntyouzhi\/wzq\/new/);
+assert.ok(!fs.readdirSync('pages-release').some(f=>/\.lib$|admin-local/i.test(f)));
+const admin=require('../scripts/live/render.cjs')(html,'test',true);
+assert.match(admin,/dbTabAdd/);
+let respond;
+function init(page){
+  const fn=page.slice(page.indexOf('function createSearch('),page.indexOf('function setupLive()'));
+  const env={URL,Uint8Array,Response,DecompressionStream,fetch:async url=>{
+    assert.equal(url.origin,'https://code.ntcyz.cn');
+    assert.match(url.pathname,/^\/wzq\/live\/(moves|games)\.bin$/);
+    return new Response(fs.readFileSync('pages-release/live/'+url.pathname.split('/').pop()));
+  }};
+  const factory=vm.runInNewContext('('+fn+')',env);
+  const send=x=>respond(x);
+  const direct=factory('https://code.ntcyz.cn/wzq/live/',send);
+  const threaded=vm.runInNewContext('('+factory.toString()+')',env)('https://code.ntcyz.cn/wzq/live/',send);
+  return async event=>{await direct(event);await threaded(event)};
+}
+let handle=init(html);
+
 let serial=0;
 async function run(type,args){
-  let result;env.postMessage=x=>result=x;
-  await env.onmessage({data:{serial:++serial,type,...args}});
+  let result;respond=x=>result=x;
+  await handle({data:{serial:++serial,type,...args}});
   assert.ok(result);assert.ok(!result.error,result.error);return result;
 }
 (async()=>{
@@ -30,6 +49,7 @@ async function run(type,args){
  const match=p.list.find(g=>g.id==='renjunet:71434');assert.ok(match);assert.equal(match.result,'黑胜');
  assert.ok(match.white.includes('中村茂'));
  assert.equal(notation((await run('game',{hit:match.hit})).moves),notation(moves));
+ handle=init(admin);
  assert.ok((await run('batch',{lines:[moves,moves]})).errors.length>=2);
  assert.equal((await run('batch',{lines:[[0,1,2,3]]})).errors.length,0);
  assert.ok((await run('duplicate',{moves})).game);

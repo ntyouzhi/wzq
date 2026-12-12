@@ -1,31 +1,37 @@
 const fs=require('fs'),zlib=require('zlib'),crypto=require('crypto');
-const {Catalog}=require('../local-library-core'),{classify}=require('../renju-openings.cjs');
-const {canonical,parseMoves,notation}=require('./core');
+const {classify}=require('../renju-openings.cjs');
+const {canonical,parseMoves,database}=require('./core');
 const dest='pages-release/live/';
 fs.mkdirSync(dest,{recursive:true});
-const catalog=new Catalog(fs.readFileSync('renjunet-26.lib'));
-const stats=catalog.scan();
-const text=[],ids=new Map(),data=[],chunks=[],known=new Set(),keys=new Set();
+const hashes={
+  "moves.bin": "a1ea4da8256cfc7c9f4cdeac096c7b57f5af44ca3c8c84692d8524de84f96d58",
+  "games.bin": "b7cf2757c6167fe7b62001d9ca61e2e7c77d6602d773b217fc641267bcd58063"
+};
+function base(name){
+  const b=fs.readFileSync('database/base/'+name);
+  if(crypto.createHash('sha256').update(b).digest('hex')!==hashes[name])throw Error('基础数据校验失败 '+name);
+  return zlib.gunzipSync(b);
+}
+const raw=base('moves.bin'),games=database(raw),{text,data}=JSON.parse(base('games.bin'));
+if(games.count!==110963||data.length!==games.count)throw Error('基础库对局数不符');
+const ids=new Map(text.map((s,i)=>[s,i])),chunks=[raw],known=new Set(),keys=new Set(data.map(row=>row[0]));
+const submissions=fs.readdirSync('database/inbox').sort().filter(x=>x.endsWith('.json'));
+if(submissions.length){
+  if(process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_ACTOR!=='ntyouzhi')throw Error('新增棋谱须由 ntyouzhi 审核并触发发布');
+  for(let k=0;k<games.count;k++)known.add(canonical(games.line(k)));
+}
 const intern=s=>{s=String(s||'');if(!ids.has(s)){ids.set(s,text.length);text.push(s)}return ids.get(s)};
-function add(m,moves,custom=false){
+function add(m,moves){
   if(!moves.length||moves.length>225||moves.some(i=>i<0||i>=225)||new Set(moves).size!==moves.length)throw Error('非法走法 '+m.id);
   if(keys.has(m.id))throw Error('重复编号 '+m.id);
   keys.add(m.id);
   const key=canonical(moves);
-  if(custom&&known.has(key))throw Error('已有相同棋谱或旋转镜像 '+m.id);
+  if(known.has(key))throw Error('已有相同棋谱或旋转镜像 '+m.id);
   known.add(key);
   chunks.push(Buffer.from([moves.length,m.result,...moves]));
   data.push([m.id,intern(m.black),intern(m.white),intern(m.event),m.year,intern(m.rule),intern(m.opening),intern(m.round),intern(m.start),intern(m.end),m.date||'',m.comment||'',m.source||'RenjuNet']);
 }
-for(let k=0;k<catalog.records.length;k++){
-  const m=catalog.detail(catalog.records[k]),moves=[];
-  for(let n=catalog.columns[0][k];n;n=catalog.parents[n]){
-    const p=catalog.positions[n];if(p)moves.push(15*(14-(p>>4))+(p&15)-1);
-  }
-  add({...m,id:m.key,result:({'1':0,'0.5':1,'0':2})[m.result]??3,round:m.attrs.round,comment:m.extra},moves.reverse());
-}
-if(data.length!==stats.playable)throw Error('对局数量不符');
-for(const file of fs.readdirSync('database/inbox').sort().filter(x=>x.endsWith('.json'))){
+for(const file of submissions){
   const input=JSON.parse(fs.readFileSync('database/inbox/'+file,'utf8').replace(/^\uFEFF/,''));
   for(const m of [].concat(input)){
     for(const field of ['id','black','white','rule','event','moves','result'])if(typeof m[field]!=='string'||!m[field].trim())throw Error(file+' 缺少 '+field);
@@ -35,7 +41,7 @@ for(const file of fs.readdirSync('database/inbox').sort().filter(x=>x.endsWith('
     if(m.date&&(!/^\d{4}-\d\d-\d\d$/.test(m.date)||new Date(m.date).toISOString().slice(0,10)!==m.date))throw Error(file+' 日期无效');
     const moves=parseMoves(m.moves),op=classify(moves);
     add({...m,year:Number(m.date?.slice(0,4)||m.year)||0,start:m.eventStart,end:m.eventEnd,
-      source:m.source||'手工录入',opening:op?op.code+' '+op.name:m.opening||'其他',result},moves,true);
+      source:m.source||'手工录入',opening:op?op.code+' '+op.name:m.opening||'其他',result},moves);
   }
 }
 const digest=crypto.createHash('sha256');
@@ -46,8 +52,6 @@ function pack(name,b){
 }
 pack('moves.bin',Buffer.concat(chunks));
 pack('games.bin',Buffer.from(JSON.stringify({text,data})));
-const source=fs.readFileSync('scripts/live/core.js','utf8')+'\n'+fs.readFileSync('scripts/live/worker.js','utf8');
-fs.writeFileSync(dest+'search.js',source);
-const version=digest.update(source).digest('hex').slice(0,16);
+const version=digest.digest('hex').slice(0,16);
 console.log('Games',data.length,version);
 module.exports=version;

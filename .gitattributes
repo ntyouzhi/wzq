@@ -2,4 +2,4 @@
 *.wasm -text
 *.zip -text
 
-renjunet-26.lib binary
+database/base/*.bin binary

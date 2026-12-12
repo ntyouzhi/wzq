@@ -16,17 +16,31 @@ function setupLive(){
     clearTimeout(timer);message(s+' · 点击重试');result=null;
     $('dbRows').replaceChildren();$('dbGames').replaceChildren();text('dbEntryMsg',s);
   }
+  const sourceBase=new URL('./live/',document.baseURI).href;
+  let pending=null,local;
+  function fallback(){
+    worker?.terminate();worker=null;
+    if(!active)return;
+    local=createSearch(sourceBase,receive);
+    if(!pending||pending.type!=='search'){refresh(true);return}
+    local({data:pending});
+  }
   function ask(type,args={}){
-
+    pending={type,serial:++serial,...args};
+    if(local){local({data:pending});return}
     try{
       if(!worker){
-        worker=new Worker('./live/search.js?v=__LIVE_VERSION__');
+        // Inherit the document's isolation policy, even on a static host.
+        const source='self.onmessage=('+createSearch.toString()+')('+JSON.stringify(sourceBase)+',m=>self.postMessage(m));';
+        const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+        try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
         worker.onmessage=({data})=>receive(data);
-        worker.onerror=()=>{worker.terminate();worker=null;fail('实战库加载失败，请联网后重试')};
+        worker.onerror=e=>{e.preventDefault();fallback()};
       }
-      worker.postMessage({type,serial:++serial,...args});
-    }catch(e){fail('请通过网站打开实战库')}
+      worker.postMessage(pending);
+    }catch{fallback()}
   }
+
   function closeLive(){
     active=false;bar.hidden=true;stamp='';serial++;clearTimeout(timer);result=null;
     if(dialog.open)dialog.close();
@@ -201,7 +215,6 @@ function setupLive(){
   els.modeSeg.addEventListener('click',e=>{if(active&&e.target.closest('[data-mode]'))closeLive()},true);
   bind('dbExit',closeLive);bind('dbClose',()=>dialog.close());
   dialog.onclose=()=>{if(active&&result){serial++;stats()}};
-  bind('dbFull',()=>{closeLive();openRenjuNet()});
   bind('dbSummary',()=>{if(!result)refresh(true);show('Stats')});
   bind('dbShowList',()=>{next=null;page=0;show('List')});bind('dbNew',()=>show('Add'));
   for(const t of ['Stats','List','Add'])bind('dbTab'+t,()=>show(t));

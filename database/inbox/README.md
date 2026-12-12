@@ -1,6 +1,6 @@
-# 实战投稿
+# 管理员维护实战库
 
-每个 JSON 文件是一场比赛或多场比赛的数组。可从网页“实战棋谱库 → 录入”生成。使用 UTF-8，手数和开局从坐标生成。日期未知用空字符串，可用 year 单独记录年份，eventStart 和 eventEnd 表示赛事起止日期。
+每个 JSON 文件是一场比赛或多场比赛的数组。公开站不提供录入。管理员在仓库根目录运行 node scripts/live/admin.cjs，用浏览器打开本机生成的 admin-local.html，点“管理员棋谱库 → 录入”。支持单局和 Excel 批量粘贴。工具仅生成待审核的数据，不能直接写入网站。使用 ntyouzhi 账号审核后向 main 提交 JSON，有新增棋谱时由该账号触发部署。使用 UTF-8，手数和开局从坐标生成。日期未知用空字符串，可用 year 单独记录年份，eventStart 和 eventEnd 表示赛事起止日期。
 
 ```json
 {"id":"local-example-001","black":"黑方姓名","white":"白方姓名","event":"赛事名称","round":"1","date":"2026-12-12","rule":"Soosyrv-8","result":"*","moves":"H8H7G9F9","source":"手工录入","comment":""}

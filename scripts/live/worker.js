@@ -1,7 +1,7 @@
-const version=location.search;
+
 let db,meta,matches=[],last,queues={},recent=-1;
 async function load(name){
-  const r=await fetch(name+'.bin'+version);
+  const r=await fetch(new URL(name+'.bin?v='+version,baseURL));
   if(!r.ok)throw Error('数据请求失败 '+r.status);
   return new Response(r.body.pipeThrough(new DecompressionStream('gzip')));
 }
@@ -26,7 +26,7 @@ function filters(f){
     return (!keys.player||keys.player.has(b)||keys.player.has(w))&&(!keys.event||keys.event.has(e))&&(!keys.rule||keys.rule.has(r))&&(!keys.opening||keys.opening.has(o))&&(!f.from||y>=+f.from)&&(!f.to||y&&y<=+f.to);
   };
 }
-onmessage=async({data:q})=>{
+return async({data:q})=>{
   const {serial,type}=q,send=x=>postMessage({serial,type,...x});
   try{
     if(type==='search')recent=serial;
