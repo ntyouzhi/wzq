@@ -1,0 +1,61 @@
+name: Deploy chess room
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Import stable project]
+    types: [completed]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.source.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: source
+        run: |
+          if [ -f wzq.html ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.source.outputs.ready == 'true'
+        with:
+          node-version: '22'
+      - name: Build stable page and assets
+        if: steps.source.outputs.ready == 'true'
+        run: node scripts/build-cache-manifest.cjs
+      - name: Verify source, puzzles, engine and local-data boundary
+        if: steps.source.outputs.ready == 'true'
+        run: node scripts/verify-project.cjs
+      - name: Run public regression suites
+        if: steps.source.outputs.ready == 'true'
+        run: node scripts/test.cjs
+      - uses: actions/configure-pages@v5
+        if: steps.source.outputs.ready == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.source.outputs.ready == 'true'
+        with:
+          path: pages-release
+  deploy:
+    if: needs.build.outputs.ready == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
