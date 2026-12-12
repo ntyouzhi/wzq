@@ -23,7 +23,7 @@
     while(opens.length&&depth<=opens[opens.length-1].depth){const closed=opens.pop();this.wrapperEnds.set(closed.node,p);activeWrapper=opens.at(-1)||null;}
     const comment=text(b,r.comment,this.encoding),w=wrapper(comment);
     if(w){if(id===0)fail('整库增量不能覆盖文件根节点');const existing=this.byKey.get(w.meta.key);let k=existing;if(k===undefined){k=this.records.length;this.byKey.set(w.meta.key,k);this.records.push(w.meta.key);for(const c of cols)c.push(0);}const m=w.meta;cols[0][k]=id;cols[1][k]=intern(0,m.black);cols[2][k]=intern(0,m.white);cols[3][k]=intern(1,m.event);cols[4][k]=Number(m.year)||0;cols[5][k]=intern(2,m.rule);cols[6][k]=Number(m.category)||0;cols[7][k]=1;cols[8][k]=r.start;this.wrappers.set(k,{node:id,header:w});activeWrapper={node:id,depth};opens.push(activeWrapper);}
-    else if(!activeWrapper){for(const m of metadata(comment)){if(this.byKey.has(m.key))fail('原始比赛编号重复');const k=this.records.length;this.byKey.set(m.key,k);this.records.push(m.key);cols[0].push(id);cols[1].push(intern(0,m.black));cols[2].push(intern(0,m.white));cols[3].push(intern(1,m.event));cols[4].push(m.year);cols[5].push(intern(2,m.rule));cols[6].push(m.category);cols[7].push(m.status||!this.pathHasMove(id)?0:1);cols[8].push(r.start);}}
+    else if(!activeWrapper){for(const m of metadata(comment)){if(this.byKey.has(m.key))fail('原始比赛编号重复');const k=this.records.length;this.byKey.set(m.key,k);this.records.push(m.key);cols[0].push(!r.pos&&(r.flags&2)&&(r.flags&64)&&this.positions[parent]?parent:id);cols[1].push(intern(0,m.black));cols[2].push(intern(0,m.white));cols[3].push(intern(1,m.event));cols[4].push(m.year);cols[5].push(intern(2,m.rule));cols[6].push(m.category);cols[7].push(m.status||!this.pathHasMove(id)?0:1);cols[8].push(r.start);}}
     if(r.flags&128)stack.push([parent,depth]);if(r.flags&64){if(stack.length)[parent,depth]=stack.pop();else ended=true;}else{parent=id;depth++;if(depth>512)fail('分支深度超过512');}p=r.next;if(id%100000===0)progress({stage:'建立搜索索引',value:.25+.7*p/b.length});
    }
    while(openNodes.length)this.ends[openNodes.pop()]=count;
@@ -48,9 +48,17 @@
    if(query.advance||query.tail){for(let k=0;k<512;k++){const children=this.children(id);if(!children.length||!query.tail&&children.length!==1)break;id=children[0];}}
    const wrapperKey=this.wrappersByNode.get(id);if(wrapperKey!==undefined)return{gameKey:this.records[wrapperKey]};
    const ids=[];for(let n=id;n;n=this.parents[n])ids.push(n);ids.push(0);ids.reverse();const book=Reader.fromRecord([],1),map=new Map([[0,book.root]]),mapping=[];
-   const clean=s=>s.replace(/@@RENJUNET_GAME \d+\n[\s\S]*?\n@@END_RENJUNET_GAME\s*/g,'').replace(/【对局 #\d+】\n[\s\S]*?\n【对局资料结束】/g,block=>metadata(block)[0]?.display||'').trim();
-   const attach=(n,parent)=>{if(map.has(n))return map.get(n);const r=row(this.bytes,this.offsets[n]),raw=text(this.bytes,r.comment,this.encoding),w=wrapper(raw),node={id:book.nodes.length,i:r.pos?(14-(r.pos>>4))*15+(r.pos&15)-1:null,isMove:!(r.flags&2),parent,children:[],comment:w?w.rootNote:clean(raw),boardText:text(this.bytes,r.label,this.encoding),mark:!!(r.flags&16),start:!!(r.flags&4)};parent.children.push(node);book.nodes.push(node);map.set(n,node);return node;};
-   book.root.comment=clean(text(this.bytes,row(this.bytes,this.offsets[0]).comment,this.encoding));
+   // Use the full tree, not the clipped preview or current search filter.
+   const clean=(s,n)=>s.replace(/@@RENJUNET_GAME \d+\n[\s\S]*?\n@@END_RENJUNET_GAME/g,'')
+    .replace(/【对局 #\d+】\n[\s\S]*?\n【对局资料结束】/g,block=>{
+     if(!n||this.ends[n]!==n+1)return '';
+     const game=metadata(block)[0];if(!game)return '';
+     const category=game.category||(/^Gomoku\b/i.test(game.rule)?2:1);
+     if(query.family==='renju'&&category!==1||query.family==='gomoku'&&category!==2)return '';
+     return game.display||'';
+    }).trim();
+   const attach=(n,parent)=>{if(map.has(n))return map.get(n);const r=row(this.bytes,this.offsets[n]),raw=text(this.bytes,r.comment,this.encoding),w=wrapper(raw),node={id:book.nodes.length,i:r.pos?(14-(r.pos>>4))*15+(r.pos&15)-1:null,isMove:!(r.flags&2),parent,children:[],comment:w?w.rootNote:clean(raw,n),boardText:text(this.bytes,r.label,this.encoding),mark:!!(r.flags&16),start:!!(r.flags&4)};parent.children.push(node);book.nodes.push(node);map.set(n,node);return node;};
+   book.root.comment=clean(text(this.bytes,row(this.bytes,this.offsets[0]).comment,this.encoding),0);
    for(let k=0;k<ids.length;k++){const n=ids[k],parent=map.get(n);if(!parent)continue;for(const child of this.children(n))attach(child,parent);}
    const path=n=>{const p=[];for(;n.parent;n=n.parent)p.push(n.parent.children.indexOf(n));return p.reverse();};for(const [n,node]of map)mapping.push([path(node),n]);const matches=this.search({node:id,limit:1,family:query.family});
    return{bytes:Reader.serialize(book),node:id,cursor:path(map.get(id)),mapping,games:matches.total,meta:matches.total===1?matches.rows[0]:null};
