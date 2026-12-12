@@ -1,0 +1,31 @@
+name: Import stable project
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore reviewed stable source and exact engine bytes
+        run: |
+          test -f source-bundle.zip
+          unzip -oq source-bundle.zip -d .
+          curl --fail --location --retry 3 --proto "=https" --tlsv1.2 "https://raw.githubusercontent.com/ntyouzhi/ntyouzhi.github.io/d4a612c9b381e3d56e4eefaf45152a594c5dd3c4/engines/rapfi-nnue/rapfi.data" --output engines/rapfi-nnue/rapfi.data
+          node scripts/build-cache-manifest.cjs
+          node scripts/verify-project.cjs
+          node scripts/test.cjs
+      - name: Commit standard project tree and remove temporary transfer files
+        run: |
+          rm source-bundle.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git diff --cached --quiet || git commit -m 'Import verified stable chess room, puzzles and engine'
+          git push origin HEAD:main
