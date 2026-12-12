@@ -21,7 +21,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-29e37e04192f617e">
+<meta name="wzq-build" content="room-82215e1073948258">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -958,7 +958,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-29e37e04192f617e","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-82215e1073948258","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   const expectedWorkerURL=new URL('./wzq-isolation-sw.js',location.href).href;
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
@@ -1085,7 +1085,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
   async function selectGame(key,id=fileId,automatic=false,tokenOverride){const token=tokenOverride||hooks.beginLoad();try{hooks.persistActive?.();await flush();await ensure(id);const payload=await rpc('extract',{key},id);const applied=await hooks.apply(payload,{datasetId:id,meta:payload.meta},token,automatic);if(!applied){if(!automatic)message('局面已变化，请重新点击载入',true);return false;}fileId=id;treeNode=null;await remember({datasetId:id,meta:payload.meta});if($('localLibraryDialog').open)$('localLibraryDialog').close();if(!automatic)hooks.focusBoard?.();return true;}catch(e){message(e.message,true);if(!automatic)hooks.warn?.(e.message);return false;}}
   function rememberTree(id,node){treeNode=node;const pref={key:'selection',fileId:id,treeNode:node,family:$('localLibraryFamily').value,active:true};lastSelection=pref;if(pref?.family)$('localLibraryFamily').value=pref.family;$('localLibraryResume').disabled=false;return tracked(store.put('prefs',pref)).catch(()=>{});}
   async function browseTree(node=0,id=fileId,tokenOverride=null,automatic=false,options={}){const token=tokenOverride||hooks.beginLoad();try{hooks.persistActive?.();await flush();await ensure(id);const payload=await rpc('browse',{query:{node,family:$('localLibraryFamily').value,...options}},id);if(payload.gameKey)return selectGame(payload.gameKey,id,automatic,token);if(!hooks.applyTree(payload,{datasetId:id},token,automatic)){if(!automatic)message('局面已变化，请重新打开整库分支',true);return false;}fileId=id;await rememberTree(id,payload.node);if($('localLibraryDialog').open)$('localLibraryDialog').close();return true;}catch(e){message(e.message,true);if(!automatic)hooks.warn?.(e.message);return false;}}
-  async function importFile(file){if(!file)return;const intent=++loadEpoch,token=hooks.beginLoad();if(!$('localLibraryDialog').open)$('localLibraryDialog').showModal();hooks.persistActive?.();await flush();if(intent!==loadEpoch)return false;fileId='';searchSeq++;try{const result=await load(file);if(intent!==loadEpoch)return false;fileId=result.datasetId;summary=result.summary;await refreshFiles();showSummary();pageOffset=0;await search();await browseTree(0,fileId,token,false,{advance:true});}catch(e){$('localLibraryProgress').classList.add('hidden');message(e.message,true);}}
+  async function importFile(file,expectedId="",cache=true){if(!file)return;const intent=++loadEpoch,token=hooks.beginLoad();if(!$('localLibraryDialog').open)$('localLibraryDialog').showModal();hooks.persistActive?.();await flush();if(intent!==loadEpoch)return false;fileId='';searchSeq++;try{const result=await load(file,expectedId,cache);if(intent!==loadEpoch)return false;fileId=result.datasetId;summary=result.summary;await refreshFiles();showSummary();pageOffset=0;await search();await browseTree(0,fileId,token,false,{advance:true});}catch(e){$('localLibraryProgress').classList.add('hidden');message(e.message,true);}}
   async function exportFile(id=fileId){if(!id)throw Error('请先选择本地LIB');hooks.beginLoad();hooks.persistActive?.();await flush();await ensure(id);for(const e of session.values())if(e.datasetId===id)await rpc('edit',{edit:e},id);const blob=await rpc('export',{},id);const name=(files.find(f=>f.id===id)?.name||'本地棋谱库.lib').replace(/\.lib$/i,'');const link=document.createElement('a'),url=URL.createObjectURL(blob);link.href=url;link.download=name+'_更新_'+new Date().toISOString().slice(0,10)+'.lib';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message('已保存完整LIB · 原有分支与各局修改均已保留');return blob;}
   function show(){if(!$('localLibraryDialog').open)$('localLibraryDialog').showModal();if(fileId)search(false);else message('选择本地LIB后，即可搜索和载入棋局');}
   async function boot(){
@@ -1250,7 +1250,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 </head>
 <body>
 <div class="app">
-<header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">对战研究</button><button data-mode="quiz">习题练习</button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
+<header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">对战研究</button><button data-mode="quiz">习题练习</button><button type="button" id="renjuOnline" title="标准 26 开局 · 终局注释版 · 首次下载约 57 MB">RenjuNet<span> 棋谱研究</span></button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
         <div class="winbar left" id="barBlack"><i id="barBlackFill"></i><span id="barBlackTxt">黑 50%</span></div>
         <canvas id="board" tabindex="0" aria-keyshortcuts="Enter" aria-label="五子棋棋盘"></canvas>
         <div class="winbar right" id="barWhite"><i id="barWhiteFill"></i><span id="barWhiteTxt">白 50%</span></div>
@@ -1316,6 +1316,14 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
     <span>爱五子棋室 · 南通陈有志 · ntcyz@126.com</span><button id="engineCacheBadge" aria-controls="engineLoadPanel">缓存检查中</button>
   </footer>
 </div>
+<style>
+#modeSeg #renjuOnline{flex:1.5;color:var(--accent)}
+@media(max-width:420px) and (max-height:650px){#renjuOnline span{display:none}}
+#renjuDownload{width:min(360px,90vw);border:none;border-radius:14px;padding:22px;color:var(--text)}
+#renjuDownload::backdrop{background:#132e2966}
+#renjuDownload progress{width:100%;accent-color:var(--accent);margin-bottom:14px}
+</style>
+<dialog id="renjuDownload" aria-label="RenjuNet 棋谱研究"><strong>RenjuNet · 标准 26 开局</strong><p id="renjuInfo" role="status"></p><progress id="renjuMeter" max="56798148" aria-label="棋谱下载进度"></progress><form method="dialog"><button class="btn" id="renjuCancel">取消</button></form></dialog>
 <dialog id="localLibraryDialog" aria-labelledby="localLibraryTitle">
 <div class="localLibraryHead"><h2 id="localLibraryTitle">本地棋谱库</h2><button id="localLibraryClose" aria-label="关闭本地棋谱库">×</button></div>
 <div id="localLibraryFile">文件仅在本机读取与保存</div>
@@ -5210,6 +5218,7 @@ function renderAnalysis(info) {
   function initializeLocalLibrary(){
     if(!window.WZQLocalLibrary)return;
     localLibraryUI=WZQLocalLibrary.create({persistActive:queueLocalLibrarySave,beginLoad:beginLocalGameLoad,restoreToken:localLoadToken,apply:applyLocalCatalogGame,applyTree:applyLocalCatalogTree,focusBoard:()=>{canvas.focus?.({preventScroll:true});draw();},warn:m=>toast(m,4500)});
+    $('renjuOnline').addEventListener('click',openRenjuNet);
     localLibraryUI.boot().catch(e=>toast('本地棋谱库：'+e.message,4500));
   }
 
@@ -5230,6 +5239,44 @@ function renderAnalysis(info) {
     for(const old of path){const found=prior&&parent.children.find(n=>n.i===old.i&&n.isMove===old.isMove);if(found){parent=found;continue;}const node={...old,id:book.nodes.length,parent,children:[]};delete node._catalogNode;parent.children.push(node);book.nodes.push(node);parent=node;}
     const meta=prior?.meta||{key:'study:'+ctx.node,black:source.black||'自主研究',white:source.white||'',event:'自主研究 · 整库分支',year:source.year||0,rule:source.rule||ruleName(state.rule),category:source.category||0,playable:true};
     localTreeContext=null;libBook=book;libCursor=parent;libLine=libPath(parent);book.name='自主研究 · 原始整库保留';localGameContext={datasetId:ctx.datasetId,meta,book,view:localCurrentView()};localGameOwners.set(book,localGameContext);localLibraryUI.remember(localGameContext).catch(()=>{});queueLocalLibrarySave();syncLibUI();toast('已建立独立研究路线 · 原库全部分支保留',2800);
+  }
+
+  async function openRenjuNet(){
+    const id='330b74225db3b1cb50cdfb794dff4d48846201c9af923232a1b678a714567f75',dialog=$('renjuDownload'),meter=$('renjuMeter'),info=$('renjuInfo');
+    if(dialog.open)return;
+    const controller=new AbortController(),signal=controller.signal;
+    dialog.onclose=()=>controller.abort();
+    $('renjuCancel').textContent='取消';
+    info.textContent='正在检查本机缓存…';
+    meter.hidden=false;meter.removeAttribute('value');dialog.showModal();
+    try{
+      const cached=await localLibraryUI.store.get('files',id).catch(()=>null);
+      signal.throwIfAborted();
+      let file=cached?.file;
+      if(!file){
+        info.textContent='正在下载终局注释版 · 56.8 MB';
+        const res=await fetch('./renjunet-26.lib',{signal});
+        if(!res.ok)throw Error('下载失败 HTTP '+res.status);
+        const reader=res.body.getReader(),chunks=[];
+        meter.value=0;
+        for(;;){
+          const {done,value}=await reader.read();
+          if(done)break;
+          chunks.push(value);meter.value+=value.length;
+          info.textContent='正在下载 · '+(meter.value/1e6).toFixed(1)+' / 56.8 MB';
+        }
+        file=new File(chunks,'RenjuNet标准26开局_终局注释版.lib');
+      }
+      signal.throwIfAborted();
+      if(!dialog.open)return;
+      dialog.close();
+      $('localLibraryFamily').value='renju';
+      await localLibraryUI.importFile(file,id,!cached);
+    }catch(e){
+      if(signal.aborted)return;
+      meter.hidden=true;info.textContent='无法载入棋谱，请检查网络后重试。'+e.message;
+      $('renjuCancel').textContent='关闭';
+    }
   }
 
   /* LOCAL_LIBRARY_APP_END */

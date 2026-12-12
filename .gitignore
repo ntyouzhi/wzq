@@ -8,3 +8,5 @@
 /source-bundle.zip
 /engine-data.part1
 /engine-data.part2
+
+!/renjunet-26.lib

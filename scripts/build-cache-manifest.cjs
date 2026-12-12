@@ -27,3 +27,7 @@ fs.writeFileSync('pages-release/404.html',`<!doctype html><html lang="zh-CN"><me
 <script>if(location.pathname==='/wzq/wzqxt.html')location.replace('/wzq/'+location.search+location.hash)</script>
 <a href="/wzq/">进入爱五子棋室</a></html>`);
 console.log(manifest.engineVersion,manifest.pageVersion);
+
+const publicBook='renjunet-26.lib';
+if(hash(fs.readFileSync(publicBook))!=='330b74225db3b1cb50cdfb794dff4d48846201c9af923232a1b678a714567f75') throw Error('Unexpected public RenjuNet book');
+fs.copyFileSync(publicBook,'pages-release/'+publicBook);

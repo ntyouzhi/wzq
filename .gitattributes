@@ -1,3 +1,5 @@
 *.data -text
 *.wasm -text
 *.zip -text
+
+renjunet-26.lib binary

@@ -28,7 +28,7 @@ GitHub Actions 在测试通过后发布 `pages-release/` 到 Pages。`/wzq/`、`
 
 ## 本地数据
 
-完整棋谱库、导出的LIB、真实棋谱测试文件和研究进度均不进入仓库。`.gitignore` 排除所有 `.lib`、本地库目录及私有测试数据，公开CI还会阻止读取这些文件。
+.lib 文件仅公开根目录的 renjunet-26.lib（RenjuNet 标准 26 开局终局注释版，110,963 场）。点击顶部“RenjuNet 棋谱研究”下载约 56.8 MB，之后优先复用浏览器缓存。点盘面分支打谱，或通过“搜索对局”选谱。修改只保存在本机。`.gitignore` 排除其余 `.lib`、本地库目录及私有测试数据，公开CI还会阻止读取这些文件。
 
 迁移保持同一HTTPS域名，并沿用 `gomoku_position_v1`、`gomoku_clear_backup_v1`、`wzq-local-library-v1` 等现有存储名称。浏览器内已保存的棋谱、分支、注释和研究进度继续使用原有数据，不需要重置存储。
 
@@ -36,4 +36,4 @@ GitHub Actions 在测试通过后发布 `pages-release/` 到 Pages。`/wzq/`、`
 
 ## 引擎许可
 
-Rapfi 浏览器引擎遵循 GPL-3.0，许可及上游来源保留在 `engines/rapfi-nnue/COPYING.txt` 和 `SOURCES.txt`。本仓库没有包含个人职业棋谱数据库。
+Rapfi 浏览器引擎遵循 GPL-3.0，许可及上游来源保留在 `engines/rapfi-nnue/COPYING.txt` 和 `SOURCES.txt`。

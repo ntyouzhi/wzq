@@ -62,6 +62,7 @@
   function initializeLocalLibrary(){
     if(!window.WZQLocalLibrary)return;
     localLibraryUI=WZQLocalLibrary.create({persistActive:queueLocalLibrarySave,beginLoad:beginLocalGameLoad,restoreToken:localLoadToken,apply:applyLocalCatalogGame,applyTree:applyLocalCatalogTree,focusBoard:()=>{canvas.focus?.({preventScroll:true});draw();},warn:m=>toast(m,4500)});
+    $('renjuOnline').addEventListener('click',openRenjuNet);
     localLibraryUI.boot().catch(e=>toast('本地棋谱库：'+e.message,4500));
   }
 
@@ -82,4 +83,42 @@
     for(const old of path){const found=prior&&parent.children.find(n=>n.i===old.i&&n.isMove===old.isMove);if(found){parent=found;continue;}const node={...old,id:book.nodes.length,parent,children:[]};delete node._catalogNode;parent.children.push(node);book.nodes.push(node);parent=node;}
     const meta=prior?.meta||{key:'study:'+ctx.node,black:source.black||'自主研究',white:source.white||'',event:'自主研究 · 整库分支',year:source.year||0,rule:source.rule||ruleName(state.rule),category:source.category||0,playable:true};
     localTreeContext=null;libBook=book;libCursor=parent;libLine=libPath(parent);book.name='自主研究 · 原始整库保留';localGameContext={datasetId:ctx.datasetId,meta,book,view:localCurrentView()};localGameOwners.set(book,localGameContext);localLibraryUI.remember(localGameContext).catch(()=>{});queueLocalLibrarySave();syncLibUI();toast('已建立独立研究路线 · 原库全部分支保留',2800);
+  }
+
+  async function openRenjuNet(){
+    const id='330b74225db3b1cb50cdfb794dff4d48846201c9af923232a1b678a714567f75',dialog=$('renjuDownload'),meter=$('renjuMeter'),info=$('renjuInfo');
+    if(dialog.open)return;
+    const controller=new AbortController(),signal=controller.signal;
+    dialog.onclose=()=>controller.abort();
+    $('renjuCancel').textContent='取消';
+    info.textContent='正在检查本机缓存…';
+    meter.hidden=false;meter.removeAttribute('value');dialog.showModal();
+    try{
+      const cached=await localLibraryUI.store.get('files',id).catch(()=>null);
+      signal.throwIfAborted();
+      let file=cached?.file;
+      if(!file){
+        info.textContent='正在下载终局注释版 · 56.8 MB';
+        const res=await fetch('./renjunet-26.lib',{signal});
+        if(!res.ok)throw Error('下载失败 HTTP '+res.status);
+        const reader=res.body.getReader(),chunks=[];
+        meter.value=0;
+        for(;;){
+          const {done,value}=await reader.read();
+          if(done)break;
+          chunks.push(value);meter.value+=value.length;
+          info.textContent='正在下载 · '+(meter.value/1e6).toFixed(1)+' / 56.8 MB';
+        }
+        file=new File(chunks,'RenjuNet标准26开局_终局注释版.lib');
+      }
+      signal.throwIfAborted();
+      if(!dialog.open)return;
+      dialog.close();
+      $('localLibraryFamily').value='renju';
+      await localLibraryUI.importFile(file,id,!cached);
+    }catch(e){
+      if(signal.aborted)return;
+      meter.hidden=true;info.textContent='无法载入棋谱，请检查网络后重试。'+e.message;
+      $('renjuCancel').textContent='关闭';
+    }
   }
