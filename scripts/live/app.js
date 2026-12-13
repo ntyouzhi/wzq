@@ -103,10 +103,13 @@ function setupLive(){
     matches.replaceChildren();note=value;
     if(active&&comment.value!==note){comment.value=note;comment.scrollTop=0}
   }
+  function tournament(g){
+    return [g.year||'',g.category,g.event,g.group].filter(Boolean).join(' · ');
+  }
   function describeGame(g){
-    return ['黑方：'+g.black,'白方：'+g.white,[g.event,g.round?'第 '+g.round+' 轮':''].filter(Boolean).join(' · '),
+    return ['黑方：'+g.black,'白方：'+g.white,[tournament(g),g.round?'第 '+g.round+' 轮':''].filter(Boolean).join(' · '),
       [g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.opening,g.rule,g.result,g.length+' 手'].filter(Boolean).join(' · '),
-      [g.source,g.id].join(' · '),g.comment].filter(Boolean).join('\n');
+      [g.source,g.eventUrl?'赛事资料来自励精':'',g.id].filter(Boolean).join(' · '),g.comment].filter(Boolean).join('\n');
   }
   function selected(){
     return pinned&&libBook===pinned.book&&state.history.length<=pinned.moves.length&&state.history.every((h,j)=>h.i===pinned.moves[j]);
@@ -136,7 +139,7 @@ function setupLive(){
       const row=button('',()=>ask('game',{hit:g.hit}));
       if(selected()&&pinned.game.id===g.id)row.setAttribute('aria-current','true');
       row.append(node('span','黑 '+shortName(g.black)+'  /  白 '+shortName(g.white)),node('small',g.result+' · '+g.length+'手'));
-      row.title=[g.black,g.white,g.event,g.date||g.year,g.result].filter(Boolean).join(' · ');
+      row.title=[g.black,g.white,tournament(g),g.date,g.result].filter(Boolean).join(' · ');
       matches.append(row);
     }
     matches.scrollTop=0;
@@ -336,7 +339,7 @@ function setupLive(){
       const root=$('dbGames');root.replaceChildren();
       for(const g of d.list){
         const info=node('div',g.black+' vs '+g.white+' · '+g.result+' · '+g.length+' 手');
-        info.append(node('small',[g.date||g.year||'',g.event,g.round?'第 '+g.round+' 轮':'',g.rule,g.opening].filter(Boolean).join(' · ')));
+        info.append(node('small',[tournament(g),g.date,g.round?'第 '+g.round+' 轮':'',g.rule,g.opening].filter(Boolean).join(' · ')));
         const row=button('',()=>ask('game',{hit:g.hit}));
         row.className='dbMatch';row.append(info,node('span','看终局 ›'));root.append(row);
       }
@@ -344,7 +347,7 @@ function setupLive(){
     }else if(d.type==='game'){
       if(dialog.open&&tab!=='List')return;
       const g=d.game,book=RenLibReader.fromRecord(d.moves.map((i,j)=>({i,color:j%2+1})),1+d.moves.length%2);
-      const note=[g.black+'（黑） vs '+g.white+'（白）',g.event,g.round?'轮次 '+g.round:'',g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.rule+' · '+g.opening+' · '+g.result,g.source+' · '+g.id,g.comment].filter(Boolean).join('\n');
+      const note=[g.black+'（黑） vs '+g.white+'（白）',tournament(g),g.round?'轮次 '+g.round:'',g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.rule+' · '+g.opening+' · '+g.result,[g.source,g.eventUrl?'赛事资料来自励精':'',g.id].filter(Boolean).join(' · '),g.comment].filter(Boolean).join('\n');
       book.root.comment=book.moveNodes.at(-1).comment=note;book.stats.comments=2;
       pinned={book,game:g,moves:d.moves,origin:hold()};
       dialog.close();state.rule=/^Gomoku/i.test(g.rule)?'standard':'renju';openLibBook(book,g.black+' — '+g.white);
@@ -379,6 +382,8 @@ function setupLive(){
     const m=Object.fromEntries([...new FormData(entry)].map(([k,v])=>[k,v.trim()]));
     if(!m.black||!m.white||!m.event||!m.rule)return text('dbEntryMsg','请填写必填项');
     const moves=parsePositionCode(m.moves).history.map(h=>h.i);
+    const reason=exclusion(m.rule,m.result,moves.length);
+    if(reason)return text('dbEntryMsg',reason);
     stored={revision,record:{...m,id:'local-'+crypto.randomUUID(),moves:moves.map(pt).join(''),opening:$('dbOpening').value}};
     text('dbEntryMsg','正在核对…');ask('duplicate',{moves});
   };
@@ -406,6 +411,8 @@ function setupLive(){
         if(fields.length>8||!black||!white||!event||!rule||!raw||raw.includes(':')||!['1-0','0-1','1/2-1/2','*'].includes(result))throw Error('请检查列顺序、必填项和结果');
         if(date&&(!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date))throw Error('日期无效');
         const moves=parsePositionCode(raw).history.map(h=>h.i),o=classify(moves);
+        const reason=exclusion(rule,result,moves.length);
+        if(reason)throw Error(reason);
         lines.push(moves);
         return {id:'local-'+crypto.randomUUID(),black,white,event,rule,result,date,round,moves:moves.map(pt).join(''),opening:o?o.code+' '+o.name:'其他'};
       });

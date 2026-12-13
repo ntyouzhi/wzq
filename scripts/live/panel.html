@@ -66,11 +66,12 @@
 <details id="dbFilters"><summary>筛选棋手、赛事、规则、开局和年份</summary>
 <form id="dbFilterForm"><div class="dbGrid">
 <label>棋手（黑方或白方）<input name="player" placeholder="祁观"></label>
-<label>赛事<input name="event" placeholder="World Championship"></label>
+<label>赛事<input name="event" placeholder="世界连珠锦标赛"></label>
+<label>赛事类别<input name="category" placeholder="全国 / 地方 / 世界 / 日本"></label>
 <label>规则<input name="rule" placeholder="Soosyrv-8"></label>
 <label>开局<input name="opening" placeholder="丘月 / D9"></label>
-<label>起始年份<input name="from" type="number" min="1000" max="9999"></label>
-<label>截止年份<input name="to" type="number" min="1000" max="9999"></label>
+<label>赛事起始年<input name="from" type="number" min="1000" max="9999"></label>
+<label>赛事截止年<input name="to" type="number" min="1000" max="9999"></label>
 </div><button class="dbPrimary">应用筛选</button></form></details>
 <div id="dbStats"><p class="dbNote">点坐标落子，点“对局”查看该变化的实战。统计合并旋转与镜像，每局只计一次。实战频次不代表引擎推荐。</p><div id="dbRows"></div></div>
 <div id="dbList" hidden><div class="dbRow" id="dbPages"><button id="dbPrev">上一页</button><span id="dbPage"></span><button id="dbNext">下一页</button><button id="dbAll">全部续着</button></div><details id="dbProfile"><summary>棋手、赛事与开局统计</summary><div id="dbTrends" class="dbNote"></div></details><div id="dbGames"></div></div>
@@ -87,6 +88,7 @@
 <label>黑方 *<input required name="black" maxlength="120" list="dbNames"></label>
 <label>白方 *<input required name="white" maxlength="120" list="dbNames"></label>
 <label>赛事 *<input required name="event" maxlength="200" list="dbEvents"></label>
+<label>赛事类别<input name="category" maxlength="40"></label>
 <label>对局日期<input type="date" name="date"></label>
 <label>轮次<input name="round" maxlength="20"></label>
 <label>规则 *<input required name="rule" maxlength="80" list="dbRules" placeholder="如 Soosyrv-8"></label>

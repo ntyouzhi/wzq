@@ -16,10 +16,10 @@ function ready(name){
 const describe=hit=>describeHit(db,meta,hit);
 function filters(f){
   if(!Object.values(f).some(Boolean))return ()=>true;
-  const keys=Object.fromEntries(['player','event','rule','opening'].map(a=>[a,f[a]?new Set(meta.text.flatMap((s,i)=>s.toLowerCase().includes(f[a].toLowerCase())?[i]:[])):null]));
+  const keys=Object.fromEntries(['player','event','category','rule','opening'].map(a=>[a,f[a]?new Set(meta.text.flatMap((s,i)=>s.toLowerCase().includes(f[a].toLowerCase())?[i]:[])):null]));
   return k=>{
-    const [,b,w,e,y,r,o]=meta.data[k];
-    return (!keys.player||keys.player.has(b)||keys.player.has(w))&&(!keys.event||keys.event.has(e))&&(!keys.rule||keys.rule.has(r))&&(!keys.opening||keys.opening.has(o))&&(!f.from||y>=+f.from)&&(!f.to||y&&y<=+f.to);
+    const row=meta.data[k],[,b,w,e,y,r,o]=row;
+    return (!keys.player||keys.player.has(b)||keys.player.has(w))&&(!keys.event||keys.event.has(e)||keys.event.has(row[14])||keys.event.has(row[15]))&&(!keys.category||keys.category.has(row[13]))&&(!keys.rule||keys.rule.has(r))&&(!keys.opening||keys.opening.has(o))&&(!f.from||y>=+f.from)&&(!f.to||y&&y<=+f.to);
   };
 }
 return async({data:q})=>{

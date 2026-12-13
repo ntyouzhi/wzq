@@ -46,8 +46,8 @@ function database(bytes){
   return {search,line,score:k=>bytes[offsets[k]+1],count:offsets.length};
 }
 function describeHit(db,meta,hit){
-  const k=hit>>3,[id,b,w,e,year,r,o,round,start,end,date,comment,source]=meta.data[k],t=meta.text;
-  return {id,hit,black:t[b],white:t[w],event:t[e],year,rule:t[r],opening:t[o],round:t[round],start:t[start],end:t[end],date,comment,source,
+  const k=hit>>3,[id,b,w,e,year,r,o,round,start,end,date,comment,source,category,originalEvent,group,eventUrl]=meta.data[k],t=meta.text;
+  return {id,hit,black:t[b],white:t[w],event:t[e],category:t[category],originalEvent:t[originalEvent],group:t[group],eventUrl:t[eventUrl],year,rule:t[r],opening:t[o],round:t[round],start:t[start],end:t[end],date,comment,source,
     result:['黑胜','和棋','白胜','未知'][db.score(k)],length:db.line(k).length};
 }
 

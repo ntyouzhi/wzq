@@ -21,7 +21,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-378ffad5d8893217">
+<meta name="wzq-build" content="room-6f1aea118be8f803">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -958,7 +958,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-378ffad5d8893217","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-6f1aea118be8f803","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   const expectedWorkerURL=new URL('./wzq-isolation-sw.js',location.href).href;
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
@@ -1389,11 +1389,12 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 <details id="dbFilters"><summary>筛选棋手、赛事、规则、开局和年份</summary>
 <form id="dbFilterForm"><div class="dbGrid">
 <label>棋手（黑方或白方）<input name="player" placeholder="祁观"></label>
-<label>赛事<input name="event" placeholder="World Championship"></label>
+<label>赛事<input name="event" placeholder="世界连珠锦标赛"></label>
+<label>赛事类别<input name="category" placeholder="全国 / 地方 / 世界 / 日本"></label>
 <label>规则<input name="rule" placeholder="Soosyrv-8"></label>
 <label>开局<input name="opening" placeholder="丘月 / D9"></label>
-<label>起始年份<input name="from" type="number" min="1000" max="9999"></label>
-<label>截止年份<input name="to" type="number" min="1000" max="9999"></label>
+<label>赛事起始年<input name="from" type="number" min="1000" max="9999"></label>
+<label>赛事截止年<input name="to" type="number" min="1000" max="9999"></label>
 </div><button class="dbPrimary">应用筛选</button></form></details>
 <div id="dbStats"><p class="dbNote">点坐标落子，点“对局”查看该变化的实战。统计合并旋转与镜像，每局只计一次。实战频次不代表引擎推荐。</p><div id="dbRows"></div></div>
 <div id="dbList" hidden><div class="dbRow" id="dbPages"><button id="dbPrev">上一页</button><span id="dbPage"></span><button id="dbNext">下一页</button><button id="dbAll">全部续着</button></div><details id="dbProfile"><summary>棋手、赛事与开局统计</summary><div id="dbTrends" class="dbNote"></div></details><div id="dbGames"></div></div>
@@ -5348,7 +5349,7 @@ const names={D:['寒星','溪月','疏星','花月','残月','雨月','金星','
 const transforms=[[1,0,0,1],[0,-1,1,0],[-1,0,0,-1],[0,1,-1,0],[-1,0,0,1],[0,-1,-1,0],[1,0,0,-1],[0,1,1,0]];
 function classify(record){const moves=record.slice(0,3).map(m=>typeof m==='number'?m:m.i);if(moves.length<3||moves.some(i=>!Number.isInteger(i)||i<0||i>=225)||new Set(moves).size!==3||moves[0]!==112)return null;const second=[moves[1]%15-7,Math.floor(moves[1]/15)-7],third=[moves[2]%15-7,Math.floor(moves[2]/15)-7];for(const t of transforms){const map=p=>[t[0]*p[0]+t[1]*p[1],t[2]*p[0]+t[3]*p[1]],w=map(second),b=map(third),kind=w[0]===0&&w[1]===1?'D':w[0]===1&&w[1]===1?'I':null;if(!kind)continue;const n=(kind==='D'?direct:indirect).findIndex(p=>p[0]===b[0]&&p[1]===b[1]);if(n>=0)return{code:kind+(n+1),name:names[kind][n],kind:kind==='D'?'直指':'斜指',sourceId:kind==='D'?n+14:n+1,canonical:['H8',kind==='D'?'H9':'I9',String.fromCharCode(72+b[0])+(8+b[1])]};}return null;}
 function createSearch(baseURL,postMessage){
-const version='722d25781dd755ff';
+const version='7b2ed0dba12a70b9';
 // Coordinates are 0..224, with A1 at zero. Each match contributes exactly once.
 const maps=Array.from({length:8},(_,k)=>Uint8Array.from({length:225},(_,i)=>{
   let x=i%15,y=Math.floor(i/15);
@@ -5397,8 +5398,8 @@ function database(bytes){
   return {search,line,score:k=>bytes[offsets[k]+1],count:offsets.length};
 }
 function describeHit(db,meta,hit){
-  const k=hit>>3,[id,b,w,e,year,r,o,round,start,end,date,comment,source]=meta.data[k],t=meta.text;
-  return {id,hit,black:t[b],white:t[w],event:t[e],year,rule:t[r],opening:t[o],round:t[round],start:t[start],end:t[end],date,comment,source,
+  const k=hit>>3,[id,b,w,e,year,r,o,round,start,end,date,comment,source,category,originalEvent,group,eventUrl]=meta.data[k],t=meta.text;
+  return {id,hit,black:t[b],white:t[w],event:t[e],category:t[category],originalEvent:t[originalEvent],group:t[group],eventUrl:t[eventUrl],year,rule:t[r],opening:t[o],round:t[round],start:t[start],end:t[end],date,comment,source,
     result:['黑胜','和棋','白胜','未知'][db.score(k)],length:db.line(k).length};
 }
 
@@ -5422,10 +5423,10 @@ function ready(name){
 const describe=hit=>describeHit(db,meta,hit);
 function filters(f){
   if(!Object.values(f).some(Boolean))return ()=>true;
-  const keys=Object.fromEntries(['player','event','rule','opening'].map(a=>[a,f[a]?new Set(meta.text.flatMap((s,i)=>s.toLowerCase().includes(f[a].toLowerCase())?[i]:[])):null]));
+  const keys=Object.fromEntries(['player','event','category','rule','opening'].map(a=>[a,f[a]?new Set(meta.text.flatMap((s,i)=>s.toLowerCase().includes(f[a].toLowerCase())?[i]:[])):null]));
   return k=>{
-    const [,b,w,e,y,r,o]=meta.data[k];
-    return (!keys.player||keys.player.has(b)||keys.player.has(w))&&(!keys.event||keys.event.has(e))&&(!keys.rule||keys.rule.has(r))&&(!keys.opening||keys.opening.has(o))&&(!f.from||y>=+f.from)&&(!f.to||y&&y<=+f.to);
+    const row=meta.data[k],[,b,w,e,y,r,o]=row;
+    return (!keys.player||keys.player.has(b)||keys.player.has(w))&&(!keys.event||keys.event.has(e)||keys.event.has(row[14])||keys.event.has(row[15]))&&(!keys.category||keys.category.has(row[13]))&&(!keys.rule||keys.rule.has(r))&&(!keys.opening||keys.opening.has(o))&&(!f.from||y>=+f.from)&&(!f.to||y&&y<=+f.to);
   };
 }
 return async({data:q})=>{
@@ -5613,10 +5614,13 @@ function setupLive(){
     matches.replaceChildren();note=value;
     if(active&&comment.value!==note){comment.value=note;comment.scrollTop=0}
   }
+  function tournament(g){
+    return [g.year||'',g.category,g.event,g.group].filter(Boolean).join(' · ');
+  }
   function describeGame(g){
-    return ['黑方：'+g.black,'白方：'+g.white,[g.event,g.round?'第 '+g.round+' 轮':''].filter(Boolean).join(' · '),
+    return ['黑方：'+g.black,'白方：'+g.white,[tournament(g),g.round?'第 '+g.round+' 轮':''].filter(Boolean).join(' · '),
       [g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.opening,g.rule,g.result,g.length+' 手'].filter(Boolean).join(' · '),
-      [g.source,g.id].join(' · '),g.comment].filter(Boolean).join('\n');
+      [g.source,g.eventUrl?'赛事资料来自励精':'',g.id].filter(Boolean).join(' · '),g.comment].filter(Boolean).join('\n');
   }
   function selected(){
     return pinned&&libBook===pinned.book&&state.history.length<=pinned.moves.length&&state.history.every((h,j)=>h.i===pinned.moves[j]);
@@ -5646,7 +5650,7 @@ function setupLive(){
       const row=button('',()=>ask('game',{hit:g.hit}));
       if(selected()&&pinned.game.id===g.id)row.setAttribute('aria-current','true');
       row.append(node('span','黑 '+shortName(g.black)+'  /  白 '+shortName(g.white)),node('small',g.result+' · '+g.length+'手'));
-      row.title=[g.black,g.white,g.event,g.date||g.year,g.result].filter(Boolean).join(' · ');
+      row.title=[g.black,g.white,tournament(g),g.date,g.result].filter(Boolean).join(' · ');
       matches.append(row);
     }
     matches.scrollTop=0;
@@ -5841,7 +5845,7 @@ function setupLive(){
       const root=$('dbGames');root.replaceChildren();
       for(const g of d.list){
         const info=node('div',g.black+' vs '+g.white+' · '+g.result+' · '+g.length+' 手');
-        info.append(node('small',[g.date||g.year||'',g.event,g.round?'第 '+g.round+' 轮':'',g.rule,g.opening].filter(Boolean).join(' · ')));
+        info.append(node('small',[tournament(g),g.date,g.round?'第 '+g.round+' 轮':'',g.rule,g.opening].filter(Boolean).join(' · ')));
         const row=button('',()=>ask('game',{hit:g.hit}));
         row.className='dbMatch';row.append(info,node('span','看终局 ›'));root.append(row);
       }
@@ -5849,7 +5853,7 @@ function setupLive(){
     }else if(d.type==='game'){
       if(dialog.open&&tab!=='List')return;
       const g=d.game,book=RenLibReader.fromRecord(d.moves.map((i,j)=>({i,color:j%2+1})),1+d.moves.length%2);
-      const note=[g.black+'（黑） vs '+g.white+'（白）',g.event,g.round?'轮次 '+g.round:'',g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.rule+' · '+g.opening+' · '+g.result,g.source+' · '+g.id,g.comment].filter(Boolean).join('\n');
+      const note=[g.black+'（黑） vs '+g.white+'（白）',tournament(g),g.round?'轮次 '+g.round:'',g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.rule+' · '+g.opening+' · '+g.result,[g.source,g.eventUrl?'赛事资料来自励精':'',g.id].filter(Boolean).join(' · '),g.comment].filter(Boolean).join('\n');
       book.root.comment=book.moveNodes.at(-1).comment=note;book.stats.comments=2;
       pinned={book,game:g,moves:d.moves,origin:hold()};
       dialog.close();state.rule=/^Gomoku/i.test(g.rule)?'standard':'renju';openLibBook(book,g.black+' — '+g.white);

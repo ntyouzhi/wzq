@@ -4,8 +4,8 @@ const {canonical,parseMoves,database,describeHit}=require('./core');
 const dest='pages-release/live/';
 fs.mkdirSync(dest,{recursive:true});
 const hashes={
-  "moves.bin": "a1ea4da8256cfc7c9f4cdeac096c7b57f5af44ca3c8c84692d8524de84f96d58",
-  "games.bin": "b7cf2757c6167fe7b62001d9ca61e2e7c77d6602d773b217fc641267bcd58063"
+  "moves.bin": "8e592b244f8b76d1428ed6b1ab9a0bcecc719c4c56a52ae4aeaa6b4e4a3d2cbe",
+  "games.bin": "f31d096ea53a22bd473f1a618587c04bf53b8a22be71f5030a4f7ac7bad44eec"
 };
 function base(name){
   const b=fs.readFileSync('database/base/'+name);
@@ -13,7 +13,7 @@ function base(name){
   return zlib.gunzipSync(b);
 }
 const raw=base('moves.bin'),games=database(raw),{text,data}=JSON.parse(base('games.bin'));
-if(games.count!==110963||data.length!==games.count)throw Error('基础库对局数不符');
+if(games.count!==104194||data.length!==games.count)throw Error('基础库对局数不符');
 const ids=new Map(text.map((s,i)=>[s,i])),chunks=[raw],known=new Set(),keys=new Set(data.map(row=>row[0]));
 const submissions=fs.readdirSync('database/inbox').sort().filter(x=>x.endsWith('.json'));
 if(submissions.length){
@@ -22,6 +22,8 @@ if(submissions.length){
 }
 const intern=s=>{s=String(s||'');if(!ids.has(s)){ids.set(s,text.length);text.push(s)}return ids.get(s)};
 function add(m,moves){
+  const reason=require('./policy.cjs')(m.rule,['1-0','1/2-1/2','0-1','*'][m.result],moves.length);
+  if(reason)throw Error(m.id+' '+reason);
   if(!moves.length||moves.length>225||moves.some(i=>i<0||i>=225)||new Set(moves).size!==moves.length)throw Error('非法走法 '+m.id);
   if(keys.has(m.id))throw Error('重复编号 '+m.id);
   keys.add(m.id);
@@ -29,18 +31,18 @@ function add(m,moves){
   if(known.has(key))throw Error('已有相同棋谱或旋转镜像 '+m.id);
   known.add(key);
   chunks.push(Buffer.from([moves.length,m.result,...moves]));
-  data.push([m.id,intern(m.black),intern(m.white),intern(m.event),m.year,intern(m.rule),intern(m.opening),intern(m.round),intern(m.start),intern(m.end),m.date||'',m.comment||'',m.source||'RenjuNet']);
+  data.push([m.id,intern(m.black),intern(m.white),intern(m.event),m.year,intern(m.rule),intern(m.opening),intern(m.round),intern(m.start),intern(m.end),m.date||'',m.comment||'',m.source||'RenjuNet',intern(m.category),intern(m.originalEvent),intern(m.group),intern(m.eventUrl)]);
 }
 for(const file of submissions){
   const input=JSON.parse(fs.readFileSync('database/inbox/'+file,'utf8').replace(/^\uFEFF/,''));
   for(const m of [].concat(input)){
     for(const field of ['id','black','white','rule','event','moves','result'])if(typeof m[field]!=='string'||!m[field].trim())throw Error(file+' 缺少 '+field);
-    for(const field of ['comment','source','opening','date'])if(m[field]!=null&&typeof m[field]!=='string')throw Error(file+' 字段格式错误 '+field);
+    for(const field of ['comment','source','opening','date','category','originalEvent','group','eventUrl'])if(m[field]!=null&&typeof m[field]!=='string')throw Error(file+' 字段格式错误 '+field);
     const result=['1-0','1/2-1/2','0-1','*'].indexOf(m.result);
     if(result<0||!/^local-[\w-]+$/.test(m.id))throw Error(file+' 结果或编号无效');
     if(m.date&&(!/^\d{4}-\d\d-\d\d$/.test(m.date)||new Date(m.date).toISOString().slice(0,10)!==m.date))throw Error(file+' 日期无效');
     const moves=parseMoves(m.moves),op=classify(moves);
-    add({...m,year:Number(m.date?.slice(0,4)||m.year)||0,start:m.eventStart,end:m.eventEnd,
+    add({...m,year:Number(m.year||m.date?.slice(0,4))||0,start:m.eventStart,end:m.eventEnd,
       source:m.source||'手工录入',opening:op?op.code+' '+op.name:m.opening||'其他',result},moves);
   }
 }

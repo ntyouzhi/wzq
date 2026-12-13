@@ -2,18 +2,24 @@ const assert=require('node:assert/strict'),fs=require('fs'),zlib=require('zlib')
 const {database,parseMoves,notation,canonical,maps}=require('../scripts/live/core');
 const moves=parseMoves('H8H7G9F9I8G8E10I7J7F7F6H6G7I9G5H9I10E8E7D8F8D6D7H10J5J8G11H5G6K6K7H4H3G12I12L7L10J12E11F10I11H11H13G13J6');
 const bytes=fs.readFileSync('pages-release/live/moves.bin'),db=database(zlib.gunzipSync(bytes));
-assert.ok(db.count>=110963);
+assert.ok(db.count>=104194);
 assert.throws(()=>parseMoves('A1A1'));assert.throws(()=>parseMoves('B16'));
 const data=JSON.parse(zlib.gunzipSync(fs.readFileSync('pages-release/live/games.bin')));
 assert.equal(db.count,data.data.length);
+const exclusion=require('../scripts/live/policy.cjs');
+for(const [score,n,drop] of [['1-0',15,true],['0-1',16,false],['1/2-1/2',20,true],['1/2-1/2',21,false],['*',10,false]])
+  assert.equal(!!exclusion('RIF',score,n),drop);
+for(const rule of ['Swap2','Gomoku - Swap 2','SWAP-2'])assert.ok(exclusion(rule,'*',40));
+assert.equal(exclusion('Swap-5 free','1-0',40),'');
+data.data.forEach((row,k)=>assert.equal(exclusion(data.text[row[5]],['1-0','1/2-1/2','0-1','*'][db.score(k)],db.line(k).length),'',row[0]));
 const original=k=>data.data[k][0].startsWith('renjunet:');
-assert.equal(db.search({moves:[]},original).hits.length,110963);
+assert.equal(db.search({moves:[]},original).hits.length,104194);
 for(const t of maps){
   const rotated=moves.map(i=>t[i]);assert.equal(canonical(rotated),canonical(moves));
   const six=rotated.slice(0,6),r=db.search({moves:six},original);
-  assert.equal(r.hits.length,234);assert.equal(db.search({moves:six,strict:true},original).hits.length,17);
-  assert.deepEqual(r.rows.map(x=>[x.i,x.count]),[[t[moves[6]],202],[t[parseMoves('I6')[0]],32]]);
-  assert.equal(db.search({moves:rotated.slice(0,10)},original).hits.length,207);
+  assert.equal(r.hits.length,226);assert.equal(db.search({moves:six,strict:true},original).hits.length,17);
+  assert.deepEqual(r.rows.map(x=>[x.i,x.count]),[[t[moves[6]],201],[t[parseMoves('I6')[0]],25]]);
+  assert.equal(db.search({moves:rotated.slice(0,10)},original).hits.length,204);
 }
 const html=fs.readFileSync('pages-release/index.html','utf8');
 assert.doesNotMatch(html,/dbTabAdd|dbNew|dbEntry|dbBatch|dbFull|renjuDownload|renjunet-26\.lib|live\/search\.js|github\.com\/ntyouzhi\/wzq\/new/);
@@ -90,6 +96,12 @@ async function run(type,args){
  await run('search',{moves,filters});
  const p=await run('page',{offset:0,next:-1});
  const match=p.list.find(g=>g.id==='renjunet:71434');assert.ok(match);assert.equal(match.result,'黑胜');
+ assert.equal(match.category,'世界');
+ assert.equal(match.event,'第15届世界连珠锦标赛');
+ for(const category of ['世界','地方']){
+   const q=await run('search',{moves,filters:{category,event:'世界连珠锦标赛'},withNames:true});
+   assert.equal(q.games.some(g=>g.id===match.id),category==='世界');
+ }
  assert.ok(match.white.includes('中村茂'));
  assert.equal(notation((await run('game',{hit:match.hit})).moves),notation(moves));
 const choose=async(n,strict=false)=>run('advance',{moves:moves.slice(0,n),strict,filters:{}});
