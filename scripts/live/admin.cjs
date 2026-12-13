@@ -7,7 +7,7 @@ const html=render(fs.readFileSync('wzq.html','utf8'),version,true);
 const files=Object.fromEntries(['moves','games','openings'].map(k=>[k,'data:application/octet-stream;base64,'+fs.readFileSync('pages-release/live/'+k+'.bin').toString('base64')]));
 const admin=html.replace("new URL(name+'.bin?v='+version,baseURL)","baseURL[name]")
   .replace("new URL('./live/',document.baseURI).href",()=>JSON.stringify(files))
-  .replace('<title>爱五子棋室','<title>管理员录入 · 爱五子棋室')
+  .replace('<title>爱五子棋','<title>管理员录入 · 爱五子棋')
   .replace('>实战</button>','>实战管理</button>');
 fs.writeFileSync('admin-local.html',admin);
 console.log('本机管理员工具已生成 admin-local.html');

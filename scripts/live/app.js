@@ -2,7 +2,7 @@ function setupLive(){
   const dialog=$('dbDialog'),bar=document.createElement('div'),entry=$('dbEntry');
   bar.id='dbBar';bar.hidden=true;
   bar.innerHTML='<button id="dbSummary"></button><button id="dbFind">筛选</button><button id="dbShowList">对局</button><button id="dbNew">录入</button><button id="dbExit">退出</button>';
-  document.querySelector('.boardStage').before(bar);
+  document.querySelector('.boardControls').append(bar);
   const bind=(id,fn)=>$(id).addEventListener('click',fn);
   let active=false,worker,serial=0,stamp='',result,filters={},page=0,next=null,tab='Stats',timer,stored,revision=0;
   const pt=i=>coordinate([i%15,Math.floor(i/15)]);

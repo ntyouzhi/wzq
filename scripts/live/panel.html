@@ -1,9 +1,11 @@
 <style>
 #dbBar,#dbDialog{--green:#126950;--ink:#203d36;--soft:#e7f3ed;--line:#d8e6df;font:13px/1.5 "Microsoft YaHei",sans-serif;color:var(--ink)}
-#dbBar{display:flex;align-items:center;gap:5px;flex:none;margin:0 0 5px}
+.liveMode .boardControls .statusbar{display:none!important}
+#dbBar{display:flex;height:100%;align-items:center;gap:5px;flex:1;min-width:0;width:100%}
 #dbBar[hidden],#dbDialog [hidden]{display:none!important}
 #dbBar button,#dbDialog button,#dbDialog a{font:inherit;border-radius:7px;background:var(--soft);border:1px solid var(--line);color:var(--green);cursor:pointer;padding:6px 10px;text-decoration:none}
-#dbBar button{padding:4px 8px;white-space:nowrap;font-size:12px}
+#dbBar button{padding:0 8px;white-space:nowrap;font-size:12px;height:100%;max-height:28px}
+@media(max-width:780px){#dbBar button{font-size:11px;padding:0 4px}}
 #dbBar #dbSummary{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;text-align:left}
 #dbBar #dbSummary,#dbDialog .dbPrimary,#dbDialog button[aria-pressed=true],#modeSeg #renjuOnline[aria-pressed=true]{background:#126950;color:white}
 #dbBar button:hover,#dbDialog button:hover,#dbDialog a:hover{filter:brightness(.93)}
@@ -27,7 +29,7 @@
 #dbDialog .dbMatch small{display:block;color:#577269;font-size:12px}
 #dbDialog summary{cursor:pointer;color:var(--green);padding:6px 0}
 #dbDialog #dbPages{margin:10px 0}
-@media(max-width:580px){#dbDialog .dbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#dbDialog header strong{width:100%}#dbDialog .dbLine{grid-template-columns:45px 1fr 1fr 55px;font-size:11px}#dbBar button,#dbDialog button{font-size:11px;padding:5px}#dbDialog section{padding:10px}#dbBar{gap:3px}}
+@media(max-width:580px){#dbDialog .dbGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#dbDialog header strong{width:100%}#dbDialog .dbLine{grid-template-columns:45px 1fr 1fr 55px;font-size:11px}#dbBar button,#dbDialog button{font-size:11px;padding:5px}#dbDialog section{padding:10px}#dbBar{gap:3px}#dbBar button{padding:0 5px}}
 #liveNav,#liveHelp,.liveMode #replayPanel>.replayNav:not(#liveNav),.liveMode #replayPanel .studyFoot,.liveMode #pveControls,.liveMode #libEditNote,.liveMode .localLibraryActions,.liveMode #openRecord,.liveMode #copyRecord,.liveMode .recordCard>.hint,.liveMode #stepBtn{display:none!important}
 .liveMode #liveNav{display:grid!important;grid-template-columns:1.5fr 1fr 1fr 1.5fr;gap:4px}
 #liveMatches,.liveMode #liveReturn[hidden],.liveMode #liveImport[hidden]{display:none!important}

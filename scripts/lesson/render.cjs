@@ -13,8 +13,15 @@ module.exports=html=>{
 #modeSeg button,#modeSeg #renjuOnline{flex:1}
 body.teaching #modeSeg button:not(#lessonMode){background:transparent;color:inherit;box-shadow:none}
 body.teaching #modeSeg #lessonMode,#lessonTools button[aria-pressed=true],#lessonReturn{background:#126950;color:white;box-shadow:none}
-body.teaching .app>main,#lessonFrame[hidden],#lessonTools[hidden],body.lessonStudy #modeSeg,body.lessonStudy #openRecord,body.lessonStudy #localLibraryBtn,body.teaching #engineLoadPanel{display:none!important}
-#lessonFrame{grid-row:2;width:100%;height:100%;min-height:0;min-width:0;border:0;border-radius:10px}
+body.teaching .app>main{visibility:hidden;grid-area:2/1}
+.app>main .boardControls{height:28px;margin-top:5px!important}
+@media(max-width:580px),(max-height:500px){.app>main .boardControls{height:24px;margin-top:3px!important}}
+@media(max-width:580px){
+  .app>main{grid-template-rows:min(100vw + 3px,55%) minmax(0,1fr);align-content:start}
+  .app>main>aside{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+}
+#lessonFrame[hidden],#lessonTools[hidden],body.lessonStudy #modeSeg,body.lessonStudy #openRecord,body.lessonStudy #localLibraryBtn,body.teaching #engineLoadPanel{display:none!important}
+#lessonFrame{grid-area:2/1;z-index:1;width:100%;height:100%;min-height:0;min-width:0;border:0;border-radius:10px}
 #lessonTools{display:flex;gap:3px;align-items:center;justify-content:center}
 #lessonTools button{border-radius:6px;border:1px solid #b8d4c8;cursor:pointer;padding:4px 7px;font-size:12px;white-space:nowrap}
 #lessonTools button:not([aria-pressed=true]):not(#lessonReturn){background:#edf6f1;color:#214f40}

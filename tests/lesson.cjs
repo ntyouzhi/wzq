@@ -2,6 +2,14 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),Rea
 const html=fs.readFileSync('wzq.html','utf8');
 const page=Buffer.from(html.match(/id="lessonSource"[^>]*>"([^"]+)"/)[1],'base64').toString();
 const js=page.match(/<script>([\s\S]*?)<\/script>/)[1];
+assert.match(html,/<title>爱五子棋<\/title>/);
+assert.match(html,/爱五子棋 · 南通有志/);
+assert.match(html,/querySelector\('\.boardControls'\)\.append\(bar\)/);
+assert.doesNotMatch(page,/btnHelp|helpModal/);
+assert.match(page,/class="side">\s*<header id="lessonMenu">/);
+assert.match(page,/parent\.paintLessonBoard\(ctx,W,stones,flip\)/);
+assert.match(page,/parent\.lessonLayout\(\)/);
+assert.match(page,/演示课件/);
 const fields=new Map();
 function element(id){
   if(!fields.has(id))fields.set(id,{value:'',selectedIndex:0,style:{},classList:{contains:()=>id==='#viewRec',toggle(){},add(){},remove(){}},querySelectorAll:()=>[],addEventListener(){},replaceChildren(...items){this.items=items},add(){},focus(){}});

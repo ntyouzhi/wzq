@@ -36,9 +36,6 @@
   #viewRec.on{grid-template-columns:minmax(0,1fr) 220px 290px}
   .reclog-panel{min-height:0;display:flex;flex-direction:column}
   .reclog-panel .evlist{flex:1;min-height:0;overflow:auto}
-  @media (max-width:1080px){ .view.on{grid-template-columns:minmax(0,1fr) 200px 250px} }
-  @media (max-width:680px){ .view.on{grid-template-columns:minmax(0,1fr)} }
-
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-height:0;display:flex;flex-direction:column;overflow:hidden}
   .panel-h{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 13px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px}
   .panel-h .sub{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:auto;white-space:nowrap}
@@ -167,73 +164,59 @@
   .modal-b .evrow{padding:6px 16px;border-bottom:1px solid #f3f4f6}
   .modal-b .evrow:hover{background:#eef2ff}
 
-  .help-box{width:min(780px,94vw);height:auto;max-height:84vh}
-  .help-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px}
-  @media (max-width:760px){ .help-body{grid-template-columns:1fr} }
-  .help-sec{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-  .help-sec h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:6px;color:var(--ink)}
-  .help-sec ol{margin:0;padding-left:18px;font-size:12.8px;line-height:1.85;color:#374151}
-  .help-sec li{margin:1px 0}
-  .help-sec kbd{display:inline-block;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11.5px;color:#4b5563;background:#fff;margin:0 1px}
-  .help-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--muted);padding:2px 16px 14px;border-top:1px solid var(--line);margin-top:2px;padding-top:10px}
-  .help-foot .sign{color:#6b7280;white-space:nowrap;font-weight:600}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:#111827;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:80}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .hidden{display:none!important}
 
-  @media (max-width:680px){
-    body{overflow:auto;height:auto}
-    .view.on{grid-template-columns:minmax(0,1fr);height:auto}
-    .boardbox{height:min(88vw,70vh)}
-    .side .panel.flex1{min-height:220px}
-  }
-
-  :root{--accent:#116c53;--accent2:#08634b;--bg:#f2f6f4;--line:#d7e5df}
-  header{flex-wrap:wrap;gap:6px;padding:5px 12px}
-  .brand{display:none}.tabs{margin-left:0;margin-right:auto}
-  .tabs button.on{color:var(--accent)}
-  #study{background:var(--accent);color:white;border:1px solid var(--accent);font-weight:600}
+  :root{--accent:#126950;--accent2:#08634b;--line:#d7e5df;--slot-gap:12px;--slot-width:55%;--slot-height:100%}
+  body{background:transparent}
+  :fullscreen{background:#f3f5f8}
+  .stage{padding:0;max-width:none}
+  #viewPlay.on,#viewRec.on{display:grid;grid-template-columns:var(--slot-width) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:var(--slot-gap)}
+  .view .boardcard{height:var(--slot-height);padding:0;min-width:0;overflow:visible}
+  .boardcard .boardbox{background:none;border:0;padding:0;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .boardbox canvas{border-radius:5px;outline:7px solid #ead9b9;box-shadow:0 6px 20px #253d3017;touch-action:none}
+  .stacked #viewPlay.on,.stacked #viewRec.on{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--slot-height) minmax(0,1fr);gap:6px}
+  .stacked .view .boardcard{height:100%}
+  .side{min-width:0;gap:8px;padding-right:2px;container-type:inline-size}
+  #lessonMenu,.ctrl{border:1px solid var(--line);background:#fff;border-radius:10px;box-shadow:0 2px 5px #253d3008;flex-wrap:wrap;flex-shrink:0;gap:5px;padding:7px}
+  #lessonMenu{position:sticky;top:0;z-index:3}
+  .tabs{margin:0 auto 0 0;padding:3px;gap:2px;background:#edf2ef}
+  .tabs button,.ghost{font-size:12px;padding:6px 9px;white-space:nowrap}
+  .tabs button.on,#study{background:var(--accent);color:white;font-weight:600}
+  #study{border-color:var(--accent)}
   .libNav{display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:100%;font-size:12px}
   .libNav[hidden],header [hidden]{display:none!important}
   #libMoves{min-width:95px;flex:1;max-width:100%;height:30px;border:1px solid var(--line);border-radius:6px}
   #libInfo{width:100%;white-space:pre-wrap;overflow:auto;max-height:46px;color:#315a50}
-  @media(max-width:680px){
-    html,body{overflow:auto;height:auto;min-height:100%}
-    .stage{padding:0 6px 12px}.boardcard .boardbox{height:min(92vw,65vh);flex:none}
-    .boardcard{height:auto}.view.on{height:auto}.reclog-panel{max-height:220px}
-    .tabs button,header .ghost{font-size:12px;padding:5px 8px}
+  .details{flex:none;display:flex;flex-direction:column;gap:8px}
+  .details>.panel{min-width:0}
+  .reclog-panel{height:175px}
+  .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ctrl .track{flex:1 0 100%;margin:6px 0}
+  .ctrl .ctrl-row{width:100%;gap:4px}
+  .ctrl .seg button{padding:0 6px}
+  .ctrl-row .grow{flex:1}
+  .stacked .side{padding-bottom:8px}
+  #infoHint{color:var(--accent)}
+  @container (max-width:445px){
+    #lessonMenu,.ctrl{gap:3px;padding:5px}
+    .tabs button,.ghost,.ctrl .btn,.ctrl .seg button{font-size:11px;padding-left:5px;padding-right:5px}
+    .tabs{padding:2px}
+    .ctrl .speed input[type=range]{width:48px}
+    .ctrl .btn.mini{min-width:23px}
+    .meta{grid-template-columns:minmax(0,1fr)}
   }
-  #viewPlay.on{grid-template-columns:minmax(0,1fr) clamp(260px,30vw,420px)}
-  @media(min-width:681px) and (max-width:1080px){
-    #viewRec.on,#viewPlay.on{grid-template-columns:minmax(0,1fr) 245px;gap:8px}
-    #viewRec.on{grid-template-rows:minmax(0,1fr) minmax(90px,24%)}
-    #viewRec .boardcard{grid-row:1/3}
-    #viewRec .side{grid-column:2;grid-row:1}
-    .stage{padding:0 6px 6px}
-  }
-  @media(max-width:680px){
-    #viewRec.on,#viewPlay.on{grid-template-columns:minmax(0,1fr)}
-    header{position:sticky;top:0;z-index:4;background:#fff}
-    .side{height:auto}
+  @container (min-width:550px){
+    .details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+    .subs-panel,.reclog-panel{grid-column:2;grid-row:1/4}
+    .reclog-panel{height:100%;min-height:250px}
+    .meta{grid-template-columns:minmax(0,1fr)}
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <b>五子棋课件工坊</b>
-  </div>
-  <div class="tabs">
-    <button id="tabPlay" class="on" data-view="play">播放课件</button>
-    <button id="tabRec" data-view="rec">录制课件</button>
-  </div>
-  <button id="openLib" class="ghost" hidden>打开 LIB 棋谱</button>
-  <input id="libInput" type="file" accept=".lib" hidden>
-  <button id="study" class="ghost" title="暂停课程，在当前盘面试摆并调用引擎">研究</button>
-  <button class="ghost" id="btnOpen" title="支持 .iwzq / .zjr / .orc 课件">打开课件</button>
-  <button class="ghost" id="btnFull">全屏</button>
-  <button class="ghost" id="btnHelp">说明</button>
-</header>
+
 
 <div class="stage">
   <!-- 播放 -->
@@ -243,6 +226,21 @@
         <canvas id="boardPlay" width="600" height="600"></canvas>
         <div class="dropmask"></div>
       </div>
+
+    </div>
+
+    <div class="side">
+<header id="lessonMenu">
+  <div class="tabs">
+    <button id="tabPlay" class="on" data-view="play">播放课件</button>
+    <button id="tabRec" data-view="rec">录制课件</button>
+  </div>
+  <button id="openLib" class="ghost" hidden>打开 LIB 棋谱</button>
+  <input id="libInput" type="file" accept=".lib" hidden>
+  <button id="study" class="ghost" title="暂停课程，在当前盘面试摆并调用引擎">研究</button>
+  <button class="ghost" id="btnOpen" title="支持 .iwzq / .zjr / .orc 课件">打开课件</button>
+  <button class="ghost" id="btnFull">全屏</button>
+</header>
       <div class="ctrl">
         <button class="btn primary play" id="btnPlay">▶ 播放</button>
         <button class="btn icon" id="btnPrev" title="上一个事件">⏮</button>
@@ -262,9 +260,7 @@
         <span class="pill hidden"><b id="clockNow">00:00</b></span>
         <span class="sub" id="playFile">未载入</span>
       </div>
-    </div>
-
-    <div class="side">
+    <div class="details">
       <div class="panel">
         <div class="panel-h">课程信息<span class="sub" id="infoHint">载入后显示</span></div>
         <div class="meta">
@@ -295,8 +291,9 @@
         </div>
         <div class="evnow" id="evNow"><div class="evitem"><span class="t">—</span><span class="k">—</span><span class="v">载入课件后显示</span></div></div>
       </div>
-    </div>
 
+    </div>
+    </div>
   </section>
 
   <!-- 录制 -->
@@ -305,6 +302,13 @@
       <div class="boardbox">
         <canvas id="boardRec" width="600" height="600"></canvas>
       </div>
+
+    </div>
+
+
+
+    <div class="side">
+
       <div class="ctrl">
         <div class="libNav" id="libNav" hidden>
           <button class="btn" id="libHome">开头</button><button class="btn" id="libPrev">上一步</button>
@@ -344,14 +348,7 @@
           <button class="btn" id="btnClearMark" title="清除全部标记">清标记</button>
         </div>
       </div>
-    </div>
-
-    <div class="panel reclog-panel">
-      <div class="panel-h">录制记录<span class="sub" id="recCount"></span></div>
-      <div class="evlist" id="recList"><div class="empty">还没有内容</div></div>
-    </div>
-
-    <div class="side">
+    <div class="details">
       <div class="panel">
         <div class="panel-h">课程信息</div>
         <div style="padding:9px 12px 4px">
@@ -401,6 +398,11 @@
         </div>
       </div>
 
+        <div class="panel reclog-panel">
+      <div class="panel-h">录制记录<span class="sub" id="recCount"></span></div>
+      <div class="evlist" id="recList"><div class="empty">还没有内容</div></div>
+    </div>
+    </div>
     </div>
   </section>
 </div>
@@ -412,47 +414,6 @@
       <button class="x" id="btnCloseModal">×</button>
     </div>
     <div class="modal-b" id="evAll"></div>
-  </div>
-</div>
-
-<div class="modal" id="helpModal">
-  <div class="modal-box help-box">
-    <div class="modal-h">使用说明<span>五子棋课件工坊 · 播放与录制</span><button class="x" id="btnCloseHelp">×</button></div>
-    <div class="help-body"><div class="help-sec"><h4>临时研究与备课棋谱</h4><p>点击「研究」暂停播放或录制计时。可调用引擎，选择交替、摆黑、摆白或擦除。退出研究会还原盘面，接着讲课。</p><p>录制时可打开本地 LIB，选择分支再点「下一步」或「到分叉」。学生只会看到展示过的盘面和课堂标记。未展示的分支、原谱注释及临时研究均不写入课件。</p></div>
-      <div class="help-sec">
-        <h4>▶ 播放课件</h4>
-        <ol>
-          <li>点「打开课件」，或把 <b>.iwzq / .zjr / .orc</b> 文件拖进棋盘区域（自动识别格式）</li>
-          <li><b>.iwzq</b> 是本工具保存的课件：落子、悔棋、讲解，以及圆圈、三角、叉、方块、箭头等标记，都按录制时间原样回放</li>
-          <li><b>.orc</b> 是老教室课件，逐手点击讲解的录像：网页按时间还原落子、悔棋、跳转与讲解；文件里没有身份记录，按发言最多的人认作老师，黑白按手数交替</li>
-          <li><kbd>空格</kbd> 播放 / 暂停，<kbd>←</kbd> <kbd>→</kbd> 逐条事件</li>
-          <li>倍速滑杆：<b>1×–100×</b> 连续调节</li>
-          <li>拖进度条跳转；点「全部流水」选任意一条也能跳过去，右侧讲解随之对应</li>
-          <li><b>首 / 末</b> 到第一手或最后一手，<b>翻</b> 翻转棋盘，<b>号</b> 显示手数，<b>音</b> 落子音效</li>
-          <li>中间「预留」列暂未启用，可留待后续内容</li>
-          <li>顶栏「全屏」放大显示，再点一次退出</li>
-        </ol>
-      </div>
-      <div class="help-sec">
-        <h4>⏺ 录制课件</h4>
-        <ol>
-          <li>填课程名称、教师、日期（身份固定为「教师」）</li>
-          <li>点棋盘落子，黑白自动交替；勾「同色」可连续摆同色</li>
-          <li>右侧输入讲解，<kbd>回车</kbd> 发送，<kbd>Shift</kbd>+<kbd>回车</kbd> 换行</li>
-          <li><b>标记工具</b>：选「圆圈 / 三角 / 叉 / 方块 / 箭头」，再到棋盘上画；再点一次同一工具即回到落子</li>
-          <li>圆圈、三角（实心，与圆同大）、叉：<b>点交叉点</b>放置，尺寸固定；<b>箭头按住从起点拖到终点</b>，方向随拖动；<b>方块按住拖出框</b>，框住一片区域</li>
-          <li>「颜色」可选红、蓝、绿、橙、黑</li>
-          <li>「清标记」一次清掉全部标记；「清盘」连标记一起清</li>
-          <li>「悔棋」退一手，<b>右键点棋盘</b> 也一样（都会记成悔棋事件）</li>
-          <li>「保存 .iwzq」得到 <b>.iwzq</b> 课件，文件名默认是「日期《课程名》教师」（如 2026-12-13《云月变化第三课》爱五子棋），落子、讲解、标记全都在，用本页「打开课件」回放</li>
-                    <li>草稿自动保存在本机浏览器，「存稿 / 读稿」可手动保存与恢复</li>
-        </ol>
-      </div>
-    </div>
-    <div class="help-foot">
-      <span>当前手数显示在棋盘右上角；整页固定一屏，不需要滚动。</span>
-      <span class="sign">有志青年 · Vibe Coding · ntcyz@126.com</span>
-    </div>
   </div>
 </div>
 
@@ -814,12 +775,12 @@ function drawOneMark(ctx, mk, g, draft){
 function drawBoard(cv, st, opts){
   opts = opts || {};
   const dpr = window.devicePixelRatio || 1;
-  const W = cv.width / dpr;
+  const W = cv.__cssSize || cv.width / dpr;
   const ctx = cv.getContext('2d');
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,W);
 
-  const pad = Math.round(W*0.055);
+  const pad = Math.round(W*0.062);
   const cell = (W - pad*2) / 14;
   const r = cell*0.44;
   const flip = !!opts.flip;
@@ -827,52 +788,10 @@ function drawBoard(cv, st, opts){
   const bx = x => pad + (flip ? 14-x : x)*cell;
   const by = y => pad + (flip ? y : 14-y)*cell;
 
-  ctx.fillStyle = '#e7c78d'; ctx.fillRect(0,0,W,W);
-  const g = ctx.createLinearGradient(0,0,W,W);
-  g.addColorStop(0,'rgba(255,255,255,.35)');
-  g.addColorStop(.45,'rgba(255,240,210,.05)');
-  g.addColorStop(1,'rgba(120,85,40,.10)');
-  ctx.fillStyle = g; ctx.fillRect(0,0,W,W);
-
-  ctx.strokeStyle = 'rgba(90,64,30,.85)';
-  ctx.lineWidth = Math.max(1, W*0.0016);
-  ctx.beginPath();
-  for (let i=0;i<15;i++){
-    const p = pad + i*cell;
-    ctx.moveTo(pad, p); ctx.lineTo(W-pad, p);
-    ctx.moveTo(p, pad); ctx.lineTo(p, W-pad);
-  }
-  ctx.stroke();
-
-  ctx.strokeStyle = 'rgba(70,48,20,.9)';
-  ctx.lineWidth = Math.max(1.4, W*0.0035);
-  ctx.strokeRect(pad, pad, W-pad*2, W-pad*2);
-
-  ctx.fillStyle = 'rgba(70,48,20,.9)';
-  [[3,3],[11,3],[3,11],[11,11],[7,7]].forEach(([x,y])=>{
-    ctx.beginPath(); ctx.arc(bx(x), by(y), Math.max(2, W*0.006), 0, Math.PI*2); ctx.fill();
-  });
-
-  ctx.fillStyle = 'rgba(70,48,20,.75)';
-  ctx.font = Math.max(9, Math.round(W*0.022)) + 'px "Microsoft YaHei",sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i=0;i<15;i++){
-    ctx.fillText(COLS[flip ? 14-i : i], pad + i*cell, W - pad*0.5);
-    ctx.fillText(String(flip ? i+1 : 15-i), pad*0.42, pad + i*cell);
-  }
-
   const stones = st.board ? Array.from(st.board.values()) : (st.moves||[]).slice(0, st.pos||0);
+  cv.style.outlineColor=parent.paintLessonBoard(ctx,W,stones,flip);
   stones.forEach((m, idx)=>{
     const cx = bx(m.x), cy = by(m.y);
-    ctx.beginPath(); ctx.arc(cx+cell*0.05, cy+cell*0.06, r, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(40,25,5,.22)'; ctx.fill();
-    const rg = ctx.createRadialGradient(cx-r*0.35, cy-r*0.4, r*0.12, cx, cy, r*1.05);
-    if (m.color === 0){ rg.addColorStop(0,'#6a6a6a'); rg.addColorStop(.6,'#1b1b1b'); rg.addColorStop(1,'#050505'); }
-    else { rg.addColorStop(0,'#ffffff'); rg.addColorStop(.65,'#f3f4f6'); rg.addColorStop(1,'#c3c7cd'); }
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fillStyle = rg; ctx.fill();
-    ctx.lineWidth = Math.max(.6, W*0.0012);
-    ctx.strokeStyle = m.color === 0 ? 'rgba(0,0,0,.55)' : 'rgba(120,125,135,.55)';
-    ctx.stroke();
     if (opts.numbers){
       ctx.fillStyle = m.color === 0 ? '#f3f4f6' : '#1f2937';
       ctx.font = 'bold ' + Math.max(8, Math.round(r*0.95)) + 'px system-ui,sans-serif';
@@ -881,31 +800,26 @@ function drawBoard(cv, st, opts){
     }
   });
 
-  if (st.last){
+  if (st.last&&!opts.numbers){
     const cx = bx(st.last.x), cy = by(st.last.y);
-    ctx.beginPath(); ctx.arc(cx, cy, r*0.28, 0, Math.PI*2);
-    ctx.fillStyle = st.last.color === 0 ? '#f87171' : '#dc2626'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(3,cell*.13), 0, Math.PI*2);
+    ctx.fillStyle = '#e2452c'; ctx.fill();
   }
 
   const mg = {bx, by, cell, r, W};
   (st.marks||[]).forEach(mk=> drawOneMark(ctx, mk, mg, false));
   (opts.draftMarks||[]).forEach(mk=> drawOneMark(ctx, mk, mg, true));
 
-  if (opts.corner){
-    ctx.fillStyle = 'rgba(31,41,55,.55)';
-    ctx.font = Math.max(10, Math.round(W*0.021)) + 'px "Microsoft YaHei",sans-serif';
-    ctx.textAlign='right'; ctx.textBaseline='middle';
-    ctx.fillText(opts.corner, W - pad*0.25, pad*0.55);
-  }
+
 }
 
 function fitCanvas(cv){
   const box = cv.parentElement;
-  const w = Math.max(120, box.clientWidth - 10);
-  const h = Math.max(120, box.clientHeight - 10);
+  const w = Math.max(20, box.clientWidth - 14);
+  const h = Math.max(20, box.clientHeight - 14);
   const s = Math.round(Math.min(w, h));
   const dpr = window.devicePixelRatio || 1;
-  if (cv.__cssSize !== s){
+  if (cv.__cssSize !== s || cv.width!==Math.round(s*dpr)){
     cv.__cssSize = s;
     cv.style.width = s+'px'; cv.style.height = s+'px';
     cv.width = Math.round(s*dpr); cv.height = Math.round(s*dpr);
@@ -992,7 +906,7 @@ const player = {
     $('#playFile').textContent = name || '未命名课件';
     $('#playFile').title = name || '';
     $('#mFile').textContent = name || '—';
-    $('#infoHint').textContent = '';
+    $('#infoHint').textContent = name===window.SAMPLE_NAME?'演示课件':'';
     $('#mDate').textContent = data.date || '—';
     $('#mTeacher').textContent = data.teacher || '—';
     $('#mChats').textContent = data.chats.length + ' 条';
@@ -1161,7 +1075,7 @@ const player = {
 
   paint(){
     fitCanvas($('#boardPlay'));
-    drawBoard($('#boardPlay'), this.st, {flip:this.flip, numbers:this.numbers, corner: this.st.pos + '/' + this.st.moves.length});
+    drawBoard($('#boardPlay'), this.st, {flip:this.flip, numbers:this.numbers});
   },
 
   syncUI(force){
@@ -1372,7 +1286,7 @@ function recApplyTool(x, y, x2, y2, moved){
 /* 屏幕坐标 → 棋盘交叉点 */
 function recPointFromEvent(e){
   const cv = $('#boardRec'), r = cv.getBoundingClientRect();
-  const W = r.width, pad = W*0.055, cell = (W - pad*2)/14;
+  const W = r.width, pad = Math.round(W*0.062), cell = (W - pad*2)/14;
   let x = Math.round((e.clientX - r.left - pad)/cell);
   let y = Math.round((e.clientY - r.top - pad)/cell);
   if (rec.flip) x = 14-x;
@@ -1519,6 +1433,7 @@ function switchView(to){
   const from = $('#viewPlay').classList.contains('on') ? 'play' : 'rec';
   if (from === to) return;
   player.pause();
+  $(to==='rec'?'#viewRec .side':'#viewPlay .side').prepend($('#lessonMenu'));
   $('#openLib').hidden = to!=='rec';
   $('#btnOpen').hidden = to==='rec';
   setRecording(to==='rec');
@@ -1533,6 +1448,13 @@ function switchView(to){
   recRepaint();
 }
 function fitAll(){
+  const root=document.documentElement,slot=parent.lessonLayout();
+  const full=!!document.fullscreenElement;
+  const narrow=full?innerWidth<=580:slot.stacked;
+  root.classList.toggle('stacked',narrow);
+  root.style.setProperty('--slot-width',full?'58%':slot.width+'px');
+  root.style.setProperty('--slot-height',full?(narrow?'50%':'100%'):slot.height+'px');
+  root.style.setProperty('--slot-gap',full?'12px':slot.gap+'px');
   fitCanvas($('#boardPlay'));
   fitCanvas($('#boardRec'));
 }
@@ -1599,7 +1521,7 @@ $('#btnAllEvents').addEventListener('click', openEventModal);
 $('#btnCloseModal').addEventListener('click', closeEventModal);
 $('#evModal').addEventListener('click', e=>{ if (e.target.id === 'evModal') closeEventModal(); });
 document.addEventListener('keydown', e=>{
-  if (e.key === 'Escape'){ closeEventModal(); $('#helpModal').classList.remove('on'); }
+  if (e.key === 'Escape'){ closeEventModal(); }
 });
 
 const track = $('#track');
@@ -1782,11 +1704,6 @@ $('#btnSaveDraft').addEventListener('click', ()=> saveDraft(false));
 $('#btnLoadDraft').addEventListener('click', ()=> loadDraft(false));
 setInterval(()=>{ if (rec.events.length && suspendedAt===null) saveDraft(true); }, 20000);
 setInterval(()=>{ if (rec.started && suspendedAt===null) $('#recClock').textContent = hmsFull((Date.now()-rec.t0)/1000); }, 1000);
-
-/* 帮助 */
-$('#btnHelp').addEventListener('click', ()=> $('#helpModal').classList.add('on'));
-$('#btnCloseHelp').addEventListener('click', ()=> $('#helpModal').classList.remove('on'));
-$('#helpModal').addEventListener('click', e=>{ if (e.target.id === 'helpModal') e.currentTarget.classList.remove('on'); });
 
 /* 键盘 */
 document.addEventListener('keydown', e=>{

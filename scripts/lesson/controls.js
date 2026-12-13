@@ -8,6 +8,7 @@ function setRecording(active){
 }
 const recording=()=>$('#viewRec').classList.contains('on');
 window.lessonSession={
+  refresh(){fitAll();player.paint();recRepaint()},
   suspend(){
     resumePlayback=player.playing&&!recording();
     player.pause();setRecording(false);

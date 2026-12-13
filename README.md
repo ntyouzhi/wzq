@@ -1,4 +1,4 @@
-# 爱五子棋室
+# 爱五子棋
 
 网址：https://code.ntcyz.cn/wzq/
 

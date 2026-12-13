@@ -26,7 +26,7 @@ fs.writeFileSync('pages-release/wzq-isolation-sw.js',fs.readFileSync('scripts/ca
 fs.copyFileSync('wzq.html','pages-release/index.html');fs.copyFileSync('wzq.html','pages-release/wzq.html');fs.writeFileSync('pages-release/.nojekyll','');
 fs.writeFileSync('scripts/cache-manifest.json',JSON.stringify(manifest,null,2)+'\n');
 fs.rmSync('pages-release/wzqxt.html',{force:true});
-fs.writeFileSync('pages-release/404.html',`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>爱五子棋室</title>
+fs.writeFileSync('pages-release/404.html',`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>爱五子棋</title>
 <script>if(location.pathname==='/wzq/wzqxt.html')location.replace('/wzq/'+location.search+location.hash)</script>
-<a href="/wzq/">进入爱五子棋室</a></html>`);
+<a href="/wzq/">进入爱五子棋</a></html>`);
 console.log(manifest.engineVersion,manifest.pageVersion);

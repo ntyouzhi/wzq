@@ -6,6 +6,22 @@
   let frame,saved=null,tool='play',origin;
   const session=()=>frame?.contentWindow?.lessonSession;
   const showing=()=>frame&&!frame.hidden;
+  const stage=boardArea.querySelector('.boardStage');
+  // Keep the underlying grid in flow so every mode shares its exact board slot.
+  window.lessonLayout=()=>{
+    const main=boardArea.getBoundingClientRect(),aside=boardArea.querySelector('aside').getBoundingClientRect();
+    return {width:stage.clientWidth,height:stage.clientHeight,gap:Math.max(0,aside.left-main.left-stage.clientWidth),stacked:aside.left<main.left+stage.clientWidth-1};
+  };
+  window.paintLessonBoard=(ctx,size,stones,flip)=>{
+    const pad=Math.round(size*.062),cell=(size-pad*2)/(N-1),grid={size,pad,cell};
+    const x=i=>pad+i*cell,y=i=>x(N-1-i);
+    paintGrid(ctx,grid,x,y,flip);
+    for(const m of stones)paintStone(ctx,grid,x(flip?N-1-m.x:m.x),y(flip?N-1-m.y:m.y),m.color===0?BLACK:WHITE,1);
+    return boardPalette().frame;
+  };
+  const refresh=()=>{if(showing())session()?.refresh()};
+  new ResizeObserver(refresh).observe(stage);
+  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme']});
   function show(){
     if(showing())return;
     if(livePaint.active())$('dbExit').click();
