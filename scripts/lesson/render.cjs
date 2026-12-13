@@ -12,7 +12,17 @@ module.exports=html=>{
   const source=Buffer.from(page).toString('base64');
   return html.replace(/<!-- CLASSROOM -->[\s\S]*?<!-- END_CLASSROOM -->/,()=>`<!-- CLASSROOM -->
 <style>
-#modeSeg button,#modeSeg #renjuOnline{flex:1}
+
+.appHeader .topModeNav #modeSeg button{flex:1 1 0;min-width:0;padding-inline:2px}
+@media(min-width:581px){.appHeader .topModeNav #modeSeg{width:clamp(238px,31vw,364px)}}
+@media(min-width:581px) and (max-width:760px){.appHeader{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}.appHeader .brand .sub{display:none}}
+@media(max-width:580px) and (max-height:650px){body:not(.lessonStudy) .app{grid-template-rows:54px minmax(0,1fr) 10px}body:not(.lessonStudy) .appHeader{height:54px;grid-template-rows:26px 26px;grid-template-columns:1fr auto}body:not(.lessonStudy) .appHeader .brand{display:flex}body:not(.lessonStudy) .appHeader .headerRight{grid-column:2}body:not(.lessonStudy) .appHeader .topModeNav{grid-area:2/1/3/-1}.appHeader #modeSeg button{font-size:11px}}
+#quizReview{grid-column:1/-1}
+#quizBox .quizGrid #quizReview,#quizBox .quizGrid #quizSubmit{background:#126950;color:white;border-color:#126950}
+body.quizBlind .analysisCard>:not(.cardHead),body.quizBlind #scoreHelpBtn,body.quizBlind #quizHint,body.quizBlind #quizReview,body:not(.quizBlind) #quizSubmit{display:none!important}
+body.quizBlind .analysisCard:after{content:"独立作答中，交卷后可查看提示和研究变化。";font-size:12px;line-height:1.6}
+body.quizBlind .winbar{visibility:hidden}
+
 body.teaching #modeSeg button:not(#lessonMode){background:transparent;color:inherit;box-shadow:none}
 body.teaching #modeSeg #lessonMode,#lessonTools button[aria-pressed=true],#lessonReturn{background:#126950;color:white;box-shadow:none}
 body.teaching .app>main{visibility:hidden;grid-area:2/1}

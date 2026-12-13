@@ -8,6 +8,6 @@ const files=Object.fromEntries(['moves','games','openings'].map(k=>[k,'data:appl
 const admin=html.replace("new URL(name+'.bin?v='+version,baseURL)","baseURL[name]")
   .replace("new URL('./live/',document.baseURI).href",()=>JSON.stringify(files))
   .replace('<title>爱五子棋','<title>管理员录入 · 爱五子棋')
-  .replace('>谱库</button>','>谱库管理</button>');
+  .replace('>棋谱查询</button>','>谱库管理</button>');
 fs.writeFileSync('admin-local.html',admin);
 console.log('本机管理员工具已生成 admin-local.html');

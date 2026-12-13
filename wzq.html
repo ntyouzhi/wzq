@@ -21,7 +21,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-3e4044b93da5e1de">
+<meta name="wzq-build" content="room-d84dcdda3d15ce04">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋</title>
 <style>
@@ -958,7 +958,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-3e4044b93da5e1de","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-d84dcdda3d15ce04","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   const expectedWorkerURL=new URL('./wzq-isolation-sw.js',location.href).href;
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
@@ -1246,7 +1246,17 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 </script>
 <!-- CLASSROOM -->
 <style>
-#modeSeg button,#modeSeg #renjuOnline{flex:1}
+
+.appHeader .topModeNav #modeSeg button{flex:1 1 0;min-width:0;padding-inline:2px}
+@media(min-width:581px){.appHeader .topModeNav #modeSeg{width:clamp(238px,31vw,364px)}}
+@media(min-width:581px) and (max-width:760px){.appHeader{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}.appHeader .brand .sub{display:none}}
+@media(max-width:580px) and (max-height:650px){body:not(.lessonStudy) .app{grid-template-rows:54px minmax(0,1fr) 10px}body:not(.lessonStudy) .appHeader{height:54px;grid-template-rows:26px 26px;grid-template-columns:1fr auto}body:not(.lessonStudy) .appHeader .brand{display:flex}body:not(.lessonStudy) .appHeader .headerRight{grid-column:2}body:not(.lessonStudy) .appHeader .topModeNav{grid-area:2/1/3/-1}.appHeader #modeSeg button{font-size:11px}}
+#quizReview{grid-column:1/-1}
+#quizBox .quizGrid #quizReview,#quizBox .quizGrid #quizSubmit{background:#126950;color:white;border-color:#126950}
+body.quizBlind .analysisCard>:not(.cardHead),body.quizBlind #scoreHelpBtn,body.quizBlind #quizHint,body.quizBlind #quizReview,body:not(.quizBlind) #quizSubmit{display:none!important}
+body.quizBlind .analysisCard:after{content:"独立作答中，交卷后可查看提示和研究变化。";font-size:12px;line-height:1.6}
+body.quizBlind .winbar{visibility:hidden}
+
 body.teaching #modeSeg button:not(#lessonMode){background:transparent;color:inherit;box-shadow:none}
 body.teaching #modeSeg #lessonMode,#lessonTools button[aria-pressed=true],#lessonReturn{background:#126950;color:white;box-shadow:none}
 body.teaching .app>main{visibility:hidden;grid-area:2/1}
@@ -1268,7 +1278,7 @@ body.teaching .app>main{visibility:hidden;grid-area:2/1}
 </head>
 <body>
 <div class="app">
-<header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button type="button" id="lessonMode" aria-pressed="false">教学</button><button data-mode="quiz">习题</button><button data-mode="pve">研究</button><button type="button" id="renjuOnline" aria-pressed="false" title="RenjuNet · 按当前局面查找实战变化">谱库</button></div><div id="lessonTools" hidden><button data-tool="play">交替</button><button data-tool="black">摆黑</button><button data-tool="white">摆白</button><button data-tool="erase">擦除</button><button id="lessonRestore">原盘面</button><button id="lessonReturn">退出研究</button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button type="button" id="dbStatus" aria-live="polite" data-phase="loading">谱库后台载入中…</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
+<header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="网站模块"><div class="seg" id="modeSeg"><button type="button" id="lessonMode" aria-pressed="false">课堂教学</button><button data-mode="quiz">习题测试</button><button data-mode="pve">摆谱研究</button><button type="button" id="renjuOnline" aria-pressed="false" title="RenjuNet · 按当前局面查找实战变化">棋谱查询</button></div><div id="lessonTools" hidden><button data-tool="play">交替</button><button data-tool="black">摆黑</button><button data-tool="white">摆白</button><button data-tool="erase">擦除</button><button id="lessonRestore">原盘面</button><button id="lessonReturn">退出研究</button></div></nav><div class="headerRight"><span class="localBadge">单机版 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button type="button" id="dbStatus" aria-live="polite" data-phase="loading">谱库后台载入中…</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
         <div class="winbar left" id="barBlack"><i id="barBlackFill"></i><span id="barBlackTxt">黑 50%</span></div>
         <canvas id="board" tabindex="0" aria-keyshortcuts="Enter" aria-label="五子棋棋盘"></canvas>
         <div class="winbar right" id="barWhite"><i id="barWhiteFill"></i><span id="barWhiteTxt">白 50%</span></div>
@@ -1305,14 +1315,16 @@ body.teaching .app>main{visibility:hidden;grid-area:2/1}
 <div class="transformFooter"><button id="transformUndo" disabled>撤销变换</button></div>
 </div></div>
 </div><div class="workspaceColumn playColumn"><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="ruleChoice" id="ruleSeg"><select id="ruleSelect" aria-label="对局规则"><option value="renju">连珠禁手</option><option value="free">自由规则</option><option value="standard">长连不赢</option></select></div><div class="hint" id="ruleHint"></div></div><div class="field"><label class="aiLabel">AI执子 <span id="aiControlHint">可同时选黑白</span></label><div class="seg aiControlSeg" id="colorSeg"><button id="aiBlackBtn" data-ai="1" aria-pressed="false">AI执黑</button><button id="aiWhiteBtn" data-ai="2" aria-pressed="true">AI执白</button><button id="aiPauseBtn" aria-pressed="false">暂停</button></div></div></div>      <div class="card hidden" id="quizBox">
-        <h2>习题库</h2>
+        <h2>习题测试</h2>
         <div class="field"><label>题组</label><select id="quizGroup" class="sel" autocomplete="off"></select></div>
         <div class="field"><label>题目</label><select id="quizPick" class="sel" autocomplete="off"></select></div>
         <div class="quizGrid">
           <button id="quizPrev">上一题</button>
           <button id="quizNext">下一题</button>
+          <button id="quizSubmit" title="结束独立作答，开放提示和分析">交卷</button>
           <button id="quizHint">提示一手</button>
           <button id="quizReset">重新开始</button>
+          <button id="quizReview">带入研究 →</button>
         </div>
         <div class="hint" id="quizInfo">—</div>
       </div>
@@ -1404,6 +1416,7 @@ body.teaching .app>main{visibility:hidden;grid-area:2/1}
 #liveImport,.liveMode #priorStudy,body.lessonStudy #priorStudy,#priorStudy[hidden],body[data-mode=quiz] #priorStudy{display:none!important}
 .liveMode #liveImport{display:block!important;width:100%;padding:7px;border:0;border-radius:7px;color:white;background:#126950;font-weight:700;cursor:pointer;flex:none}
 .liveMode #liveImport:disabled{opacity:.58;cursor:default}
+body:not(.liveMode):not(.lessonStudy)[data-mode=pve] #returnQuery:not([hidden]){display:inline-block;background:#126950;color:white;border:none;border-radius:6px;padding:5px;cursor:pointer}#returnQuery{display:none}
 #priorStudy{padding:4px;color:var(--accent);background:transparent;border:1px solid var(--line);border-radius:6px;cursor:pointer}
 #dbStatus{font:11px system-ui;white-space:nowrap;border:0;border-radius:7px;background:#eef3f5;color:#45616c;padding:5px 7px}
 #dbStatus[data-phase=ready]{background:#eaf3ed;color:#25674c}
@@ -3390,8 +3403,8 @@ function getAIWorker() {
       state.reason = "";
       if (state.mode === "quiz") {
         const q = QUIZ_BANK[state.quizIndex];
-        if (q) { quizSolved.add(q.id); saveQuizSolved(); }
-        toast("解开了！", 2600);
+        if (q && color===state.humanColor && !state.quizReviewed) { quizSolved.add(q.id); saveQuizSolved(); }
+        toast(color!==state.humanColor?"本题未解开":state.quizReviewed?"复盘完成":"解开了！", 2600);
         updateQuizInfo();
       } else if (color === BLACK) state.score.black++; else state.score.white++;
       syncUI();
@@ -3572,6 +3585,7 @@ function getAIWorker() {
     const numberBtnSync = $("numberBtn");
     if (numberBtnSync) numberBtnSync.classList.toggle("on", !!state.showNumbers);
     const quizBox = $("quizBox"), freeBox = $("replayPanel");
+    if (quizBox) document.body.classList.toggle("quizBlind",state.mode==="quiz"&&!state.quizReviewed&&!state.over);
     if (quizBox) quizBox.classList.toggle("hidden", state.mode !== "quiz");
     if (freeBox) freeBox.classList.toggle("hidden", state.mode === "quiz");
 
@@ -3639,6 +3653,7 @@ function getAIWorker() {
   }
 
   function loadQuiz(index) {
+    state.quizReviewed=false;
     resetReplay();
     const q = QUIZ_BANK[index];
     if (!q) return;
@@ -3750,7 +3765,7 @@ function getAIWorker() {
   const POSITION_KEY='gomoku_position_v1', CLEAR_BACKUP_KEY='gomoku_clear_backup_v1';
   let positionStorageReady=false,positionSaveTimer=null,clearBackup=null,clearConfirmVersion=null,clearConfirmTimer=null,clearConfirmUntil=0;
   function capturePositionSnapshot() {
-    return {schema:1,catalog:typeof captureLocalLibraryRef==='function'?captureLocalLibraryRef():null,library:captureLibrarySnapshot(),mode:state.mode==='quiz'?'quiz':'pve',rule:state.rule,pveRule:state.pveRule||state.rule,difficulty:state.difficulty,record:studyRecord().map(h=>({i:h.i,color:h.color})),cursor:state.history.length,turn:state.turn,endTurn:replayRecord?replayEndTurn:state.turn,outcome:copyOutcome(state),endOutcome:copyOutcome(replayRecord?replayEndState:state),aiMask:state.aiMask,humanColor:state.humanColor,score:{...state.score},showNumbers:!!state.showNumbers,quizIndex:state.quizIndex||0,quizId:state.mode==='quiz'?QUIZ_BANK[state.quizIndex]?.id:null,quizBase:state.mode==='quiz'?state.quizBase:0,orientation:state.mode==='quiz'?quizOrientation.slice():[]};
+    return {schema:1,catalog:typeof captureLocalLibraryRef==='function'?captureLocalLibraryRef():null,library:captureLibrarySnapshot(),mode:state.mode==='quiz'?'quiz':'pve',rule:state.rule,pveRule:state.pveRule||state.rule,difficulty:state.difficulty,record:studyRecord().map(h=>({i:h.i,color:h.color})),cursor:state.history.length,turn:state.turn,endTurn:replayRecord?replayEndTurn:state.turn,outcome:copyOutcome(state),endOutcome:copyOutcome(replayRecord?replayEndState:state),aiMask:state.aiMask,humanColor:state.humanColor,score:{...state.score},showNumbers:!!state.showNumbers,quizReviewed:!!state.quizReviewed,quizIndex:state.quizIndex||0,quizId:state.mode==='quiz'?QUIZ_BANK[state.quizIndex]?.id:null,quizBase:state.mode==='quiz'?state.quizBase:0,orientation:state.mode==='quiz'?quizOrientation.slice():[]};
   }
   function validatePositionSnapshot(value) {
     if(!value||value.schema!==1||!['pve','quiz'].includes(value.mode)||!['renju','free','standard'].includes(value.rule)||!Array.isArray(value.record)||value.record.length>225||!Number.isInteger(value.cursor)||value.cursor<0||value.cursor>value.record.length||![BLACK,WHITE].includes(value.turn)||![BLACK,WHITE].includes(value.endTurn))return null;
@@ -3796,7 +3811,7 @@ function getAIWorker() {
     state.mode=saved.mode;state.rule=saved.rule;state.pveRule=saved.pveRule||saved.rule;state.difficulty=saved.difficulty||state.difficulty;state.history=saved.record.slice(0,saved.cursor).map(h=>({...h}));state.board=new Uint8Array(N*N);state.history.forEach(h=>state.board[h.i]=h.color);state.turn=saved.turn;
     state.aiMask=saved.aiMask;state.aiPaused=!!saved.aiMask;state.humanColor=saved.humanColor;state.thinking=false;state.showNumbers=saved.showNumbers;
     state.score={black:Math.max(0,Math.floor(Number(saved.score?.black)||0)),white:Math.max(0,Math.floor(Number(saved.score?.white)||0))};Object.assign(state,copyOutcome(saved.outcome));
-    state.quizIndex=saved.quizIndex;state.quizBase=saved.quizBase;quizOrientation=saved.orientation.slice();
+    state.quizReviewed=!!saved.quizReviewed;state.quizIndex=saved.quizIndex;state.quizBase=saved.quizBase;quizOrientation=saved.orientation.slice();
     if(saved.mode!=='quiz'){replayRecord=saved.record.map(h=>({...h}));replayEndTurn=saved.endTurn;replayEndState=copyOutcome(saved.endOutcome);}
     else{const q=QUIZ_BANK[saved.quizIndex];if($('quizGroup'))$('quizGroup').value=q.group;fillQuizPickers(q.group);if($('quizPick'))$('quizPick').value=String(saved.quizIndex);updateQuizInfo();}
     if(library){libBook=library.book;libCursor=library.cursor;libLine=library.line;libView=library.view;}
@@ -4043,6 +4058,7 @@ function getAIWorker() {
   }
 
   function scheduleAnalyze(delay, version) {
+    if(state.mode==="quiz"&&state.quizReviewed===false)return;
     if (version == null) version = state.version;
     clearTimeout(analyzeTimer);
     analyzeTimer = setTimeout(function () {
@@ -4432,6 +4448,7 @@ function getAIWorker() {
     const map = {
       quizPrev: function () { quizNav(-1); },
       quizNext: function () { quizNav(1); },
+      quizSubmit: function(){if(state.thinking)return toast("请等待应手结束");state.quizReviewed=true;syncUI();savePositionNow();toast("已结束独立作答，可查看提示或带入研究");},
       quizHint: quizHint,
       quizReset: quizReset,
       quizAnswer: quizAnswer,
@@ -4918,6 +4935,7 @@ function renderAnalysis(info) {
     if (!b) return;
     const targetMode = b.dataset.mode;
     if(targetMode===state.mode)return;
+    if(state.mode==="quiz"&&typeof livePaint==="function")livePaint.pauseQuiz();
     cancelAIWork();
     if(targetMode==='quiz'&&typeof capturePositionSnapshot==='function'){
       savePositionNow();modeStudySnapshot=capturePositionSnapshot();
@@ -4931,7 +4949,7 @@ function renderAnalysis(info) {
     if(targetMode==='quiz')state.pveRule=state.rule;else if(state.mode==='quiz')state.rule=state.pveRule||state.rule;
     state.mode = targetMode;
 
-    if (state.mode === "quiz") { loadQuiz(state.quizIndex || 0); return; }
+    if (state.mode === "quiz") { if(typeof livePaint==="function"&&livePaint.resumeQuiz())return;loadQuiz(state.quizIndex || 0); return; }
     newGame(true);
   });
 
@@ -5674,16 +5692,17 @@ function setupLive(){
   const help=document.createElement('div');
   help.id='liveHelp';help.innerHTML='<button id="liveHome">开头</button><span id="liveHint"></span>';
   $('replayPanel').after(help);
+  const backQuery=button('返回棋谱查询',()=>$('renjuOnline').click());backQuery.id='returnQuery';backQuery.hidden=true;
   const sendStudy=button('带入研究 →',transfer),restoreStudy=button('返回原研究局面',restorePrior);
   sendStudy.id='liveImport';restoreStudy.id='priorStudy';restoreStudy.hidden=true;
-  help.after(sendStudy,restoreStudy);
+  help.after(sendStudy,backQuery,restoreStudy);
   let prior=null;
   function transfer(){
     if(!active||!state.history.length||routePreview)return;
     const code='WZQ1:'+state.history.map(m=>(m.color===BLACK?'b':'w')+m.i%N+','+Math.floor(m.i/N)).join(';')+':'+(state.turn===BLACK?'b':'w');
     const rule=state.rule,numbers=state.showNumbers;
     closeLive();
-    prior=hold();
+    prior=prior||hold();backQuery.hidden=false;
     restoreStudy.hidden=false;
     state.aiMask=0;state.rule=state.pveRule=rule;state.showNumbers=numbers;
     state.score={...state.score};clearBackup=null;researchSnapshot=null;libView='comment';
@@ -5692,7 +5711,7 @@ function setupLive(){
   }
   function restorePrior(){
     if(!prior||active)return;
-    cancelAIWork();resetAnalyzer();resume(prior);prior=null;restoreStudy.hidden=true;
+    cancelAIWork();resetAnalyzer();resume(prior);prior=null;backQuery.hidden=true;restoreStudy.hidden=true;
     layout();draw();savePositionNow();
   }
   const matches=node('div','');matches.id='liveMatches';comment.after(matches);
@@ -5704,12 +5723,12 @@ function setupLive(){
   const atEnd=()=>selected()&&state.history.length===pinned.moves.length;
   function hold(){
     const {board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,mode}=state;
-    return {position:{board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,mode,...copyOutcome(state)},
+    return {orientation:quizOrientation,position:{board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,quizIndex:state.quizIndex,quizReviewed:state.quizReviewed,mode,...copyOutcome(state)},
       libBook,libCursor,libLine,libView,replayRecord,replayEndTurn,replayEndState,transformUndoStack,clearBackup,
       localGameContext,localTreeContext,researchSnapshot,codeDirty,code:$('posCode').value,recordPage,recordHistoryKey};
   }
   function resume(saved){
-    Object.assign(state,saved.position);
+    quizOrientation=saved.orientation;Object.assign(state,saved.position);
     state.aiPaused=!!state.aiMask;state.thinking=false;state.version++;
     ({libBook,libCursor,libLine,libView,replayRecord,replayEndTurn,replayEndState,transformUndoStack,clearBackup,
       localGameContext,localTreeContext,researchSnapshot,codeDirty,recordPage,recordHistoryKey}=saved);
@@ -6020,6 +6039,13 @@ function setupLive(){
     show(Object.values(f).some(Boolean)||state.history.length>=3?'List':'Stats');draw();
   };
   bind('dbReset',()=>{form.reset();filters={};pinned=null;refresh(true);show('Stats');lookup();draw()});
+  let pausedQuiz=null;
+  paint.pauseQuiz=()=>{pausedQuiz=hold()};
+  paint.resumeQuiz=()=>{
+    if(!pausedQuiz)return false;
+    resetAnalyzer();resume(pausedQuiz);pausedQuiz=null;
+    updateQuizInfo();layout();draw();maybeAI();return true;
+  };
   paint.hold=hold;paint.resume=resume;
   paint.active=()=>active;
   paint.note=()=>note;
@@ -6072,7 +6098,7 @@ return setupLive();})();
     if(state.aiMask)state.aiPaused=true;
     if(!frame){
       frame=document.createElement('iframe');
-      frame.id='lessonFrame';frame.title='教学 · 课件播放与录制';
+      frame.id='lessonFrame';frame.title='课堂教学 · 课件播放与录制';
       frame.allow='fullscreen';
       const bytes=Uint8Array.from(atob(JSON.parse($('lessonSource').textContent)),c=>c.charCodeAt(0));
       frame.srcdoc=new TextDecoder().decode(bytes);
@@ -6089,6 +6115,7 @@ return setupLive();})();
     document.body.classList.remove('teaching');
     tab.setAttribute('aria-pressed','false');
     layout();syncUI();
+    if(!alreadyPaused&&state.mode==="quiz")maybeAI();
   }
   tab.onclick=show;
   els.modeSeg.addEventListener('click',e=>{
@@ -6112,19 +6139,32 @@ return setupLive();})();
     document.body.classList.remove('lessonStudy');tools.hidden=true;
     quizOrientation=prev.orientation;
     livePaint.resume(prev);
+    if(prev.source==='quiz'){
+      updateQuizInfo();layout();draw();savePositionNow();return;
+    }
     show();
   }
+  $('quizReview').onclick=()=>{
+    if(state.mode!=='quiz'||(!state.quizReviewed&&!state.over)||state.thinking||saved)return;
+    const seq=state.history.map(m=>({x:m.i%N,y:Math.floor(m.i/N),color:m.color-1}));
+    beginStudy(seq,state.turn-1,'quiz');
+  };
   window.startLessonStudy=(seq,turn)=>{
     if(!showing()||saved)return;
+    beginStudy(seq,turn,'lesson');
+  };
+  function beginStudy(seq,turn,source){
     origin=code(seq,turn);
     parsePositionCode(origin);
-    leave(true);
-    saved=livePaint.hold();saved.orientation=quizOrientation;
+    if(source==='lesson')leave(true);
+    cancelAIWork();resetAnalyzer();
+    $('lessonReturn').textContent=source==='quiz'?'返回习题':'返回课堂';
+    saved=livePaint.hold();saved.source=source;
     localTreeRequest++;localTreeBusy=false;localGameContext=null;localTreeContext=null;
     researchSnapshot=null;clearBackup=null;state.score={black:0,white:0};
     document.body.classList.add('lessonStudy');tools.hidden=false;
     showTool('play');load(origin);
-    toast('临时研究 · 可计算分析或自由摆棋，退出后恢复课堂',2800);
+    toast('临时研究 · 可计算分析或自由摆棋，退出后返回原处',2800);
   };
   tools.onclick=e=>{
     const b=e.target.closest('button');if(!saved||!b)return;

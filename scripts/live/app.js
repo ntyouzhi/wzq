@@ -110,16 +110,17 @@ function setupLive(){
   const help=document.createElement('div');
   help.id='liveHelp';help.innerHTML='<button id="liveHome">开头</button><span id="liveHint"></span>';
   $('replayPanel').after(help);
+  const backQuery=button('返回棋谱查询',()=>$('renjuOnline').click());backQuery.id='returnQuery';backQuery.hidden=true;
   const sendStudy=button('带入研究 →',transfer),restoreStudy=button('返回原研究局面',restorePrior);
   sendStudy.id='liveImport';restoreStudy.id='priorStudy';restoreStudy.hidden=true;
-  help.after(sendStudy,restoreStudy);
+  help.after(sendStudy,backQuery,restoreStudy);
   let prior=null;
   function transfer(){
     if(!active||!state.history.length||routePreview)return;
     const code='WZQ1:'+state.history.map(m=>(m.color===BLACK?'b':'w')+m.i%N+','+Math.floor(m.i/N)).join(';')+':'+(state.turn===BLACK?'b':'w');
     const rule=state.rule,numbers=state.showNumbers;
     closeLive();
-    prior=hold();
+    prior=prior||hold();backQuery.hidden=false;
     restoreStudy.hidden=false;
     state.aiMask=0;state.rule=state.pveRule=rule;state.showNumbers=numbers;
     state.score={...state.score};clearBackup=null;researchSnapshot=null;libView='comment';
@@ -128,7 +129,7 @@ function setupLive(){
   }
   function restorePrior(){
     if(!prior||active)return;
-    cancelAIWork();resetAnalyzer();resume(prior);prior=null;restoreStudy.hidden=true;
+    cancelAIWork();resetAnalyzer();resume(prior);prior=null;backQuery.hidden=true;restoreStudy.hidden=true;
     layout();draw();savePositionNow();
   }
   const matches=node('div','');matches.id='liveMatches';comment.after(matches);
@@ -140,12 +141,12 @@ function setupLive(){
   const atEnd=()=>selected()&&state.history.length===pinned.moves.length;
   function hold(){
     const {board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,mode}=state;
-    return {position:{board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,mode,...copyOutcome(state)},
+    return {orientation:quizOrientation,position:{board,history,turn,rule,pveRule,score,aiMask,humanColor,showNumbers,quizBase,quizIndex:state.quizIndex,quizReviewed:state.quizReviewed,mode,...copyOutcome(state)},
       libBook,libCursor,libLine,libView,replayRecord,replayEndTurn,replayEndState,transformUndoStack,clearBackup,
       localGameContext,localTreeContext,researchSnapshot,codeDirty,code:$('posCode').value,recordPage,recordHistoryKey};
   }
   function resume(saved){
-    Object.assign(state,saved.position);
+    quizOrientation=saved.orientation;Object.assign(state,saved.position);
     state.aiPaused=!!state.aiMask;state.thinking=false;state.version++;
     ({libBook,libCursor,libLine,libView,replayRecord,replayEndTurn,replayEndState,transformUndoStack,clearBackup,
       localGameContext,localTreeContext,researchSnapshot,codeDirty,recordPage,recordHistoryKey}=saved);
@@ -526,6 +527,13 @@ function setupLive(){
     show(Object.values(f).some(Boolean)||state.history.length>=3?'List':'Stats');draw();
   };
   bind('dbReset',()=>{form.reset();filters={};pinned=null;refresh(true);show('Stats');lookup();draw()});
+  let pausedQuiz=null;
+  paint.pauseQuiz=()=>{pausedQuiz=hold()};
+  paint.resumeQuiz=()=>{
+    if(!pausedQuiz)return false;
+    resetAnalyzer();resume(pausedQuiz);pausedQuiz=null;
+    updateQuizInfo();layout();draw();maybeAI();return true;
+  };
   paint.hold=hold;paint.resume=resume;
   paint.active=()=>active;
   paint.note=()=>note;

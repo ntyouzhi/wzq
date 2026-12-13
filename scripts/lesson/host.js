@@ -41,7 +41,7 @@
     if(state.aiMask)state.aiPaused=true;
     if(!frame){
       frame=document.createElement('iframe');
-      frame.id='lessonFrame';frame.title='教学 · 课件播放与录制';
+      frame.id='lessonFrame';frame.title='课堂教学 · 课件播放与录制';
       frame.allow='fullscreen';
       const bytes=Uint8Array.from(atob(JSON.parse($('lessonSource').textContent)),c=>c.charCodeAt(0));
       frame.srcdoc=new TextDecoder().decode(bytes);
@@ -58,6 +58,7 @@
     document.body.classList.remove('teaching');
     tab.setAttribute('aria-pressed','false');
     layout();syncUI();
+    if(!alreadyPaused&&state.mode==="quiz")maybeAI();
   }
   tab.onclick=show;
   els.modeSeg.addEventListener('click',e=>{
@@ -81,19 +82,32 @@
     document.body.classList.remove('lessonStudy');tools.hidden=true;
     quizOrientation=prev.orientation;
     livePaint.resume(prev);
+    if(prev.source==='quiz'){
+      updateQuizInfo();layout();draw();savePositionNow();return;
+    }
     show();
   }
+  $('quizReview').onclick=()=>{
+    if(state.mode!=='quiz'||(!state.quizReviewed&&!state.over)||state.thinking||saved)return;
+    const seq=state.history.map(m=>({x:m.i%N,y:Math.floor(m.i/N),color:m.color-1}));
+    beginStudy(seq,state.turn-1,'quiz');
+  };
   window.startLessonStudy=(seq,turn)=>{
     if(!showing()||saved)return;
+    beginStudy(seq,turn,'lesson');
+  };
+  function beginStudy(seq,turn,source){
     origin=code(seq,turn);
     parsePositionCode(origin);
-    leave(true);
-    saved=livePaint.hold();saved.orientation=quizOrientation;
+    if(source==='lesson')leave(true);
+    cancelAIWork();resetAnalyzer();
+    $('lessonReturn').textContent=source==='quiz'?'返回习题':'返回课堂';
+    saved=livePaint.hold();saved.source=source;
     localTreeRequest++;localTreeBusy=false;localGameContext=null;localTreeContext=null;
     researchSnapshot=null;clearBackup=null;state.score={black:0,white:0};
     document.body.classList.add('lessonStudy');tools.hidden=false;
     showTool('play');load(origin);
-    toast('临时研究 · 可计算分析或自由摆棋，退出后恢复课堂',2800);
+    toast('临时研究 · 可计算分析或自由摆棋，退出后返回原处',2800);
   };
   tools.onclick=e=>{
     const b=e.target.closest('button');if(!saved||!b)return;
