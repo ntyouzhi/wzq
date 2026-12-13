@@ -1,0 +1,25 @@
+const fs=require('fs');
+const read=file=>fs.readFileSync('scripts/lesson/'+file,'utf8').replace(/^\uFEFF/,'');
+module.exports=html=>{
+  const core=fs.readFileSync('scripts/local-library-core.js','utf8');
+  const decoder=core.slice(core.indexOf(' function payload('),core.indexOf(' function metadata('));
+  if(!decoder.includes('function row('))throw Error('RenLib decoder unavailable');
+  const tools="const RenLibCoreForLesson=(()=>{const fail=m=>{throw Error(m)};"+decoder+";return {row,payload,text,failSource:'const fail=m=>{throw Error(m)};'};})();";
+  const page=read('classroom.html').replace('/* LESSON_CONTROLS */',()=>[tools,read('lib.js'),read('controls.js')].join('\n'));
+  for(const [,js] of page.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(js);
+  const source=Buffer.from(page).toString('base64');
+  return html.replace(/<!-- CLASSROOM -->[\s\S]*?<!-- END_CLASSROOM -->/,()=>`<!-- CLASSROOM -->
+<style>
+#modeSeg button,#modeSeg #renjuOnline{flex:1}
+body.teaching #modeSeg button:not(#lessonMode){background:transparent;color:inherit;box-shadow:none}
+body.teaching #modeSeg #lessonMode,#lessonTools button[aria-pressed=true],#lessonReturn{background:#126950;color:white;box-shadow:none}
+body.teaching .app>main,#lessonFrame[hidden],#lessonTools[hidden],body.lessonStudy #modeSeg,body.lessonStudy #openRecord,body.lessonStudy #localLibraryBtn,body.teaching #engineLoadPanel{display:none!important}
+#lessonFrame{grid-row:2;width:100%;height:100%;min-height:0;min-width:0;border:0;border-radius:10px}
+#lessonTools{display:flex;gap:3px;align-items:center;justify-content:center}
+#lessonTools button{border-radius:6px;border:1px solid #b8d4c8;cursor:pointer;padding:4px 7px;font-size:12px;white-space:nowrap}
+#lessonTools button:not([aria-pressed=true]):not(#lessonReturn){background:#edf6f1;color:#214f40}
+@media(max-width:960px){body.lessonStudy .topModeNav{width:100%;max-width:none}body.lessonStudy .appHeader{display:flex;justify-content:center}body.lessonStudy .appHeader>.brand,body.lessonStudy .headerRight{display:none}#lessonTools button{padding:4px;font-size:11px}}
+</style>
+<script id="lessonSource" type="application/json">"${source}"</script>
+<!-- END_CLASSROOM -->`).replace(/  \/\* LESSON_HOST \*\/[\s\S]*?  \/\* END_LESSON_HOST \*\//,()=> '  /* LESSON_HOST */\n'+read('host.js')+'\n  /* END_LESSON_HOST */');
+};

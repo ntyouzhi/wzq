@@ -16,6 +16,7 @@ html=html.replace(/  \/\* LOCAL_LIBRARY_APP_BEGIN \*\/[\s\S]*?  \/\* LOCAL_LIBRA
 html=html.replace(/\?wzqv=rapfi-[a-f0-9]{16}/g,'?wzqv='+manifest.engineVersion);
 const liveVersion=require('./live/build.cjs');
 html=require('./live/render.cjs')(html,liveVersion);
+html=require('./lesson/render.cjs')(html);
 const client=()=>fs.readFileSync('scripts/cache-client.template.js','utf8').replace('__MANIFEST__',JSON.stringify(manifest));
 html=html.replace(/<script id="wzq-cache-service">[\s\S]*?<\/script>/,'<script id="wzq-cache-service">\n'+client()+'\n</script>').replace(/name="wzq-build" content="[^"]+"/,'name="wzq-build" content="__PAGE__"');
 manifest.pageVersion='room-'+hash(html).slice(0,16);

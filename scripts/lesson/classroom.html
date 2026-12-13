@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五子棋课件工坊 · 播放与录制</title>
+<style>
+  :root{
+    --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --line2:#d1d5db;
+    --bg:#f4f6f8; --card:#fff; --accent:#1d4ed8; --accent2:#0f766e;
+    --board:#e7c78d; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    margin:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;
+    background:var(--bg);color:var(--ink);
+    font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+
+  header{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:5px 18px 4px}
+  .brand{display:flex;align-items:baseline;gap:9px;min-width:0}
+  .brand b{font-size:18px;letter-spacing:.4px;white-space:nowrap}
+  .brand span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tabs{display:flex;gap:5px;margin-left:auto;background:#e7eaee;padding:4px;border-radius:10px;flex:0 0 auto}
+  .tabs button{border:0;background:transparent;padding:6px 15px;border-radius:7px;color:#4b5563;font-size:13.5px}
+  .tabs button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .ghost{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:5px 11px;font-size:13px;flex:0 0 auto}
+  .ghost:hover{border-color:#9ca3af}
+
+  .stage{flex:1 1 auto;min-height:0;width:100%;max-width:1560px;margin:0 auto;padding:0 18px 12px}
+  .view{display:none;height:100%;min-height:0}
+  .view.on{display:grid;grid-template-columns:minmax(0,1fr) 220px 290px;gap:10px}
+  #viewRec.on{grid-template-columns:minmax(0,1fr) 220px 290px}
+  .reclog-panel{min-height:0;display:flex;flex-direction:column}
+  .reclog-panel .evlist{flex:1;min-height:0;overflow:auto}
+  @media (max-width:1080px){ .view.on{grid-template-columns:minmax(0,1fr) 200px 250px} }
+  @media (max-width:680px){ .view.on{grid-template-columns:minmax(0,1fr)} }
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .panel-h{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 13px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px}
+  .panel-h .sub{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:auto;white-space:nowrap}
+  #playFile{white-space:normal;line-height:1.25;max-width:56%;text-align:right;overflow:visible}
+  #recFile{white-space:nowrap;text-align:right;flex:0 0 auto;max-width:58%;overflow:hidden;text-overflow:ellipsis}
+
+  .boardcard{min-height:0;background:transparent;border:0;box-shadow:none;align-self:stretch;height:100%}
+  .boardcard .boardbox{flex:1 1 auto;height:auto;min-height:0;align-items:center}
+  .boardcard .topbar{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin:4px 0 6px}
+  .boardcard .ctrl{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);margin-top:6px;padding:6px 9px}
+  .boardbox{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:4px;background:linear-gradient(180deg,#fbfaf7,#f3f0e8);overflow:hidden}
+  canvas{display:block;border-radius:6px}
+  #boardRec{cursor:crosshair}
+  .dropmask{position:absolute;inset:8px;border:2px dashed transparent;border-radius:8px;pointer-events:none;transition:.15s}
+  .boardbox.dragover .dropmask{border-color:var(--accent);background:rgba(29,78,216,.04)}
+
+  .topbar{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:5px 11px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .topbar .track{flex:1;min-width:90px;position:relative;height:6px;border-radius:3px;background:#e5e7eb;cursor:pointer}
+  .topbar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#93c5fd,#1d4ed8);width:0}
+  .topbar .knob{position:absolute;top:50%;width:12px;height:12px;margin-left:-6px;margin-top:-6px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.2);left:0}
+  .tb-end{font-size:11.5px;color:var(--muted)}
+  .topbar #playFile{max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+
+  .ctrl{flex:0 0 auto;display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:6px 8px 7px;border-top:1px solid var(--line)}
+  .ctrl .track{flex:1;min-width:40px;position:relative;height:6px;border-radius:3px;background:#e5e7eb;cursor:pointer}
+  .ctrl .fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#93c5fd,#1d4ed8);width:0}
+  .ctrl .knob{position:absolute;top:50%;width:12px;height:12px;margin-left:-6px;margin-top:-6px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.2);left:0}
+  .ctrl #playFile{display:none}
+  .ctrl-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ctrl-row2{display:flex;align-items:center;gap:9px;margin-top:4px}
+  .mrow-lbl{font-size:12px;color:var(--muted);margin-right:1px}
+  #colorSeg button{padding:0 6px;display:inline-flex;align-items:center;justify-content:center}
+  #colorSeg i{display:block;width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);pointer-events:none}
+  #colorSeg button.on{box-shadow:inset 0 0 0 2px #93c5fd}
+  #boardRec.marking{cursor:crosshair}
+  .reclog-panel .panel-h{justify-content:space-between}
+  .reserve-panel{min-height:0;display:flex;flex-direction:column}
+  .reserve-body{flex:1;margin:10px;border:1px dashed var(--line2);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:13px;background:repeating-linear-gradient(45deg,#fbfbfc,#fbfbfc 10px,#f5f6f8 10px,#f5f6f8 20px)}
+  .subs-panel{min-height:0;display:flex;flex-direction:column;height:auto;flex:0 0 auto}
+  .subs-panel .subs{flex:0 0 auto;height:auto;overflow:hidden;margin:0;display:block}
+  .rec-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:11.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+  .rec-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+  #sayPanel{display:flex;flex-direction:column;min-height:150px}
+  #sayPanel .say-body{flex:1;display:flex;flex-direction:column;min-height:0}
+  #sayPanel textarea{height:118px}
+  #sayPanel .stat{flex:0 0 auto}
+  .btn{border:1px solid var(--line2);background:#fff;border-radius:7px;height:28px;padding:0 8px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;white-space:nowrap}
+  .btn:hover{border-color:#9ca3af;background:#fafafa}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#1e40af}
+  .btn.play{min-width:70px;justify-content:center;font-weight:600}
+  .btn.icon{width:30px;padding:0;justify-content:center}
+  .btn.on{background:#eef2ff;border-color:#93c5fd;color:var(--accent)}
+  .speed{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:7px;padding:0 8px;height:28px;background:#fff}
+  .speed input[type=range]{width:50px;accent-color:var(--accent)}
+  .speed b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:30px;text-align:right;font-weight:600}
+  .seg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden;height:28px;background:#fff}
+  .seg button{border:0;background:transparent;padding:0 8px;font-size:12px;color:#4b5563}
+  .seg button.on{background:#eef2ff;color:var(--accent);font-weight:600}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:#fff;white-space:nowrap}
+  .pill b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .grow{flex:1}
+  .ctrl .pill{height:28px;padding:0 10px;border-radius:7px;font-size:12px;gap:4px}
+  .ctrl .tb-end{display:inline-flex;align-items:center;height:28px;font-size:11.5px}
+  .ctrl .btn,.ctrl .seg,.ctrl .speed{flex:0 0 auto}
+  .ctrl .btn.icon{width:24px}
+  .ctrl .btn.mini{padding:0 4px;min-width:28px;justify-content:center}
+  .ctrl .speed input[type=range]{width:62px}
+  .ctrl .seg button{height:26px;padding:0 9px}
+
+  .side{display:flex;flex-direction:column;gap:10px;min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;align-self:stretch;scrollbar-width:thin}
+  .side .panel{flex:0 0 auto}
+  .side .panel.flex1{flex:1 1 auto;min-height:250px}
+  .meta{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:7px 11px;font-size:12px}
+  .meta div{display:flex;justify-content:space-between;gap:6px;min-width:0}
+  .meta span{color:var(--muted);white-space:nowrap}
+  .meta b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .subs{flex:0 0 auto;overflow:hidden;padding:2px 0 6px;height:auto;margin:0;width:100%}
+  .sub{display:grid;grid-template-columns:42px 1fr;gap:6px;padding:2px 12px;border-left:3px solid transparent;font-size:13px;line-height:1.42;overflow:hidden}
+  .sub .t{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums;padding-top:2px}
+  .sub .m{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .sub .who{color:var(--accent2);font-weight:600;margin-right:4px;font-size:12px}
+  .sub.cur{background:#eef2ff;border-left-color:var(--accent)}
+  .sub.cur .m{font-weight:600}
+  .sub.next{opacity:.5}
+  .subhint{font-size:11.5px;color:#9ca3af;padding:6px 12px 2px}
+  .subs .empty{color:var(--muted);font-size:12.5px;text-align:center;padding:18px 8px}
+
+  .evnow{display:flex;flex-direction:column;gap:1px;padding:5px 13px 8px;font-size:12px;min-height:44px}
+  .evitem{display:flex;gap:8px;align-items:baseline;padding:2px 0;border-left:3px solid transparent;padding-left:8px;margin-left:-8px}
+  .evitem .t{color:var(--muted);font-variant-numeric:tabular-nums;width:46px;flex:none}
+  .evitem .k{flex:none;color:#6b7280;width:52px}
+  .evitem .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#374151}
+  .evitem.cur{background:#eef2ff;border-left-color:var(--accent)}
+  .evitem.cur .k{color:var(--accent);font-weight:600}
+  .evitem.cur .v{font-weight:600}
+
+  .field{margin-bottom:6px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+  .field input[type=text],.field input[type=date],.field select{width:100%;border:1px solid var(--line2);border-radius:7px;height:29px;padding:0 7px;background:#fff;font-size:12.5px}
+  .field input:focus,.field select:focus,textarea:focus{outline:2px solid #bfdbfe;outline-offset:1px;border-color:#93c5fd}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  textarea{width:100%;border:1px solid var(--line2);border-radius:7px;padding:6px 9px;resize:none;height:46px;background:#fff;font-size:13px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .toolgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .toolgrid .btn{justify-content:center;height:31px;font-size:12.5px}
+  .stat{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+
+  .evlist{flex:1 1 auto;min-height:0;overflow:auto;font-size:12px}
+  .evrow{display:flex;gap:8px;padding:4px 12px;font-variant-numeric:tabular-nums;border-left:3px solid transparent}
+  .evrow:hover{background:#f8fafc;cursor:pointer}
+  .evrow .t{color:var(--muted);width:50px;flex:none}
+  .evrow .k{width:52px;flex:none;color:#6b7280}
+  .evrow .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .empty{color:var(--muted);font-size:12.5px;text-align:center;padding:16px}
+
+  .modal{position:fixed;inset:0;background:rgba(17,24,39,.38);display:none;align-items:center;justify-content:center;z-index:60;padding:24px}
+  .modal.on{display:flex}
+  .modal-box{background:#fff;border-radius:14px;width:min(780px,94vw);height:min(78vh,760px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .modal-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
+  .modal-h span{font-weight:400;color:var(--muted);font-size:12px}
+  .modal-h .x{margin-left:auto;border:0;background:transparent;font-size:20px;line-height:1;color:#6b7280;padding:0 4px}
+  .modal-b{flex:1;min-height:0;overflow:auto}
+  .modal-b .evrow{padding:6px 16px;border-bottom:1px solid #f3f4f6}
+  .modal-b .evrow:hover{background:#eef2ff}
+
+  .help-box{width:min(780px,94vw);height:auto;max-height:84vh}
+  .help-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px}
+  @media (max-width:760px){ .help-body{grid-template-columns:1fr} }
+  .help-sec{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .help-sec h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:6px;color:var(--ink)}
+  .help-sec ol{margin:0;padding-left:18px;font-size:12.8px;line-height:1.85;color:#374151}
+  .help-sec li{margin:1px 0}
+  .help-sec kbd{display:inline-block;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11.5px;color:#4b5563;background:#fff;margin:0 1px}
+  .help-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--muted);padding:2px 16px 14px;border-top:1px solid var(--line);margin-top:2px;padding-top:10px}
+  .help-foot .sign{color:#6b7280;white-space:nowrap;font-weight:600}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:#111827;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.22s;z-index:80}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hidden{display:none!important}
+
+  @media (max-width:680px){
+    body{overflow:auto;height:auto}
+    .view.on{grid-template-columns:minmax(0,1fr);height:auto}
+    .boardbox{height:min(88vw,70vh)}
+    .side .panel.flex1{min-height:220px}
+  }
+
+  :root{--accent:#116c53;--accent2:#08634b;--bg:#f2f6f4;--line:#d7e5df}
+  header{flex-wrap:wrap;gap:6px;padding:5px 12px}
+  .brand{display:none}.tabs{margin-left:0;margin-right:auto}
+  .tabs button.on{color:var(--accent)}
+  #study{background:var(--accent);color:white;border:1px solid var(--accent);font-weight:600}
+  .libNav{display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:100%;font-size:12px}
+  .libNav[hidden],header [hidden]{display:none!important}
+  #libMoves{min-width:95px;flex:1;max-width:100%;height:30px;border:1px solid var(--line);border-radius:6px}
+  #libInfo{width:100%;white-space:pre-wrap;overflow:auto;max-height:46px;color:#315a50}
+  @media(max-width:680px){
+    html,body{overflow:auto;height:auto;min-height:100%}
+    .stage{padding:0 6px 12px}.boardcard .boardbox{height:min(92vw,65vh);flex:none}
+    .boardcard{height:auto}.view.on{height:auto}.reclog-panel{max-height:220px}
+    .tabs button,header .ghost{font-size:12px;padding:5px 8px}
+  }
+  #viewPlay.on{grid-template-columns:minmax(0,1fr) clamp(260px,30vw,420px)}
+  @media(min-width:681px) and (max-width:1080px){
+    #viewRec.on,#viewPlay.on{grid-template-columns:minmax(0,1fr) 245px;gap:8px}
+    #viewRec.on{grid-template-rows:minmax(0,1fr) minmax(90px,24%)}
+    #viewRec .boardcard{grid-row:1/3}
+    #viewRec .side{grid-column:2;grid-row:1}
+    .stage{padding:0 6px 6px}
+  }
+  @media(max-width:680px){
+    #viewRec.on,#viewPlay.on{grid-template-columns:minmax(0,1fr)}
+    header{position:sticky;top:0;z-index:4;background:#fff}
+    .side{height:auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <b>五子棋课件工坊</b>
+  </div>
+  <div class="tabs">
+    <button id="tabPlay" class="on" data-view="play">播放课件</button>
+    <button id="tabRec" data-view="rec">录制课件</button>
+  </div>
+  <button id="openLib" class="ghost" hidden>打开 LIB 棋谱</button>
+  <input id="libInput" type="file" accept=".lib" hidden>
+  <button id="study" class="ghost" title="暂停课程，在当前盘面试摆并调用引擎">研究</button>
+  <button class="ghost" id="btnOpen" title="支持 .iwzq / .zjr / .orc 课件">打开课件</button>
+  <button class="ghost" id="btnFull">全屏</button>
+  <button class="ghost" id="btnHelp">说明</button>
+</header>
+
+<div class="stage">
+  <!-- 播放 -->
+  <section id="viewPlay" class="view on">
+    <div class="panel boardcard">
+      <div class="boardbox" id="boardBoxPlay">
+        <canvas id="boardPlay" width="600" height="600"></canvas>
+        <div class="dropmask"></div>
+      </div>
+      <div class="ctrl">
+        <button class="btn primary play" id="btnPlay">▶ 播放</button>
+        <button class="btn icon" id="btnPrev" title="上一个事件">⏮</button>
+        <button class="btn icon" id="btnNext" title="下一个事件">⏭</button>
+        <div class="speed" title="倍速 1–100">
+          <input type="range" id="speedRange" min="1" max="100" step="1" value="20">
+          <b id="speedVal">20×</b>
+        </div>
+        <button class="btn mini" id="btnFirst" title="到第一手">首</button>
+        <button class="btn mini" id="btnLast" title="到最后一手">末</button>
+        <button class="btn mini" id="btnFlip" title="翻转棋盘">翻</button>
+        <button class="btn mini on" id="btnNum" title="显示手数编号">号</button>
+        <button class="btn mini on" id="btnSound" title="落子音效">音</button>
+
+        <div class="track" id="track" title="进度条"><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
+        <span class="pill hidden"><b id="handNow">0</b>/<b id="handAll">0</b></span>
+        <span class="pill hidden"><b id="clockNow">00:00</b></span>
+        <span class="sub" id="playFile">未载入</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="panel-h">课程信息<span class="sub" id="infoHint">载入后显示</span></div>
+        <div class="meta">
+          <div><span>日期</span><b id="mDate">—</b></div>
+          <div><span>教师</span><b id="mTeacher">—</b></div>
+          <div><span>时间</span><b id="mSpan">—</b></div>
+          <div><span>手数</span><b id="mMoves">—</b></div>
+          <div><span>讲解</span><b id="mChats">—</b></div>
+          <div><span>事件</span><b id="mEvents">—</b></div>
+          <div style="grid-column:1/-1"><span>课件</span><b id="mFile">—</b></div>
+        </div>
+      </div>
+
+      <div class="panel subs-panel">
+        <div class="panel-h">
+          讲解
+          <label class="sub" style="cursor:pointer;display:flex;align-items:center;gap:3px">
+            <input type="checkbox" id="onlyTeacher" checked> 老师
+          </label>
+        </div>
+        <div class="subs" id="chatList"><div class="empty">打开课件后，这里显示当前时刻之前的 8 条讲解</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          当前事件
+          <button class="btn" id="btnAllEvents" style="margin-left:auto;height:24px;padding:0 8px;font-size:11.5px">全部流水</button>
+        </div>
+        <div class="evnow" id="evNow"><div class="evitem"><span class="t">—</span><span class="k">—</span><span class="v">载入课件后显示</span></div></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- 录制 -->
+  <section id="viewRec" class="view">
+    <div class="panel boardcard">
+      <div class="boardbox">
+        <canvas id="boardRec" width="600" height="600"></canvas>
+      </div>
+      <div class="ctrl">
+        <div class="libNav" id="libNav" hidden>
+          <button class="btn" id="libHome">开头</button><button class="btn" id="libPrev">上一步</button>
+          <select id="libMoves" aria-label="选择棋谱分支"></select>
+          <button class="btn" id="libNext">下一步</button><button class="btn" id="libFork">到分叉</button>
+          <button class="btn" id="libClose">收起棋谱</button>
+          <div id="libInfo"></div>
+        </div>
+        <div class="ctrl-row">
+          <div class="seg" id="turnSeg" title="先手 / 后手">
+            <button data-c="0" class="on" title="黑（先手）">黑</button><button data-c="1" title="白（后手）">白</button>
+          </div>
+          <label class="pill" style="cursor:pointer"><input type="checkbox" id="sameColor" title="连摆同色（不自动换手）"> 同色</label>
+          <div class="grow"></div>
+          <button class="btn" id="btnUndo" title="右键棋盘也可悔棋">悔棋</button>
+          <button class="btn" id="btnClear">清盘</button>
+          <button class="btn" id="btnFlipRec">翻</button>
+          <button class="btn on" id="btnNumRec">号</button>
+
+        </div>
+        <div class="ctrl-row" style="margin-top:6px">
+          <span class="mrow-lbl">标记</span>
+          <div class="seg" id="toolSeg" title="点一个工具再到棋盘上画；再点一次回到落子">
+            <button data-tool="circle" title="圆圈：点交叉点放一个圆">圆圈</button>
+            <button data-tool="tri" title="三角：点交叉点放一个实心三角">三角</button>
+            <button data-tool="cross" title="叉：点交叉点放一个叉">叉</button>
+            <button data-tool="rect" title="方块：按住拖出一个框，框住一片区域">方块</button>
+            <button data-tool="arrow" title="箭头：按住从起点拖到终点，方向随拖动">箭头</button>
+          </div>
+          <div class="seg" id="colorSeg" title="标记颜色">
+            <button data-color="#e11d48" class="on" title="红"><i style="background:#e11d48"></i></button>
+            <button data-color="#1d4ed8" title="蓝"><i style="background:#1d4ed8"></i></button>
+            <button data-color="#059669" title="绿"><i style="background:#059669"></i></button>
+            <button data-color="#ea580c" title="橙"><i style="background:#ea580c"></i></button>
+            <button data-color="#111827" title="黑"><i style="background:#111827"></i></button>
+          </div>
+          <button class="btn" id="btnClearMark" title="清除全部标记">清标记</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel reclog-panel">
+      <div class="panel-h">录制记录<span class="sub" id="recCount"></span></div>
+      <div class="evlist" id="recList"><div class="empty">还没有内容</div></div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="panel-h">课程信息</div>
+        <div style="padding:9px 12px 4px">
+          <div class="field">
+            <label>课程名称</label>
+            <input type="text" id="recName" placeholder="例：云月变化第三课">
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>教师</label>
+              <input type="text" id="recTeacher" value="爱五子棋">
+            </div>
+            <div class="field">
+              <label>日期</label>
+              <input type="date" id="recDate">
+            </div>
+          </div>
+          <div class="rec-meta">
+            <span id="recFile">未命名课程</span>
+            <b id="recHand">0</b> 手 · <b id="recClock">00:00:00</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="sayPanel">
+        <div class="panel-h">讲解录入<span class="sub">回车发送</span></div>
+        <div class="say-body" style="padding:9px 12px 10px">
+          <textarea id="recText" placeholder="输入讲解，回车发送，Shift+回车换行"></textarea>
+          <div class="stat">
+            <button class="btn primary" id="btnSay">发送</button>
+            <span class="pill">讲解 <b id="recChats">0</b></span>
+            <span class="pill">事件 <b id="recEvents">0</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">导出与保存</div>
+        <div style="padding:9px 12px 10px">
+          <div class="toolgrid">
+            <button class="btn primary" id="btnExportIwzq" style="grid-column:span 4" title="保存为 .iwzq 课件（含箭头、方块等全部标记）">保存 .iwzq</button>
+            <button class="btn" id="btnPreview" title="在播放页预览刚录的内容（含标记）">预览</button>
+            <button class="btn" id="btnSaveDraft" title="保存草稿">存稿</button>
+            <button class="btn" id="btnLoadDraft" title="读取草稿">读稿</button>
+          </div>
+          <div class="hint">课件存成 <b>.iwzq</b>；草稿自动存在本机浏览器，关掉页面不丢</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="evModal">
+  <div class="modal-box">
+    <div class="modal-h">
+      全部流水 <span id="evCount"></span>
+      <button class="x" id="btnCloseModal">×</button>
+    </div>
+    <div class="modal-b" id="evAll"></div>
+  </div>
+</div>
+
+<div class="modal" id="helpModal">
+  <div class="modal-box help-box">
+    <div class="modal-h">使用说明<span>五子棋课件工坊 · 播放与录制</span><button class="x" id="btnCloseHelp">×</button></div>
+    <div class="help-body"><div class="help-sec"><h4>临时研究与备课棋谱</h4><p>点击「研究」暂停播放或录制计时。可调用引擎，选择交替、摆黑、摆白或擦除。退出研究会还原盘面，接着讲课。</p><p>录制时可打开本地 LIB，选择分支再点「下一步」或「到分叉」。学生只会看到展示过的盘面和课堂标记。未展示的分支、原谱注释及临时研究均不写入课件。</p></div>
+      <div class="help-sec">
+        <h4>▶ 播放课件</h4>
+        <ol>
+          <li>点「打开课件」，或把 <b>.iwzq / .zjr / .orc</b> 文件拖进棋盘区域（自动识别格式）</li>
+          <li><b>.iwzq</b> 是本工具保存的课件：落子、悔棋、讲解，以及圆圈、三角、叉、方块、箭头等标记，都按录制时间原样回放</li>
+          <li><b>.orc</b> 是老教室课件，逐手点击讲解的录像：网页按时间还原落子、悔棋、跳转与讲解；文件里没有身份记录，按发言最多的人认作老师，黑白按手数交替</li>
+          <li><kbd>空格</kbd> 播放 / 暂停，<kbd>←</kbd> <kbd>→</kbd> 逐条事件</li>
+          <li>倍速滑杆：<b>1×–100×</b> 连续调节</li>
+          <li>拖进度条跳转；点「全部流水」选任意一条也能跳过去，右侧讲解随之对应</li>
+          <li><b>首 / 末</b> 到第一手或最后一手，<b>翻</b> 翻转棋盘，<b>号</b> 显示手数，<b>音</b> 落子音效</li>
+          <li>中间「预留」列暂未启用，可留待后续内容</li>
+          <li>顶栏「全屏」放大显示，再点一次退出</li>
+        </ol>
+      </div>
+      <div class="help-sec">
+        <h4>⏺ 录制课件</h4>
+        <ol>
+          <li>填课程名称、教师、日期（身份固定为「教师」）</li>
+          <li>点棋盘落子，黑白自动交替；勾「同色」可连续摆同色</li>
+          <li>右侧输入讲解，<kbd>回车</kbd> 发送，<kbd>Shift</kbd>+<kbd>回车</kbd> 换行</li>
+          <li><b>标记工具</b>：选「圆圈 / 三角 / 叉 / 方块 / 箭头」，再到棋盘上画；再点一次同一工具即回到落子</li>
+          <li>圆圈、三角（实心，与圆同大）、叉：<b>点交叉点</b>放置，尺寸固定；<b>箭头按住从起点拖到终点</b>，方向随拖动；<b>方块按住拖出框</b>，框住一片区域</li>
+          <li>「颜色」可选红、蓝、绿、橙、黑</li>
+          <li>「清标记」一次清掉全部标记；「清盘」连标记一起清</li>
+          <li>「悔棋」退一手，<b>右键点棋盘</b> 也一样（都会记成悔棋事件）</li>
+          <li>「保存 .iwzq」得到 <b>.iwzq</b> 课件，文件名默认是「日期《课程名》教师」（如 2026-12-13《云月变化第三课》爱五子棋），落子、讲解、标记全都在，用本页「打开课件」回放</li>
+                    <li>草稿自动保存在本机浏览器，「存稿 / 读稿」可手动保存与恢复</li>
+        </ol>
+      </div>
+    </div>
+    <div class="help-foot">
+      <span>当前手数显示在棋盘右上角；整页固定一屏，不需要滚动。</span>
+      <span class="sign">有志青年 · Vibe Coding · ntcyz@126.com</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept=".zjr,.orc,.iwzq,text/plain" class="hidden">
+
+<script>
+window.SAMPLE_NAME = "20051126瑞三.zjr";
+window.SAMPLE_ZJR_B64 = "PDIxOjI0OjAyPlszMDBdMDE3MDE3MEhIMUhJMEhGMUlKMEZIMUlJMEdJMUdIMEpLMUZKMEhKMUlLMElMMUZLMEdKMUhLMEdLDQo8MjE6MjQ6MDQ+WzEwMF0wMHt5b25naHVtbX0osaPD3Ck8MT7V4rj2xNgNCjwyMToyNDowOT5bMjAyXTAwMUdMe3pqcmVuanV9KL3MyqYpDQo8MjE6MjQ6MTA+WzIwMl0wMDBGTXt6anJlbmp1fSi9zMqmKQ0KPDIxOjI0OjEyPlsxMDBdMDB7x+fX030osaPD3Ck8MT7UzqOswaxRUba8sam2r8HLo6zX1Ly6ts/Byw0KPDIxOjI0OjEyPlsyMDJdMDAxSkl7empyZW5qdX0ovczKpikNCjwyMToyNDoxMz5bMjAyXTAwMUtIe3pqcmVuanV9KL3MyqYpDQo8MjE6MjQ6MTY+WzIwMl0wMDFJSHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI0OjE2PlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMToyNDoxNz5bMTAwXTAwe7n9v80wNjN9KLn9v80pPDA+1M6ho87Sw7vT0GlkDQo8MjE6MjQ6MTc+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI0OjE5PlsyMDJdMDAwS0h7empyZW5qdX0ovczKpikNCjwyMToyNDoyMD5bMjAyXTAwMUlIe3pqcmVuanV9KL3MyqYpDQo8MjE6MjQ6MjI+WzIwMl0wMDBJR3t6anJlbmp1fSi9zMqmKQ0KPDIxOjI0OjIzPlsyMDJdMDAxSEd7empyZW5qdX0ovczKpikNCjwyMToyNDoyND5bMTAwXTAwe25kaDAwM30osaPD3Ck8MT7Az8qmo6zD99fTw7vAtA0KPDIxOjI0OjI1PlsyMDJdMDAwS0p7empyZW5qdX0ovczKpikNCjwyMToyNDoyNj5bMjAyXTAwMUxJe3pqcmVuanV9KL3MyqYpDQo8MjE6MjQ6MzA+WzEwMF0wMHt5b25naHVtbX0osaPD3Ck8MT6ho6GjoaMNCjwyMToyNDo0MD5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+16W9+w0KPDIxOjI0OjQyPlsxMDBdMDB7eW9uZ2h1bW19KLGjw9wpPDE+w/ew18HLoaMNCjwyMToyNDo0Mj5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6MjQ6NDM+WzEwMF0wMHtBYmN9KLGjw9wpPDE+bmRoysfKssO01+nWr7ChDQo8MjE6MjQ6NDQ+WzEwMF0wMHt5b25naHVtbX0osaPD3Ck8MT7Qu9C7wM/KpqGjDQo8MjE6MjQ6NTc+WzIwNV0wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjAwPlsyMDZdMDB7empyZW5qdX0ovczKpikNCjwyMToyNTowMz5bMTAwXTAwe8C20anIy30osaPD3Ck8Mj7E/rKo1+6587XE0afQo9fp1q8NCjwyMToyNTowNT5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6MjU6MDc+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjExPlsxMDBdMDB7wLbRqcjLfSixo8PcKTwyPsiltb3Ex8DvtsHK6bDJDQo8MjE6MjU6MTQ+WzIwNF0wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjE2PlsyMDZdMDB7empyZW5qdX0ovczKpikNCjwyMToyNToyMD5bMTAwXTAwe7n9v80wNjN9KLn9v80pPDA+ufPX5aO/DQo8MjE6MjU6MjI+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjIyPlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMToyNToyMj5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6MjU6MjM+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjIzPlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMToyNToyMz5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6MjU6MjQ+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjI1PlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMToyNToyNT5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6MjU6MjY+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjI2PlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMToyNToyOD5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6MjU6Mjk+WzEwMF0wMHtBYmN9KLGjw9wpPDE+PG5kaDAwMj4g0ru49rfHt6jX6davoaINCjwyMToyNToyOT5bMjAyXTAwMEdKe3pqcmVuanV9KL3MyqYpDQo8MjE6MjU6MzA+WzIwMl0wMDBIS3t6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjMxPlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMToyNTozMz5bMjAyXTAwMUhLe3pqcmVuanV9KL3MyqYpDQo8MjE6MjU6MzQ+WzIwMl0wMDBHTHt6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjM2PlsyMDJdMDAxR017empyZW5qdX0ovczKpikNCjwyMToyNTozNz5bMTAwXTAwe25kaDAwM30osaPD3Ck8MT5uZGjKx9K7uPbD2MPc1+nWrw0KPDIxOjI1OjM3PlsyMDJdMDAwR0t7empyZW5qdX0ovczKpikNCjwyMToyNTo0MT5bMjAyXTAwMUZMe3pqcmVuanV9KL3MyqYpDQo8MjE6MjU6NDM+WzIwMl0wMDBGTXt6anJlbmp1fSi9zMqmKQ0KPDIxOjI1OjQ4PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND4yMcrHzqjSu7XEDQo8MjE6MjU6NDk+WzEwMF0wMHtuZGgwMDN9KLGjw9wpPDE+sanBprv6ubkNCjwyMToyNTo1Mj5bMTAwXTAwe25kaDAwM30osaPD3Ck8MT65/rn+DQo8MjE6MjU6NTc+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0Psbky/vBvbj2t8C147DXtry88rWlyqQNCjwyMToyNTo1OT5bMTAwXTAwe7DLw/ax+cSnfSixo8PcKTwxPtfyzOzEx9fp1q+4xMP7wcujrL3Qbm5kDQo8MjE6MjY6MTQ+WzIwMl0wMDFFSnt6anJlbmp1fSi9zMqmKQ0KPDIxOjI2OjE2PlsxMDBdMDB7uf2/zTA2M30ouf2/zSk8MD50bm5kDQo8MjE6MjY6MjI+WzEwMF0wMHtuZGgwMDN9KLGjw9wpPDE+w/fM7MTjuMTD+7DJo6xuZGg5OTkNCjwyMToyNjoyNT5bMTAwXTAwe0FiY30osaPD3Ck8MT7SqrrNue3JzMG/0rvPwizO0tKyuOPSu7j2zKjW3cCttcfX6davDQo8MjE6MjY6MzU+WzEwMF0wMHtuZGgwMDJ9KLGjw9wpPDE+1M6jrMz9v84NCjwyMToyNjozNz5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+vdPPwsC0sNcyw+7K1g0KPDIxOjI2OjQwPlsxMDBdMDB7empyZW5qdX0ovczKpik8ND4yMg0KPDIxOjI2OjQyPlsxMDBdMDB7ucvH5bKofSixo8PcKTwyPjk0OTQNCjwyMToyNjo1MD5bMTAwXTAwe7nLx+WyqH0osaPD3Ck8Mj6yu8z9v861xNG9DQo8MjE6MjY6NTE+WzEwMF0wMHtBYmN9KLGjw9wpPDE+sLK+sg0KPDIxOjI3OjA1PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7R09D4MTa1xNLizbyjrA0KPDIxOjI3OjA3PlsxMDBdMDB7QWJjfSixo8PcKTwxPrK7zP2/zrXEs9Syyw0KPDIxOjI3OjEwPlsxMDBdMDB75OzI930osaPD3Ck8MT4xDQo8MjE6Mjc6MTY+WzEwMF0wMHu5y8flsqh9KLGjw9wpPDI+v78NCjwyMToyNzoxOT5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+tK7BqrDXxuW497XYt73TxcrGDQo8MjE6Mjc6MjU+WzEwMF0wMHu5y8flsqh9KLGjw9wpPDI+QUJDysfExLj20b0NCjwyMToyNzoyOD5bMTAwXTAwe0FiY30osaPD3Ck8MT4yM1/U2tX9s6PH6b/2z8I/DQo8MjE6Mjc6MzM+WzEwMF0wMHu5y8flsqh9KLGjw9wpPDI+zN/By8zfwcsNCjwyMToyNzozNT5bMTAwXTAwe7n9v80wNjJ9KLn9v80pPDA+Li4NCjwyMToyNzo1MT5bMTAwXTAwe8akxqTB+n0osaPD3Ck8MT4uDQo8MjE6Mjc6NTM+WzEwMF0wMHvAttGpyMt9KLGjw9wpPDI+Lw0KPDIxOjI3OjUzPlsxMDBdMDB7QWJjfSixo8PcKTwxPjIzz8JEMTANCjwyMToyNzo1NT5bMTAwXTAwe8flx+/exMjLfSixo8PcKTwxPtXiuPYyMrHYyqQ/DQo8MjE6Mjc6NTc+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PrjVuNW087zSv7S1vcHLMTe3wGcxMcqxo6yw19Ta09Kx37XEuabJsQ0KPDIxOjI4OjA4PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7V4sDvoaPTydPa1eK49jIytcS05tTao6y/ydLUvejTw7W9aDe14w0KPDIxOjI4OjIyPlsxMDBdMDB7QWJjfSixo8PcKTwxPrra09BFN7XjDQo8MjE6Mjg6MjU+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PsTHw7Sw19Ta09Kx37XExMfM19elutrI/cj9vfu1xMmx09azycGiwcuhow0KPDIxOjI5OjAyPlsxMDBdMDB7empyZW5qdX0ovczKpik8ND6w19a7ysfSqr3o08NoN7XjDQo8MjE6Mjk6MDM+WzEwMF0wMHvC9b/LfSixo8PcKTwxPi4uDQo8MjE6Mjk6MTE+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PrKisrvKx9axvdO1xNffy8TI/Q0KPDIxOjI5OjEyPlsyMDJdMDAwREp7empyZW5qdX0ovczKpikNCjwyMToyOToxMz5bMjAyXTAwMUhHe3pqcmVuanV9KL3MyqYpDQo8MjE6Mjk6MTQ+WzEwMF0wMHtBYmN9KLGjw9wpPDE+xbYNCjwyMToyOToxND5bMjAyXTAwMEVHe3pqcmVuanV9KL3MyqYpDQo8MjE6Mjk6MTU+WzIwMl0wMDFERnt6anJlbmp1fSi9zMqmKQ0KPDIxOjI5OjIzPlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7I57n7t8BmOQ0KPDIxOjI5OjMwPlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7Ex8O0us3HsMPmxMfM18mx0rvR+Q0KPDIxOjI5OjM3PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND6w19axvdNpOLrzajm+zcqkDQo8MjE6Mjk6Mzk+WzIwMl0wMDBJRnt6anJlbmp1fSi9zMqmKQ0KPDIxOjI5OjUyPlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7I57n7t8DV4sDvoaPTydPaaTe147ra09C3tMvEyP0NCjwyMTozMDowMT5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+y/nS1NXiwO+yu8Tc1rG907Plwcu77sj9wcuhow0KPDIxOjMwOjA0PlsyMDJdMDAxSkl7empyZW5qdX0ovczKpikNCjwyMTozMDozMj5bMTAwXTAwe7qt5sN9KLGjw9wpPDE+Lg0KPDIxOjMwOjM3PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND61q8rHtaXX9tLUuvOjrNKy0vLOqjI3t8DU2mk2teO24MHL0ru49mw5tcTI/cj9vfvK1rXjDQo8MjE6MzA6NTY+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PtXi0fnS1Lrz0rLKx7razt63wMHLoaMNCjwyMTozMDo1OT5bMTAwXTAwe3pvZXl9KLGjw9wpPDE+Lg0KPDIxOjMxOjE3PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7V4sDvsNex2Mqkwcu087zSu7nT0NLJzsrDtA0KPDIxOjMxOjMxPlsxMDBdMDB7wvW/y30osaPD3Ck8MT4yMz0yND8NCjwyMTozMTozMT5bMTAwXTAwezEzNzN9KLGjw9wpPDE+Lg0KPDIxOjMxOjQyPlsxMDBdMDB7QWJjfSixo8PcKTwxPjIzz8i2z7+qMjIuONXiuPa2/i7PwkY5xNgNCjwyMTozMTo0Nz5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6MzE6NDk+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjMxOjQ5PlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMTozMTo1MD5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6MzE6NTE+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjMxOjUzPlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMTozMjowNj5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+tveho9PJ09rT0rHfxMfM17mmybENCjwyMTozMjoxNz5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+y/nS1M/W1Nq62sjnufvSqrWlt8C+zda709C3wDIyus041eK49rvutv4NCjwyMTozMjozMD5bMTAwXTAwe0FiY30osaPD3Ck8MT5GOdPQtePHvw0KPDIxOjMyOjMyPlsyMDJdMDAwRkl7empyZW5qdX0ovczKpikNCjwyMTozMjo1Nj5bMTAwXTAwe0FiY30osaPD3Ck8MT62z8HL0+vT0rHftcTBrL3TwcvC8C8NCjwyMTozMzowNj5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+tveho8rHts+/qsHLoaMNCjwyMTozMzoyMT5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+tavKx7DXu7nKx7/J0tTT0L3o08MNCjwyMTozMzoyNT5bMjAyXTAwMUhMe3pqcmVuanV9KL3MyqYpDQo8MjE6MzM6Mjc+WzIwMl0wMDBKSnt6anJlbmp1fSi9zMqmKQ0KPDIxOjMzOjM5PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7V4sDv1rvT0GoxMLfADQo8MjE6MzM6NDM+WzIwMl0wMDFFS3t6anJlbmp1fSi9zMqmKQ0KPDIxOjM0OjA2PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7P1tTayc/D5tPWs/bP1sHL0ru49sj9yP29+8rWteMNCjwyMTozNDoxOD5bMjAyXTAwMERKe3pqcmVuanV9KL3MyqYpDQo8MjE6MzQ6MjI+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PsjnufvV4tH5t8ANCjwyMTozNDoyMz5bMjAyXTAwMUVJe3pqcmVuanV9KL3MyqYpDQo8MjE6MzQ6MzA+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0Ps/W1NrO3sLbutq3wMTEDQo8MjE6MzQ6MzU+WzEwMF0wMHtBYmN9KLGjw9wpPDE+RTfPyLfAzbcNCjwyMTozNDo0Mz5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+tryxu7DX16VnMTTI/cj9vfsNCjwyMTozNDo0Nj5bMjAyXTAwMEVHe3pqcmVuanV9KL3MyqYpDQo8MjE6MzQ6NDc+WzIwMl0wMDFERnt6anJlbmp1fSi9zMqmKQ0KPDIxOjM0OjQ4PlsyMDJdMDAwRUx7empyZW5qdX0ovczKpikNCjwyMTozNDo0OD5bMjAyXTAwMUhOe3pqcmVuanV9KL3MyqYpDQo8MjE6MzQ6NDk+WzIwMl0wMDBJT3t6anJlbmp1fSi9zMqmKQ0KPDIxOjM0OjUwPlsyMDJdMDAxRk57empyZW5qdX0ovczKpikNCjwyMTozNDo1MT5bMjAyXTAwMEVPe3pqcmVuanV9KL3MyqYpDQo8MjE6MzQ6NTI+WzIwMl0wMDFFTnt6anJlbmp1fSi9zMqmKQ0KPDIxOjM1OjIxPlsxMDBdMDB7QWJjfSixo8PcKTwxPjI3t7S5/cC0v8+2qLvhybGwyS4NCjwyMTozNToyNz5bMjA4XTAwMDI2e3pqcmVuanV9KL3MyqYpDQo8MjE6MzU6MzA+WzIwMl0wMDBITnt6anJlbmp1fSi9zMqmKQ0KPDIxOjM1OjQxPlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7I57n7t8DV4sDvoaMNCjwyMTozNTo0OT5bMjAyXTAwMUVJe3pqcmVuanV9KL3MyqYpDQo8MjE6MzU6NTE+WzEwMF0wMHtBYmN9KLGjw9wpPDE+RTEzPw0KPDIxOjM2OjAwPlsxMDBdMDB7QWJjfSixo8PcKTwxPsGsRjE0DQo8MjE6MzY6MTk+WzEwMF0wMHvC9b/LfSixo8PcKTwxPkQxMb3+DQo8MjE6MzY6NTA+WzEwMF0wMHu6rebDfSixo8PcKTwxPi4NCjwyMTozNjo1MD5bMTAwXTAwe1NreX0osaPD3Ck8MT6how0KPDIxOjM2OjUxPlsxMDBdMDB7xqTGpMH6fSixo8PcKTwxPi4NCjwyMTozNjo1Mz5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+YzEwvfvK1rDJDQo8MjE6MzY6NTU+WzEwMF0wMHsxMzczfSixo8PcKTwxPi4NCjwyMTozNjo1Nz5bMTAwXTAwe7G+sb59KLGjw9wpPDE+Lg0KPDIxOjM3OjAyPlsyMDJdMDAwRUh7empyZW5qdX0ovczKpikNCjwyMTozNzowMz5bMjAyXTAwMURKe3pqcmVuanV9KL3MyqYpDQo8MjE6Mzc6MDM+WzEwMF0wMHtBYmN9KLGjw9wpPDE+4MUNCjwyMTozNzowND5bMjAyXTAwMENJe3pqcmVuanV9KL3MyqYpDQo8MjE6Mzc6MDY+WzIwMl0wMDFFRnt6anJlbmp1fSi9zMqmKQ0KPDIxOjM3OjA2PlsyMDJdMDAwRkd7empyZW5qdX0ovczKpikNCjwyMTozNzowNz5bMjAyXTAwMUVNe3pqcmVuanV9KL3MyqYpDQo8MjE6Mzc6MDg+WzIwMl0wMDBFTHt6anJlbmp1fSi9zMqmKQ0KPDIxOjM3OjEyPlsyMDJdMDAxQkp7empyZW5qdX0ovczKpikNCjwyMTozNzoyMT5bMTAwXTAwe9Kn0qd9KLGjw9wpPDE+Lg0KPDIxOjM3OjIzPlsyMDhdMDAwMjh7empyZW5qdX0ovczKpikNCjwyMTozNzoyNz5bMjAyXTAwMEVHe3pqcmVuanV9KL3MyqYpDQo8MjE6Mzc6Mjg+WzIwMl0wMDFERnt6anJlbmp1fSi9zMqmKQ0KPDIxOjM3OjI5PlsyMDJdMDAwRUx7empyZW5qdX0ovczKpikNCjwyMTozNzozNj5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+yOe5+9Xi0fm3wA0KPDIxOjM3OjU4PlsyMDJdMDAxREl7empyZW5qdX0ovczKpikNCjwyMTozODoxNT5bMTAwXTAwe9Ch1Kp9KLGjw9wpPDE+Lg0KPDIxOjM4OjE3PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND6w17zM0PjX9nYNCjwyMTozODo0MD5bMTAwXTAwe+XQ0qPTzn0osaPD3Ck8MT4uLi4NCjwyMTozODo1MD5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+tb3V4sDv06a4w77Nw7u1xLfAwcuhow0KPDIxOjM4OjU2PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND6087zSv7TSu8/CDQo8MjE6Mzg6NTg+WzEwMF0wMHuwy8P2sfnEp30osaPD3Ck8MT629w0KPDIxOjM5OjA5PlsxMDBdMDB7MTM3M30osaPD3Ck8MT4uDQo8MjE6Mzk6MTI+WzEwMF0wMHt6b2V5fSixo8PcKTwxPi4NCjwyMTozOToxNT5bMTAwXTAwe0FiY30osaPD3Ck8MT5XQ7ChtcjSu8/CvbKwoSzIzMHLusO+w8HLDQo8MjE6Mzk6MjY+WzEwMF0wMHuwy8P2sfnEp30osaPD3Ck8MT6ho6GjoaMNCjwyMTozOToyOT5bMTAwXTAwe3lvbmdodW1tfSixo8PcKTwxPrb3oaPKx7XEoaMNCjwyMTozOTozMj5bMTAwXTAwe7n9v80wNjJ9KLn9v80pPDA+tObQxLW3wtINCjwyMTozOTo0Mz5bMTAwXTAwe8uuvqfT6n0osaPD3Ck8MT5raw0KPDIxOjM5OjU0PlsxMDBdMDB70OzTwM6wfSixo8PcKTw1PrzM0PiwyQ0KPDIxOjQwOjAyPlsxMDBdMDB7MTM3M30osaPD3Ck8MT4uLi4NCjwyMTo0MDowNT5bMTAwXTAwe8/jy67G5X0osaPD3Ck8MT4/DQo8MjE6NDA6MTM+WzEwMF0wMHvL6tTCfSixo8PcKTwxPi4NCjwyMTo0MDoxND5bMjA4XTAwMDIye3pqcmVuanV9KL3MyqYpDQo8MjE6NDA6MzY+WzEwMF0wMHvl0NKj0859KLGjw9wpPDE+Li4uDQo8MjE6NDA6NDA+WzEwMF0wMHvGpMakwfp9KLGjw9wpPDE+Lg0KPDIxOjQwOjQxPlsxMDBdMDB7sMvD9rH5xKd9KLGjw9wpPDE+ZTkNCjwyMTo0MDo0NT5bMTAwXTAwe0FiY30osaPD3Ck8MT668LrwDQo8MjE6NDA6NTY+WzEwMF0wMHu1+8G1u6h9KLGjw9wpPDE+Li4NCjwyMTo0MTowMj5bMjAyXTAwMEVJe3pqcmVuanV9KL3MyqYpDQo8MjE6NDE6MDc+WzEwMF0wMHuwy8P2sfnEp30osaPD3Ck8MT7PyLfiZc/fDQo8MjE6NDE6MDk+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjQxOjE3PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7O0sPHz8iw0bWlt8C1xLXjv7TN6g0KPDIxOjQxOjE3PlsxMDBdMDB7QWJjfSixo8PcKTwxPtPQt7QNCjwyMTo0MToyMT5bMjAyXTAwMEhHe3pqcmVuanV9KL3MyqYpDQo8MjE6NDE6NDM+WzEwMF0wMHtBYmN9KLGjw9wpPDE+1eLR+crHsrvKx7HIuNWyxdfzsd+/1bzkuPy088HLDQo8MjE6NDE6NDg+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0Ps7StePD+8HLuf4NCjwyMTo0MTo0OT5bMTAwXTAwe9Ds08DOsH0osaPD3Ck8NT7P1tTatePD+6OsztKwtLXjw/u1vbXEvMbL473xzOy1xLfWsMmjrLTzvNLXotLixbYNCjwyMTo0MjowNj5bMTAwXTAwe83xx+d9KLGjw9wpPDE+tb0NCjwyMTo0MjowOD5bMTAwXTAwe83xx+d9KLGjw9wpPDE+tb0NCjwyMTo0MjoxMD5bMTAwXTAwe8flx+/exMjLfSixo8PcKTwxPl5fXg0KPDIxOjQyOjExPlsxMDBdMDB7bmRoMDAyfSixo8PcKTwxPrW9DQo8MjE6NDI6MTQ+WzEwMF0wMHvDzn0osaPD3Ck8MT7H57b5DQo8MjE6NDI6MTc+WzEwMF0wMHu1+8G1u6h9KLGjw9wpPDE+OikNCjwyMTo0MjoxNz5bMTAwXTAwe83xx+d9KLGjw9wpPDE+tb0NCjwyMTo0MjoxOD5bMTAwXTAwe9ChifR9KLGjw9wpPDE+uf65/n5+fn7AssCywLJ+fn7T0LfWwct+fg0KPDIxOjQyOjE4PlsxMDBdMDB7w859KLGjw9wpPDE+xOPV4tH5ysfDu7W9tcQNCjwyMTo0MjoyMj5bMzE2XSDH5cfv3sTIyywgU2t5LCBYaWFvRlIsIML1v8ssIEFiYywg1MLBwbXE07DX0ywg1vGxvsuuxPEsIMakxqTB+iwg0KGJ9Cwguq3mwywgbmRoMDAzLCB3ZWlfcXFxLCBuZGgwMDIsILfnx+UsINKn0qcsIMP0w/QsILG+sb4sIM/jy67G5Swgs68sINCh1KosILS/z6osIOTsyPcsIDEzNzMsIMfn19MsIHB5dzUyMCwgwLbRqcjLLCC1+8G1u6gsIDI4MjgwMTYxMCwgeW9uZ2h1bW0sIMT+vrLWwtS2LCA3NzI0NzA2OCwg0OzTwM6wLCC5y8flsqgsIOXQ0qPTziwgy+rUwiwgsMvD9rH5xKcsILO/3rHDtbnlLCB6b2V5LCDLrr6n0+osIMPOLg0KPDIxOjQyOjI3PlsxMDBdMDB7QWJjfSixo8PcKTwxPs6wue3LtbXExMe7sLK7tb0xw+u+zb+qyry148HLDQo8MjE6NDI6NTc+WzIwMl0wMDFESnt6anJlbmp1fSi9zMqmKQ0KPDIxOjQzOjExPlsxMDBdMDB7uf2/zTA2M30ouf2/zSk8MD61vQ0KPDIxOjQzOjE0PlsxMDBdMDB7s7/escO1ueV9KLGjw9wpPDE+vfHM7LXDtb3Rp7fWtcS24NG9o6y6x7rHDQo8MjE6NDM6Mjk+WzEwMF0wMHvQodSqfSixo8PcKTwxPi4uLi4NCjwyMTo0MzozOD5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+z9TIu9XiwO9oMTS149K7z8K+zb/J0tTFxbP9DQo8MjE6NDM6NDE+WzIwMl0wMDBDSXt6anJlbmp1fSi9zMqmKQ0KPDIxOjQzOjQ3PlsxMDBdMDB75dDSo9POfSixo8PcKTwxPtDBv+DAz8qmxbajrLfFy666w7ChDQo8MjE6NDM6NTI+WzEwMF0wMHt3ZWlfcXFxfSixo8PcKTwxPr+q0MQNCjwyMTo0NDowMz5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+yOe5+9XiwO8NCjwyMTo0NDoxOD5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6NDQ6MjE+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjQ0OjI1PlsxMDBdMDB70OzTwM6wfSixo8PcKTw1PrjVssXKx9PQyMvU2rmlu/fV472ttcTC28yzus23/s7xxvcsLNb30rO3os/Wwb249snPtKu1xMS+wu0go6wNCjwyMTo0NDoyOT5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+y8a69bK70OjSqsTH0fmho7rHusehow0KPDIxOjQ0OjM4PlsxMDBdMDB7x+XH797EyMt9KLGjw9wpPDE+Li4uLi4NCjwyMTo0NDo0MD5bMjAyXTAwMUhMe3pqcmVuanV9KL3MyqYpDQo8MjE6NDQ6NDI+WzEwMF0wMHtvdXlhbmd9KLGjw9wpPDM+srvKx7DJo6y41cDrv6rSu7vhvs2148P70b0NCjwyMTo0NDo0Mz5bMTAwXTAwezEzNzN9KLGjw9wpPDE+xbYNCjwyMTo0NDo1MT5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+08nT2rjVssXX87HftcS5psmxDQo8MjE6NDQ6NTg+WzEwMF0wMHtBYmN9KLGjw9wpPDE+1M4NCjwyMTo0NTowNT5bMTAwXTAwe3dlaV9xcXF9KLGjw9wpPDE+QlNCU6Os1eO9rcrctb224LTOuaW798HLoaMNCjwyMTo0NToxND5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+z9bU2snPw+bT0MqkDQo8MjE6NDU6MTY+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0Prb409Kx3w0KPDIxOjQ1OjE4PlsyMDJdMDAwRk57empyZW5qdX0ovczKpikNCjwyMTo0NToxOT5bMjAyXTAwMUtJe3pqcmVuanV9KL3MyqYpDQo8MjE6NDU6MjA+WzIwMl0wMDBKSnt6anJlbmp1fSi9zMqmKQ0KPDIxOjQ1OjIwPlsyMDJdMDAxSUd7empyZW5qdX0ovczKpikNCjwyMTo0NToyMT5bMjAyXTAwMElIe3pqcmVuanV9KL3MyqYpDQo8MjE6NDU6MzQ+WzEwMF0wMHu5/b/NMDYzfSi5/b/NKTwwPrrctuDO5dfTxuW3/s7xxve2vMrctb25pbv3o6zT0LrDt723qMO7DQo8MjE6NDU6NDQ+WzEwMF0wMHu5/b/NMDYzfSi5/b/NKTwwPs7SwazJsba+tryyu7vhDQo8MjE6NDU6NDU+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PrDX1NrT0rHfu7nKx9PQ16W62sj9yP29+7XEybENCjwyMTo0NTo1Mz5bMTAwXTAwe9ChifR9KLGjw9wpPDE+etXiuPYyM9PQtePV0svAtcTOtrXADQo8MjE6NDU6NTU+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0Psv50tTV4sDvMjS687razt63wKGjwb2x37DXtrzKpA0KPDIxOjQ2OjIxPlsxMDBdMDB7U2t5fSixo8PcKTwxPjI1u7u3vc/y1PXDtMqktcQNCjwyMTo0NjozMT5bMTAwXTAwe1NreX0osaPD3Ck8MT7Az8qmsNrSu8/CDQo8MjE6NDY6MzY+WzEwMF0wMHvk7Mj3fSixo8PcKTwxPjENCjwyMTo0Njo1MD5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+MjW7u7e9z/INCjwyMTo0Njo1Nz5bMTAwXTAwe7n9v80wNjN9KLn9v80pPDA+MjW3tM/y16XU2jE0z98NCjwyMTo0Njo1Nz5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+xMfDtLrNuNWyxbXEyqTKx9K70fm1xA0KPDIxOjQ3OjA5PlsxMDBdMDB7sb6xvn0osaPD3Ck8MT7XpaO/DQo8MjE6NDc6MTU+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PtLyzqq6zbjVssW1xMf4sfDWu8rH1NrT2jIzu7u1vcHLaDcNCjwyMTo0NzoyND5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+tavKx7bU09qw19fzsd+1xL34uaXAtMu1aDeyosO709DTsM/sDQo8MjE6NDc6MzE+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0Psn11sG7ubbgs/bSu7j2w9+2/g0KPDIxOjQ3OjMzPlsxMDBdMDB7QWJjfSixo8PcKTwxPs/W1Nq94rP9wcvEvsLtw7vT0C4uDQo8MjE6NDc6NTU+WzEwMF0wMHvl0NKj0859KLGjw9wpPDE+oaOho6GjoaOhow0KPDIxOjQ4OjAyPlsxMDBdMDB70OzTwM6wfSixo8PcKTw1Ps/W1NrE47nY0MS1xMrH1eLA76OsxMex39PQyMu0psDttcQNCjwyMTo0ODoxMT5bMTAwXTAwezEzNzN9KLGjw9wpPDE+use6xw0KPDIxOjQ4OjE0PlsxMDBdMDB7tfvBtbuofSixo8PcKTwxPjopDQo8MjE6NDg6MTg+WzIwOF0wMDAyMnt6anJlbmp1fSi9zMqmKQ0KPDIxOjQ4OjE5PlsxMDBdMDB71MLBwbXE07DX030osaPD3Ck8MT6juqOpDQo8MjE6NDg6MjY+WzEwMF0wMHt5b25naHVtbX0osaPD3Ck8MT7D97DXwcuhow0KPDIxOjQ4OjI5PlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7L+dLUtaW3wLDXtry88rWlyqQNCjwyMTo0ODozOT5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+z9bU2s7Sw8e/tL+0uNWyxdPQyMvLtbXEZTm14w0KPDIxOjQ4OjQxPlsyMDJdMDAwRUl7empyZW5qdX0ovczKpikNCjwyMTo0ODo0OT5bMjAyXTAwMURKe3pqcmVuanV9KL3MyqYpDQo8MjE6NDk6MDE+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PrWrysew12QxMNK7t7THwLvYz8jK1rrzoaMNCjwyMTo0OTowMj5bMTAwXTAwe7DLw/ax+cSnfSixo8PcKTwxPjI0z8LV4qGjoaOjvw0KPDIxOjQ5OjExPlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7V4sDvsNfWu9Do0qrSu7j2z8jK1g0KPDIxOjQ5OjE0PlsxMDBdMDB7QWJjfSixo8PcKTwxPsu1wcvT0Le0DQo8MjE6NDk6MjM+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PtLyzqrT0rHf1rvSqr3otb1oN7Xjvs2x2MqkDQo8MjE6NDk6NTQ+WzEwMF0wMHt5b25naHVtbX0osaPD3Ck8MT6296Gjyse1xKGjDQo8MjE6NDk6NTU+WzEwMF0wMHt3ZWlfcXFxfSixo8PcKTwxPqGjDQo8MjE6NDk6NTY+WzEwMF0wMHsxMzczfSixo8PcKTwxPqGjDQo8MjE6NDk6NTc+WzEwMF0wMHvL6tTCfSixo8PcKTwxPj0NCjwyMTo1MDowNj5bMjAyXTAwMENJe3pqcmVuanV9KL3MyqYpDQo8MjE6NTA6MTU+WzEwMF0wMHvC9b/LfSixo8PcKTwxPkM5sru6ww0KPDIxOjUwOjQwPlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7OysziysfV4sDvutqx2NDr0qrHo9bGsNdoN9XiuPa77sj9DQo8MjE6NTA6NDQ+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PrK7yLvT0rHfvPK1pcqkDQo8MjE6NTA6NDQ+WzEwMF0wMHvC9b/LfSixo8PcKTwxPkQxMbK7zebN6sHLoaOho6GjDQo8MjE6NTE6MTQ+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0Prb3ICDKx7XEDQo8MjE6NTE6MTY+WzIwMl0wMDFES3t6anJlbmp1fSi9zMqmKQ0KPDIxOjUxOjI0PlsxMDBdMDB7uf2/zTA2M30ouf2/zSk8MD5kOb7NyqTBy7DJDQo8MjE6NTE6Mjg+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PjI11rvKx7S5y8DV9dT6wcuho6GjDQo8MjE6NTE6NDA+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0PtXiwO/TprjDyP249rvuyP2147a8v8nS1LzytaXKpA0KPDIxOjUxOjQ0PlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMTo1MTo0NT5bMjAzXTAwe3pqcmVuanV9KL3MyqYpDQo8MjE6NTE6NDY+WzIwM10wMHt6anJlbmp1fSi9zMqmKQ0KPDIxOjUxOjQ3PlsyMDNdMDB7empyZW5qdX0ovczKpikNCjwyMTo1MjowMj5bMTAwXTAwe0FiY30osaPD3Ck8MT5EMTG1xDIzDQo8MjE6NTI6MDg+WzIwMl0wMDBES3t6anJlbmp1fSi9zMqmKQ0KPDIxOjUyOjIxPlsxMDBdMDB7empyZW5qdX0ovczKpik8ND7X1Ly61/bSu7j2yP3I/b37ytahow0KPDIxOjUyOjIzPlsyMDJdMDAxSEx7empyZW5qdX0ovczKpikNCjwyMTo1MjoyNT5bMjAyXTAwMEpKe3pqcmVuanV9KL3MyqYpDQo8MjE6NTI6MjY+WzIwMl0wMDFITnt6anJlbmp1fSi9zMqmKQ0KPDIxOjUyOjQyPlsxMDBdMDB7QWJjfSixo8PcKTwxPuDFDQo8MjE6NTI6NTA+WzEwMF0wMHvl0NKj0859KLGjw9wpPDE+oaOhow0KPDIxOjUyOjU0PlsxMDBdMDB7wLbRqcjLfSixo8PcKTwyPsW2DQo8MjE6NTM6MDE+WzEwMF0wMHt6anJlbmp1fSi9zMqmKTw0Pr3xzOy1xL/Ovs21vdXiwO+ho8/CtM6/zs7Sw8fAtL+01eLA77ra1+7Hv7XEwb249rfAteMNCjwyMTo1MzowNj5bMTAwXTAwe3pqcmVuanV9KL3MyqYpPDQ+tPO80rDdsN0NCjwyMTo1MzoxMD5bMzA2XSAxMzczLCA3NzI0NzA2OCwgQWJjLCBuZGgwMDIsIG5kaDAwMywgcHl3NTIwLCBTa3ksIHdlaV9xcXEsIFhpYW9GUiwgeW9uZ2h1bW0sIHpvZXksILDLw/ax+cSnLCCxvrG+LCCzrywgs7/escO1ueUsILS/z6osILfnx+UsILnLx+WyqCwguq3mwywgwLbRqcjLLCDC9b/LLCDD9MP0LCDE/r6y1sLUtiwgxqTGpMH6LCDH5cfv3sTIyywgx+fX0ywgy66+p9PqLCDP48uuxuUsINChifQsINCh1KosINDs08DOsCwg1MLBwbXE07DX0ywg1vGxvsuuxPEsIOTsyPcsIOXQ0qPTzi4NCg==";
+/* ================= 基础工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const COLS = 'ABCDEFGHIJKLMNO';
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('on'), 2000);
+}
+const pad2 = n => String(n).padStart(2,'0');
+function hms(sec){
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return h ? (h+':'+pad2(m)+':'+pad2(s)) : (pad2(m)+':'+pad2(s));
+}
+function hmsFull(sec){
+  sec = Math.max(0, Math.round(sec));
+  return pad2(Math.floor(sec/3600))+':'+pad2(Math.floor(sec%3600/60))+':'+pad2(sec%60);
+}
+function clockFromSec(sec){ return hmsFull(((Math.round(sec) % 86400) + 86400) % 86400); }
+function clockNowStr(d){
+  d = d || new Date();
+  return pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+}
+function ymd(d){
+  d = d || new Date();
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ================= 解析 .zjr ================= */
+const TS_RE = /^<(\d{2}):(\d{2}):(\d{2})>\[(\d{3})\]/;
+function xy2pt(s){
+  const x = COLS.indexOf(s[0]), y = COLS.indexOf(s[1]);
+  return (x<0||y<0) ? null : {x, y};
+}
+function ptLabel(x, y){ return COLS[x] + (y+1); }
+
+function parseSeq(body){
+  const out = [];
+  body = body || '';
+  if (body.length < 2) return out;
+  const p0 = xy2pt(body.slice(0,2));
+  if (p0){ p0.color = 0; out.push(p0); }
+  let i = 2;
+  while (i + 3 <= body.length){
+    const c = body[i], p = xy2pt(body.slice(i+1, i+3));
+    if (p) out.push({x:p.x, y:p.y, color: c === '1' ? 1 : 0});
+    i += 3;
+  }
+  return out;
+}
+
+function parseZJR(text, fileName){
+  const raw = text.split(/\r?\n/);
+  const msgs = [];
+  for (let line of raw){
+    line = line.replace(/\r+$/,'');
+    if (!line) continue;
+    const m = TS_RE.exec(line);
+    if (m){
+      msgs.push({ t: +m[1]*3600 + +m[2]*60 + +m[3], type: m[4], head: line, extra: '' });
+    } else if (msgs.length){
+      msgs[msgs.length-1].extra += (msgs[msgs.length-1].extra ? '\n' : '') + line;
+    }
+  }
+
+  let day = 0, lastT = -1;
+  const events = [], chats = [];
+  const teacherCount = {};
+
+  for (const msg of msgs){
+    if (lastT >= 0 && msg.t < lastT - 12*3600) day++;
+    lastT = msg.t;
+    const abs = day*86400 + msg.t;
+    const ev = { abs, type: msg.type, head: msg.head, extra: msg.extra };
+    const bump = (n) => { if (n) teacherCount[n] = (teacherCount[n]||0)+1; };
+
+    if (msg.type === '300'){
+      const m = /^<[^>]+>\[300\](\d{3})(\d{3})(\d)(.*)$/.exec(msg.head);
+      if (m){
+        ev.seq = parseSeq((m[4]||'').replace(/\r$/,''));
+        ev.total = +m[1]; ev.cur = +m[2]; ev.flag = +m[3];
+      }
+    } else if (msg.type === '201'){
+      const m = /^<[^>]+>\[201\]\d+\{([^}]*)\}\(([^)]*)\)(\d{3})(\d)(.*)$/.exec(msg.head);
+      if (m){
+        ev.nick = m[1]; ev.ident = m[2];
+        ev.seq = parseSeq((m[5]||'').replace(/\r$/,''));
+        ev.total = +m[3];
+        if (m[2] === '教师') bump(m[1]);
+      }
+    } else if (msg.type === '202'){
+      const m = /^<[^>]+>\[202\]\d{2}([01])([A-Z])([A-Z])\{([^}]*)\}\(([^)]*)\)/.exec(msg.head);
+      if (m){
+        const p = xy2pt(m[2]+m[3]);
+        if (p){ ev.color = +m[1]; ev.x = p.x; ev.y = p.y; }
+        ev.nick = m[4]; ev.ident = m[5];
+        if (m[5] === '教师') bump(m[4]);
+      }
+    } else if (['203','204','205','206','207'].includes(msg.type)){
+      const m = /^<[^>]+>\[\d{3}\]\d+\{([^}]*)\}\(([^)]*)\)/.exec(msg.head);
+      if (m){ ev.nick = m[1]; ev.ident = m[2]; if (m[2] === '教师') bump(m[1]); }
+    } else if (msg.type === '208'){
+      const m = /^<[^>]+>\[208\]\d+(\d{3})\{([^}]*)\}\(([^)]*)\)/.exec(msg.head);
+      if (m){ ev.num = +m[1]; ev.nick = m[2]; ev.ident = m[3]; }
+    } else if (msg.type === '212'){
+      const m = /^<[^>]+>\[212\]\d+(\d{5})([A-Z])([A-Z])([A-Z])\{([^}]*)\}\(([^)]*)\)/.exec(msg.head);
+      if (m){
+        const p = xy2pt(m[2]+m[3]);
+        ev.mark = +m[1]; ev.act = m[4]; ev.nick = m[5]; ev.ident = m[6];
+        if (p){ ev.x = p.x; ev.y = p.y; }
+        if (m[6] === '教师') bump(m[5]);
+      }
+    } else if (msg.type === '100'){
+      const m = /^<[^>]+>\[100\]\d+\{([^}]*)\}\(([^)]*)\)(?:<(\d+)>)?([\s\S]*)$/.exec(msg.head);
+      if (m){
+        ev.nick = m[1]; ev.ident = m[2]; ev.chan = m[3] ? +m[3] : 0;
+        ev.text = m[4] + (msg.extra ? '\n'+msg.extra : '');
+        chats.push(ev);
+        if (m[2] === '教师') bump(m[1]);
+      }
+    } else if (msg.type === '306' || msg.type === '316'){
+      ev.text = msg.head.replace(/^<[^>]+>\[\d{3}\]\s*/, '') + (msg.extra ? ' '+msg.extra : '');
+    }
+    events.push(ev);
+  }
+
+  events.sort((a,b)=>a.abs-b.abs);
+  const t0 = events.length ? events[0].abs : 0;
+  events.forEach(e => e.t = e.abs - t0);
+  chats.sort((a,b)=>a.abs-b.abs);
+  chats.forEach(c => c.t = c.abs - t0);
+
+  const best = Object.entries(teacherCount).sort((a,b)=>b[1]-a[1])[0];
+
+  let date = '';
+  if (fileName){
+    const m = /(20\d{6}|0\d{5})/.exec(fileName);
+    if (m){
+      let s = m[1];
+      if (s.length === 6) s = '20' + s;
+      date = s.slice(0,4) + '-' + s.slice(4,6) + '-' + s.slice(6,8);
+    }
+  }
+
+  return {
+    events, chats,
+    teacher: best ? best[0] : '',
+    date,
+    duration: events.length ? events[events.length-1].t : 0
+  };
+}
+
+/* ================= 棋盘绘制 ================= *//* ================= 解析 .orc（老教室课件，纯文本 GBK） =================
+   行格式：<时:分:秒>[类型]{昵称}载荷
+   RESET/LOAD：3 位总手数 + 3 位当前手数 + 坐标串（每两字母一个交叉点）
+   MOVE：坐标两字母；BACK 退一手；NEXT 进一手；GOTO 跳第 N 手；FIRST/LAST 首末；
+   CLEAR 清盘；TALK 讲解；EMOTE 表情；CHECKRESULT/CREDIT 点名
+================================================================== */
+const ORC_RE = /^<(\d{2}):(\d{2}):(\d{2})>\[([A-Z]+)\]([\s\S]*)$/;
+const ORC_TYPES = {
+  RESET:'ORC_RESET', LOAD:'ORC_LOAD', MOVE:'ORC_MOVE', BACK:'ORC_BACK', CLEAR:'ORC_CLEAR',
+  GOTO:'ORC_GOTO', NEXT:'ORC_NEXT', FIRST:'ORC_FIRST', LAST:'ORC_LAST'
+};
+function parseORCSeq(seq){
+  const out = [];
+  for (let i = 0; i + 2 <= seq.length; i += 2){
+    const p = xy2pt(seq.slice(i, i + 2));
+    if (p) out.push({x:p.x, y:p.y, color: out.length % 2});
+  }
+  return out;
+}
+function parseORC(text, fileName){
+  const msgs = [];
+  for (const raw of text.split(/\r?\n/)){
+    const line = raw.replace(/\r+$/, '');
+    if (!line) continue;
+    const m = ORC_RE.exec(line);
+    if (m){
+      msgs.push({ t:+m[1]*3600 + +m[2]*60 + +m[3], type:m[4], body:m[5], extra:'' });
+    } else if (msgs.length){
+      const last = msgs[msgs.length-1];
+      last.extra += (last.extra ? '\n' : '') + line;
+    }
+  }
+
+  let day = 0, lastT = -1;
+  const events = [], chats = [], nickCount = {};
+
+  for (const msg of msgs){
+    if (lastT >= 0 && msg.t < lastT - 12*3600) day++;
+    lastT = msg.t;
+    const abs = day*86400 + msg.t;
+    const ev = { abs, type: ORC_TYPES[msg.type] || 'ORC_OTHER', raw: msg.type, nick: '', text: '' };
+    let body = msg.body;
+
+    const um = /^\s*\{([^}]*)\}([\s\S]*)$/.exec(body);
+    if (um){ ev.nick = um[1]; body = um[2]; }
+
+    if (ev.type === 'ORC_RESET' || ev.type === 'ORC_LOAD'){
+      const mm = /^(\d{3})(\d{3})([A-Z]*)$/.exec(body.trim());
+      if (mm){
+        ev.total = +mm[1]; ev.cur = +mm[2];
+        ev.seq = parseORCSeq(mm[3]);
+      }
+    } else if (ev.type === 'ORC_MOVE'){
+      const p = xy2pt(body.trim().slice(0, 2));
+      if (p){ ev.x = p.x; ev.y = p.y; }
+    } else if (ev.type === 'ORC_GOTO'){
+      const mm = /^(\d{1,3})/.exec(body.trim());
+      if (mm) ev.num = +mm[1];
+    } else if (msg.type === 'TALK'){
+      ev.type = '100'; ev.chan = 0;
+      ev.text = body + (msg.extra ? '\n' + msg.extra : '');
+      chats.push(ev);
+      if (ev.nick) nickCount[ev.nick] = (nickCount[ev.nick] || 0) + 1;
+    } else if (msg.type === 'EMOTE'){
+      ev.type = 'ORC_EMOTE';
+      ev.text = body.trim();
+    } else if (msg.type === 'CHECKRESULT' || msg.type === 'CREDIT'){
+      ev.type = 'ORC_LIST';
+      ev.text = body.trim().replace(/\.$/, '');
+    }
+    events.push(ev);
+  }
+
+  // 预演一遍：标出每一手的颜色，并统计整场最大手数
+  let mv = [], pos = 0, maxMoves = 0;
+  for (const ev of events){
+    if (ev.type === 'ORC_RESET' || ev.type === 'ORC_LOAD'){
+      mv = (ev.seq || []).map(m => ({x:m.x, y:m.y}));
+      pos = Math.min(ev.cur == null ? mv.length : ev.cur, mv.length);
+    } else if (ev.type === 'ORC_MOVE' && ev.x != null){
+      if (pos < mv.length) mv.length = pos;
+      ev.color = mv.length % 2;
+      mv.push({x:ev.x, y:ev.y});
+      pos = mv.length;
+    } else if (ev.type === 'ORC_BACK'){ if (pos > 0) pos--; }
+    else if (ev.type === 'ORC_NEXT'){ if (pos < mv.length) pos++; }
+    else if (ev.type === 'ORC_GOTO'){ pos = Math.min(ev.num || 0, mv.length); }
+    else if (ev.type === 'ORC_FIRST'){ pos = 0; }
+    else if (ev.type === 'ORC_LAST'){ pos = mv.length; }
+    else if (ev.type === 'ORC_CLEAR'){ mv = []; pos = 0; }
+    if (pos > maxMoves) maxMoves = pos;
+  }
+
+  events.sort((a,b)=>a.abs-b.abs);
+  const t0 = events.length ? events[0].abs : 0;
+  events.forEach(e => e.t = e.abs - t0);
+  chats.sort((a,b)=>a.abs-b.abs);
+  chats.forEach(c => c.t = c.abs - t0);
+
+  // .orc 不记录身份：发言最多的人视为上课老师
+  const best = Object.entries(nickCount).sort((a,b)=>b[1]-a[1])[0];
+  const teacher = best ? best[0] : '';
+  chats.forEach(c => { c.ident = (teacher && c.nick === teacher) ? '教师' : '学生'; });
+
+  let date = '';
+  if (fileName){
+    const m = /(20\d{6}|0\d{5})/.exec(fileName);
+    if (m){
+      let s = m[1];
+      if (s.length === 6) s = '20' + s;
+      date = s.slice(0,4) + '-' + s.slice(4,6) + '-' + s.slice(6,8);
+    }
+  }
+
+  return {
+    events, chats, teacher, date,
+    duration: events.length ? events[events.length-1].t : 0,
+    maxMoves,
+    fmt: 'orc'
+  };
+}
+
+
+/* 标记绘制：圆圈 / 三角 / 叉 / 方块 / 箭头（dot 为旧打点兼容）
+   mk = {kind, x, y, x2, y2, color, seq}；draft=true 时画半透明虚线预览 */
+function drawOneMark(ctx, mk, g, draft){
+  const {bx, by, cell, r, W} = g;
+  const color = mk.color || '#1d4ed8';
+  const kind = mk.kind || 'dot';
+  const x1 = bx(mk.x), y1 = by(mk.y);
+  const x2 = mk.x2 != null ? bx(mk.x2) : x1;
+  const y2 = mk.y2 != null ? by(mk.y2) : y1;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (draft) ctx.setLineDash([6,4]);
+
+  if (kind === 'dot' || kind === 'circle'){
+    const rad = r*1.25;
+    ctx.lineWidth = Math.max(1.8, W*0.0042);
+    ctx.globalAlpha = draft ? .55 : .95;
+    ctx.beginPath(); ctx.arc(x1, y1, rad, 0, Math.PI*2); ctx.stroke();
+    ctx.globalAlpha = draft ? .10 : .13;
+    ctx.fillStyle = color; ctx.fill();
+    ctx.globalAlpha = 1;
+    if (mk.seq){
+      ctx.fillStyle = color;
+      ctx.font = 'bold ' + Math.max(9, Math.round(W*0.019)) + 'px system-ui,sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText(String(mk.seq), x1 + r*1.15, y1 - r*0.9);
+    }
+    ctx.restore(); return;
+  }
+
+  ctx.globalAlpha = draft ? .6 : 1;
+  ctx.lineWidth = Math.max(2, W*0.0052);
+  if (kind === 'rect'){
+    ctx.strokeRect(Math.min(x1,x2), Math.min(y1,y2), Math.abs(x2-x1), Math.abs(y2-y1));
+  } else if (kind === 'tri'){
+    const R = r*1.5;                       // 等边三角形，外接圆与圆圈同档
+    ctx.beginPath();
+    for (let i=0;i<3;i++){
+      const a = -Math.PI/2 + i*2*Math.PI/3;
+      const px = x1 + R*Math.cos(a), py = y1 + R*Math.sin(a);
+      if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+  } else if (kind === 'cross'){
+    const half = r*0.7;
+    ctx.lineWidth = Math.max(2, W*0.005);
+    ctx.beginPath();
+    ctx.moveTo(x1-half, y1-half); ctx.lineTo(x1+half, y1+half);
+    ctx.moveTo(x1+half, y1-half); ctx.lineTo(x1-half, y1+half);
+    ctx.stroke();
+  } else if (kind === 'arrow'){
+    const len = Math.hypot(x2-x1, y2-y1);
+    let ax = x1, ay = y1;
+    if (len > r*0.9){
+      ax = x1 + (x2-x1)*(r*0.75/len);
+      ay = y1 + (y2-y1)*(r*0.75/len);
+    }
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(x2, y2); ctx.stroke();
+    const ang = Math.atan2(y2-ay, x2-ax);
+    const hl = Math.min(cell*0.62, Math.max(cell*0.3, len*0.32));
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl*Math.cos(ang-0.42), y2 - hl*Math.sin(ang-0.42));
+    ctx.lineTo(x2 - hl*Math.cos(ang+0.42), y2 - hl*Math.sin(ang+0.42));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawBoard(cv, st, opts){
+  opts = opts || {};
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.width / dpr;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,W);
+
+  const pad = Math.round(W*0.055);
+  const cell = (W - pad*2) / 14;
+  const r = cell*0.44;
+  const flip = !!opts.flip;
+  // 横坐标 A–O 自左向右；纵坐标 1–15 自下向上
+  const bx = x => pad + (flip ? 14-x : x)*cell;
+  const by = y => pad + (flip ? y : 14-y)*cell;
+
+  ctx.fillStyle = '#e7c78d'; ctx.fillRect(0,0,W,W);
+  const g = ctx.createLinearGradient(0,0,W,W);
+  g.addColorStop(0,'rgba(255,255,255,.35)');
+  g.addColorStop(.45,'rgba(255,240,210,.05)');
+  g.addColorStop(1,'rgba(120,85,40,.10)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,W);
+
+  ctx.strokeStyle = 'rgba(90,64,30,.85)';
+  ctx.lineWidth = Math.max(1, W*0.0016);
+  ctx.beginPath();
+  for (let i=0;i<15;i++){
+    const p = pad + i*cell;
+    ctx.moveTo(pad, p); ctx.lineTo(W-pad, p);
+    ctx.moveTo(p, pad); ctx.lineTo(p, W-pad);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(70,48,20,.9)';
+  ctx.lineWidth = Math.max(1.4, W*0.0035);
+  ctx.strokeRect(pad, pad, W-pad*2, W-pad*2);
+
+  ctx.fillStyle = 'rgba(70,48,20,.9)';
+  [[3,3],[11,3],[3,11],[11,11],[7,7]].forEach(([x,y])=>{
+    ctx.beginPath(); ctx.arc(bx(x), by(y), Math.max(2, W*0.006), 0, Math.PI*2); ctx.fill();
+  });
+
+  ctx.fillStyle = 'rgba(70,48,20,.75)';
+  ctx.font = Math.max(9, Math.round(W*0.022)) + 'px "Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i=0;i<15;i++){
+    ctx.fillText(COLS[flip ? 14-i : i], pad + i*cell, W - pad*0.5);
+    ctx.fillText(String(flip ? i+1 : 15-i), pad*0.42, pad + i*cell);
+  }
+
+  const stones = st.board ? Array.from(st.board.values()) : (st.moves||[]).slice(0, st.pos||0);
+  stones.forEach((m, idx)=>{
+    const cx = bx(m.x), cy = by(m.y);
+    ctx.beginPath(); ctx.arc(cx+cell*0.05, cy+cell*0.06, r, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(40,25,5,.22)'; ctx.fill();
+    const rg = ctx.createRadialGradient(cx-r*0.35, cy-r*0.4, r*0.12, cx, cy, r*1.05);
+    if (m.color === 0){ rg.addColorStop(0,'#6a6a6a'); rg.addColorStop(.6,'#1b1b1b'); rg.addColorStop(1,'#050505'); }
+    else { rg.addColorStop(0,'#ffffff'); rg.addColorStop(.65,'#f3f4f6'); rg.addColorStop(1,'#c3c7cd'); }
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fillStyle = rg; ctx.fill();
+    ctx.lineWidth = Math.max(.6, W*0.0012);
+    ctx.strokeStyle = m.color === 0 ? 'rgba(0,0,0,.55)' : 'rgba(120,125,135,.55)';
+    ctx.stroke();
+    if (opts.numbers){
+      ctx.fillStyle = m.color === 0 ? '#f3f4f6' : '#1f2937';
+      ctx.font = 'bold ' + Math.max(8, Math.round(r*0.95)) + 'px system-ui,sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(String(m.no || (idx+1)), cx, cy+.5);
+    }
+  });
+
+  if (st.last){
+    const cx = bx(st.last.x), cy = by(st.last.y);
+    ctx.beginPath(); ctx.arc(cx, cy, r*0.28, 0, Math.PI*2);
+    ctx.fillStyle = st.last.color === 0 ? '#f87171' : '#dc2626'; ctx.fill();
+  }
+
+  const mg = {bx, by, cell, r, W};
+  (st.marks||[]).forEach(mk=> drawOneMark(ctx, mk, mg, false));
+  (opts.draftMarks||[]).forEach(mk=> drawOneMark(ctx, mk, mg, true));
+
+  if (opts.corner){
+    ctx.fillStyle = 'rgba(31,41,55,.55)';
+    ctx.font = Math.max(10, Math.round(W*0.021)) + 'px "Microsoft YaHei",sans-serif';
+    ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(opts.corner, W - pad*0.25, pad*0.55);
+  }
+}
+
+function fitCanvas(cv){
+  const box = cv.parentElement;
+  const w = Math.max(120, box.clientWidth - 10);
+  const h = Math.max(120, box.clientHeight - 10);
+  const s = Math.round(Math.min(w, h));
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.__cssSize !== s){
+    cv.__cssSize = s;
+    cv.style.width = s+'px'; cv.style.height = s+'px';
+    cv.width = Math.round(s*dpr); cv.height = Math.round(s*dpr);
+  }
+}
+/*__CORE1_END__*/
+/* ================= 落子音效 ================= */
+let soundOn = true, _actx = null, _lastSound = 0;
+function playStoneSound(){
+  if (!soundOn) return;
+  const now = performance.now();
+  if (now - _lastSound < 45) return;
+  _lastSound = now;
+  try{
+    _actx = _actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (_actx.state === 'suspended') _actx.resume();
+    const t = _actx.currentTime;
+    const o = _actx.createOscillator(), g = _actx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(880, t);
+    o.frequency.exponentialRampToValueAtTime(300, t + 0.055);
+    g.gain.setValueAtTime(0.20, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+    o.connect(g); g.connect(_actx.destination);
+    o.start(t); o.stop(t + 0.085);
+  }catch(e){}
+}
+
+/* ================= 事件标签 ================= */
+const CORE_EV = ['300','201','202','203','204','208','212','MK','MKX',
+  'ORC_RESET','ORC_LOAD','ORC_MOVE','ORC_BACK','ORC_CLEAR',
+  'ORC_GOTO','ORC_NEXT','ORC_FIRST','ORC_LAST'];
+function evLabel(ev){
+  switch(ev.type){
+    case '300': return ['课程头', `总 ${ev.total||0} 手，开场 ${ev.seq?ev.seq.length:0} 子`];
+    case '201': return [ev.lib?'棋谱盘面':'整谱', `同步 ${ev.total||0} 手`];
+    case '202': return ['落子', `${ev.x!=null?ptLabel(ev.x,ev.y):'?'} · ${ev.color===0?'黑':'白'}${ev.nick?' · '+ev.nick:''}`];
+    case '203': return ['悔棋', ev.nick||''];
+    case '204': return ['清盘', ev.nick||''];
+    case '205': return ['禁止用盘', ev.nick||''];
+    case '206': return ['允许用盘', ev.nick||''];
+    case '207': return ['进房', ev.nick||''];
+    case '208': return ['跳转', `第 ${ev.num} 手`];
+    case '212': return [ev.act==='X'?'取消标记':'圆圈', ev.x!=null?ptLabel(ev.x,ev.y):'?'];
+    case 'MK': {
+      const from = ev.x != null ? ptLabel(ev.x, ev.y) : '?';
+      const to = (ev.x2 != null && (ev.x2 !== ev.x || ev.y2 !== ev.y)) ? ' → ' + ptLabel(ev.x2, ev.y2) : '';
+      return [MARK_KIND_NAME[ev.kind] || '标记', from + to];
+    }
+    case 'MKX': return ['取消标记', ev.all ? '全部' : (ev.kind ? MARK_KIND_NAME[ev.kind] || '' : '')];
+    case '100': return ['讲解', (ev.nick?ev.nick+'：':'')+String(ev.text||'').replace(/\s+/g,' ').slice(0,90)];
+    case '306': case '316': return ['名单', String(ev.text||'').slice(0,60)];
+    case 'ORC_RESET': return ['局面', `总 ${ev.total||0} 手 · 当前第 ${ev.cur||0} 手`];
+    case 'ORC_LOAD': return ['载入棋谱', `共 ${ev.total||0} 手`];
+    case 'ORC_MOVE': return ['落子', `${ev.x!=null?ptLabel(ev.x,ev.y):'?'} · ${ev.color===1?'白':'黑'}${ev.nick?' · '+ev.nick:''}`];
+    case 'ORC_BACK': return ['悔棋', ev.nick||''];
+    case 'ORC_CLEAR': return ['清盘', ev.nick||''];
+    case 'ORC_GOTO': return ['跳转', `第 ${ev.num||0} 手`];
+    case 'ORC_NEXT': return ['下一手', ev.nick||''];
+    case 'ORC_FIRST': return ['回开局', ev.nick||''];
+    case 'ORC_LAST': return ['到末手', ev.nick||''];
+    case 'ORC_EMOTE': return ['表情', (ev.nick?ev.nick+'：':'')+String(ev.text||'').slice(0,60)];
+    case 'ORC_LIST': return ['点名', String(ev.text||'').slice(0,60)];
+    default: return [ev.type || '—', ''];
+  }
+}
+
+/* ================= 播放器 ================= */
+const player = {
+  data:null, events:[], chats:[], chatView:[],
+  t:0, duration:0, speed:20, playing:false, ptr:0,
+  st:{board:new Map(), pos:0, moves:[], last:null, marks:[]},
+  flip:false, numbers:true, raf:0, lastFrame:0,
+  _chatIdx:-2, _evPtr:-1,
+
+  load(data, name){
+    this.data = data;
+    this.events = data.events;
+    this.chats = data.chats;
+    this.duration = Math.max(1, data.duration);
+    this.t = 0; this.ptr = 0; this._chatIdx = -2; this._evPtr = -1;
+    this.st = {board:new Map(), pos:0, moves:[], last:null, marks:[]};
+    this.rebuild(0);
+    $('#playFile').textContent = name || '未命名课件';
+    $('#playFile').title = name || '';
+    $('#mFile').textContent = name || '—';
+    $('#infoHint').textContent = '';
+    $('#mDate').textContent = data.date || '—';
+    $('#mTeacher').textContent = data.teacher || '—';
+    $('#mChats').textContent = data.chats.length + ' 条';
+    $('#mEvents').textContent = data.events.length + ' 个';
+    if (this.events.length){
+      const a = this.events[0], b = this.events[this.events.length-1];
+      $('#mSpan').textContent = clockFromSec(a.abs).slice(0,5) + '–' + clockFromSec(b.abs).slice(0,5);
+      this.rebuild(this.duration);
+      $('#mMoves').textContent = (data.maxMoves != null ? data.maxMoves : this.st.moves.length) + ' 手';
+      this.rebuild(0);
+    } else {
+      $('#mSpan').textContent = '—'; $('#mMoves').textContent = '0 手';
+    }
+    const te = $('#tEnd'); if (te) te.textContent = hms(this.duration);
+    this.rebuildChatView();
+    this.syncUI(true);
+    this.paint();
+  },
+
+  rebuildChatView(){
+    const onlyT = $('#onlyTeacher').checked;
+    this.chatView = onlyT ? this.chats.filter(c=>c.ident === '教师') : this.chats;
+    this._chatIdx = -2;
+  },
+
+  apply(ev){
+    const st = this.st;
+    if(ev.type==='201'||ev.type==='202')st.turn=ev.turn;
+    else if(!['MK','MKX','212'].includes(ev.type))st.turn=null;
+    if (ev.type === '300' && ev.seq){
+      st.moves = ev.seq.map((m,i)=>({...m, no:i+1}));
+      st.pos = Math.min(ev.cur || st.moves.length, st.moves.length);
+    } else if (ev.type === '201' && ev.seq){
+      st.moves = ev.seq.map((m,i)=>({...m, no:i+1}));
+      st.pos = st.moves.length;
+    } else if (ev.type === '202' && ev.x != null){
+      if (st.pos < st.moves.length) st.moves.length = st.pos;
+      const dup = st.moves.findIndex(m=>m.x===ev.x && m.y===ev.y);
+      if (dup >= 0) st.moves.splice(dup,1);
+      st.moves.push({x:ev.x, y:ev.y, color:ev.color, no:st.moves.length+1});
+      st.pos = st.moves.length;
+      if (!this._silent) playStoneSound();
+    } else if ((ev.type === 'ORC_RESET' || ev.type === 'ORC_LOAD') && ev.seq){
+      st.moves = ev.seq.map((m,i)=>({x:m.x, y:m.y, color:i%2, no:i+1}));
+      st.pos = Math.min(ev.cur == null ? st.moves.length : ev.cur, st.moves.length);
+    } else if (ev.type === 'ORC_MOVE' && ev.x != null){
+      if (st.pos < st.moves.length) st.moves.length = st.pos;
+      const dup = st.moves.findIndex(m=>m.x===ev.x && m.y===ev.y);
+      if (dup >= 0) st.moves.splice(dup, 1);
+      st.moves.push({x:ev.x, y:ev.y, color: ev.color != null ? ev.color : st.moves.length % 2, no:st.moves.length+1});
+      st.pos = st.moves.length;
+      if (!this._silent) playStoneSound();
+    } else if (ev.type === 'ORC_BACK'){
+      if (st.pos > 0) st.pos--;
+    } else if (ev.type === 'ORC_CLEAR'){
+      st.moves = []; st.pos = 0; st.marks = [];
+    } else if (ev.type === 'ORC_GOTO'){
+      st.pos = Math.min(ev.num || 0, st.moves.length);
+    } else if (ev.type === 'ORC_NEXT'){
+      if (st.pos < st.moves.length) st.pos++;
+    } else if (ev.type === 'ORC_FIRST'){
+      st.pos = 0;
+    } else if (ev.type === 'ORC_LAST'){
+      st.pos = st.moves.length;
+    } else if (ev.type === '203'){
+      if (st.pos > 0) st.pos--;
+    } else if (ev.type === '204'){
+      st.moves = []; st.pos = 0; st.marks = [];
+    } else if (ev.type === '208' && ev.num != null){
+      st.pos = Math.min(ev.num, st.moves.length);
+    } else if (ev.type === '212' && ev.x != null){
+      if (ev.act === 'X') st.marks = st.marks.filter(m=>!(m.x===ev.x && m.y===ev.y));
+      else {
+        st.marks = st.marks.filter(m=>m.seq !== ev.mark);
+        st.marks.push({kind:'dot', x:ev.x, y:ev.y, seq:ev.mark, color:ev.color, id:ev.id});
+      }
+    } else if (ev.type === 'MK' && ev.x != null){
+      st.marks = st.marks.filter(m=>m.id == null || m.id !== ev.id);
+      st.marks.push({kind:ev.kind || 'dot', x:ev.x, y:ev.y, x2:ev.x2, y2:ev.y2, color:ev.color, id:ev.id, seq:ev.seq});
+    } else if (ev.type === 'MKX'){
+      if (ev.all) st.marks = [];
+      else st.marks = st.marks.filter(m=>m.id !== ev.id);
+    }
+    this.rebuildBoard();
+  },
+
+  rebuildBoard(){
+    const st = this.st;
+    st.board = new Map();
+    const shown = st.moves.slice(0, st.pos);
+    shown.forEach((m,i)=>{ m.no = i+1; st.board.set(m.x*15+m.y, m); });
+    st.last = shown.length ? shown[shown.length-1] : null;
+  },
+
+  rebuild(t){
+    this._silent = true;
+    this.st = {moves:[], pos:0, board:new Map(), last:null, marks:[]};
+    let i = 0;
+    while (i < this.events.length && this.events[i].t <= t){ this.apply(this.events[i]); i++; }
+    this.ptr = i;
+    this._silent = false;
+  },
+
+  seek(t){
+    t = Math.max(0, Math.min(this.duration, t));
+    this.t = t;
+    this.rebuild(t);
+    this.syncUI();
+    this.paint();
+  },
+
+  step(dir){
+    this.pause();
+    if (dir > 0){
+      const nx = this.events.findIndex(e => e.t > this.t + 0.0001);
+      if (nx >= 0){
+        const ev = this.events[nx];
+        this.seek(ev.t);
+        if (ev.type === '202' || ev.type === 'ORC_MOVE') playStoneSound();
+      }
+    } else {
+      let prev = -1;
+      for (let i=0;i<this.events.length;i++){
+        if (this.events[i].t < this.t - 0.0001) prev = this.events[i].t; else break;
+      }
+      if (prev >= 0) this.seek(prev);
+    }
+  },
+
+  play(){
+    if (this.t >= this.duration) this.seek(0);
+    this.playing = true;
+    this.lastFrame = performance.now();
+    $('#btnPlay').textContent = '⏸ 暂停';
+    const loop = (now)=>{
+      if (!this.playing) return;
+      const dt = (now - this.lastFrame)/1000;
+      this.lastFrame = now;
+      this.t += dt * this.speed;
+      if (this.t >= this.duration){
+        this.t = this.duration;
+        this.advanceTo(this.duration);
+        this.pause(); this.syncUI(); this.paint();
+        return;
+      }
+      this.advanceTo(this.t);
+      this.syncUI(); this.paint();
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  },
+
+  pause(){
+    this.playing = false;
+    cancelAnimationFrame(this.raf);
+    $('#btnPlay').textContent = '▶ 播放';
+  },
+
+  advanceTo(t){
+    while (this.ptr < this.events.length && this.events[this.ptr].t <= t){
+      const ev = this.events[this.ptr];
+      if (CORE_EV.includes(ev.type)) this.apply(ev);
+      this.ptr++;
+    }
+  },
+
+  paint(){
+    fitCanvas($('#boardPlay'));
+    drawBoard($('#boardPlay'), this.st, {flip:this.flip, numbers:this.numbers, corner: this.st.pos + '/' + this.st.moves.length});
+  },
+
+  syncUI(force){
+    const st = this.st;
+    $('#handNow').textContent = st.pos;
+    $('#handAll').textContent = st.moves.length;
+    const cn = $('#clockNow');
+    if (cn) cn.textContent = hmsFull(this.t);
+    const tk = $('#track');
+    if (tk) tk.title = hmsFull(this.t) + ' / ' + hmsFull(this.duration);
+    const pct = this.duration ? (this.t/this.duration*100) : 0;
+    $('#fill').style.width = pct + '%';
+    $('#knob').style.left = pct + '%';
+
+    // 当前讲解索引（过滤后的序列）
+    const arr = this.chatView;
+    let idx = -1;
+    for (let i=0;i<arr.length;i++){
+      if (arr[i].t <= this.t + 0.001) idx = i; else break;
+    }
+    if (force || idx !== this._chatIdx){
+      this._chatIdx = idx;
+      this.paintSubs();
+    }
+    if (force || this.ptr !== this._evPtr){
+      this._evPtr = this.ptr;
+      this.updateNowEvent();
+    }
+  },
+
+  paintSubs(){
+    const box = $('#chatList');
+    const arr = this.chatView;
+    const idx = this._chatIdx;
+    if (idx < 0){
+      const up = arr.slice(0, 3);
+      if (!up.length){ box.innerHTML = '<div class="empty">这节课没有讲解记录</div>'; return; }
+      box.innerHTML = (idx < 0 ? '<div class="subhint">此刻之前暂无讲解，以下是接下来的内容</div>' : '') + up.map(c =>
+        '<div class="sub next"><div class="t">'+hms(c.t)+'</div>' +
+        '<div class="m"><span class="who">'+esc(c.nick)+'</span>'+esc(String(c.text).split(String.fromCharCode(10)).join(' '))+'</div></div>'
+      ).join('');
+      return;
+    }
+    const start = Math.max(0, idx - 7);
+    const rows = arr.slice(start, idx + 1);
+    box.innerHTML = rows.map((c, i)=>{
+      const cur = (i === rows.length - 1) ? ' cur' : '';
+      return '<div class="sub'+cur+'"><div class="t">'+hms(c.t)+'</div>' +
+        '<div class="m"><span class="who">'+esc(c.nick)+'</span>'+esc(String(c.text).replace(/\n/g,' '))+'</div></div>';
+    }).join('');
+    // 保证当前条可见
+    const lastEl = box.lastElementChild;
+    if (lastEl) box.scrollTop=box.scrollHeight;
+  },
+
+  updateNowEvent(){
+    const box = $('#evNow');
+    const list = [];
+    for (let i = Math.min(this.ptr, this.events.length) - 1; i >= 0 && list.length < 5; i--){
+      if (CORE_EV.includes(this.events[i].type)) list.push(this.events[i]);
+    }
+    list.reverse();
+    if (!list.length){
+      box.innerHTML = '<div class="evitem"><span class="t">—</span><span class="k">—</span><span class="v">载入课件后显示</span></div>';
+      return;
+    }
+    box.innerHTML = list.map((ev, i)=>{
+      const [k, v] = evLabel(ev);
+      const cur = (i === list.length - 1) ? ' cur' : '';
+      return '<div class="evitem'+cur+'"><span class="t">'+hms(ev.t)+'</span><span class="k">'+esc(k)+'</span><span class="v">'+esc(v)+'</span></div>';
+    }).join('');
+  }
+};
+
+/* ================= 全部流水弹层 ================= */
+function openEventModal(){
+  const box = $('#evAll');
+  const evs = player.events.filter(e => e.type !== '100' && e.type !== '306' && e.type !== '316' && e.type !== '207' && e.type !== 'ORC_LIST' && e.type !== 'ORC_OTHER');
+  $('#evCount').textContent = '共 ' + evs.length + ' 条课堂流水，点击可跳转（上方讲解随盘面同步）';
+  box.innerHTML = evs.map(ev=>{
+    const [k,v] = evLabel(ev);
+    return '<div class="evrow" data-t="'+ev.t+'"><span class="t">'+hms(ev.t)+'</span>' +
+      '<span class="k">'+esc(k)+'</span><span class="v">'+esc(v)+'</span></div>';
+  }).join('');
+  box.querySelectorAll('.evrow').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const t = +el.dataset.t;
+      closeEventModal();
+      player.pause();
+      player.seek(t);
+      toast('已跳到 ' + hms(t));
+    });
+  });
+  $('#evModal').classList.add('on');
+  // 定位到当前事件
+  let curT = -1;
+  for (let i = Math.min(player.ptr, player.events.length) - 1; i >= 0; i--){
+    if (CORE_EV.includes(player.events[i].type)){ curT = player.events[i].t; break; }
+  }
+  const cur = box.querySelector('.evrow[data-t="'+curT+'"]');
+  if (cur) box.scrollTop+=cur.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/2;
+}
+function closeEventModal(){ $('#evModal').classList.remove('on'); }
+/*__CORE2_END__*/
+/* ================= 录制器 ================= */
+const rec = {
+  events: [], t0: 0, turn: 0, flip: false, numbers: true,
+  tool: null, color: '#e11d48', drag: null,
+  markSeq: 1,
+  st: {moves:[], pos:0, board:new Map(), last:null, marks:[]},
+  started: false
+};
+const MARK_KIND_NAME = { dot:'圆圈', arrow:'箭头', rect:'方块', circle:'圆圈', tri:'三角', cross:'叉' };
+function recNow(){
+  if (!rec.started){ rec.t0 = Date.now(); rec.started = true; }
+  return (Date.now() - rec.t0) / 1000;
+}
+function recBoardRebuild(){
+  const st = rec.st;
+  st.board = new Map();
+  const shown = st.moves.slice(0, st.pos);
+  shown.forEach((m,i)=>{ m.no = i+1; st.board.set(m.x*15+m.y, m); });
+  st.last = shown.length ? shown[shown.length-1] : null;
+}
+function recRepaint(){
+  fitCanvas($('#boardRec'));
+  drawBoard($('#boardRec'), rec.st, {flip:rec.flip, numbers:rec.numbers, draftMarks: rec.drag ? [rec.drag] : []});
+  $('#recHand').textContent = rec.st.pos;
+  $('#recClock').textContent = hmsFull(rec.started ? ((suspendedAt??Date.now())-rec.t0)/1000 : 0);
+  $('#turnSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.c === rec.turn));
+  $('#recChats').textContent = rec.events.filter(e=>e.type==='100').length;
+  if ($('#recCount')) $('#recCount').textContent = rec.events.length ? '共 ' + rec.events.length + ' 条' : '';
+  $('#recEvents').textContent = rec.events.length;
+  renderRecList();
+}
+function recPlace(x, y){
+  if (followLib(x,y)) return;
+  rec.st.moves.length=rec.st.pos;
+  rec.events.push({ t: recNow(), type:'202', x, y, color: rec.turn, turn:$('#sameColor').checked?rec.turn:1-rec.turn });
+  rec.st.moves.push({x, y, color: rec.turn, no: rec.st.moves.length+1});
+  rec.st.pos = rec.st.moves.length;
+  if (!$('#sameColor').checked) rec.turn = rec.turn === 0 ? 1 : 0;
+  recBoardRebuild(); recRepaint();
+}
+function recUndo(){
+  if (lessonLib && onPath() && lessonLib.node.parent) return visit(lessonLib.node.parent);
+  if (rec.st.pos <= 0){ toast('已经退到开局'); return; }
+  const undone = rec.st.moves[rec.st.pos - 1];
+  rec.events.push({ t: recNow(), type: '203' });
+  rec.st.pos--;
+  rec.turn = undone ? undone.color : 0;
+  recBoardRebuild(); recRepaint();
+}
+/* 逐条取消当前全部标记：旧打点写成 212 取消，其余图形写成 MKX */
+function recDropMarks(t){
+  for (const m of rec.st.marks){
+    const kind = m.kind || 'dot';
+    if (kind === 'dot') rec.events.push({ t, type:'212', x:m.x, y:m.y, mark:m.seq, act:'X', id:m.id });
+    else rec.events.push({ t, type:'MKX', id:m.id, kind });
+  }
+  rec.st.marks = [];
+}
+
+function recClear(){
+  const t = recNow();
+  recDropMarks(t);
+  rec.events.push({ t, type:'204' });
+  rec.st.moves = []; rec.st.pos = 0;
+  recBoardRebuild(); recRepaint();
+}
+
+function recClearMarks(){
+  if (!rec.st.marks.length){ toast('没有标记'); return; }
+  recDropMarks(recNow());
+  recRepaint();
+  toast('已清除全部标记');
+}
+
+function recAddShape(kind, x, y, x2, y2){
+  const id = rec.markSeq++;
+  const mk = { kind, x, y, x2, y2, color: rec.color, id };
+  rec.events.push(Object.assign({ t: recNow(), type:'MK' }, mk));
+  rec.st.marks.push(mk);
+  recRepaint();
+}
+
+/* 按当前工具在棋盘上放一个标记；moved 表示是拖拽画的
+   圆圈 / 三角 / 叉：点交叉点，固定尺寸
+   箭头：按住拖到终点，方向随拖动
+   方块：按住拖出框，框住一片区域（单击放一个 2×2 的小框） */
+function recApplyTool(x, y, x2, y2, moved){
+  const tool = rec.tool;
+  if (!tool) return false;
+  if (tool === 'arrow'){
+    if (moved && (x2 !== x || y2 !== y)) recAddShape('arrow', x, y, x2, y2);
+    else toast('箭头：按住从起点拖到终点');
+    return true;
+  }
+  if (tool === 'rect'){
+    if (moved) recAddShape('rect', x, y, x2, y2);
+    else recAddShape('rect', Math.max(0, x-1), Math.max(0, y-1), Math.min(14, x+1), Math.min(14, y+1));
+    return true;
+  }
+  recAddShape(tool, x, y, x, y);
+  return true;
+}
+
+/* 屏幕坐标 → 棋盘交叉点 */
+function recPointFromEvent(e){
+  const cv = $('#boardRec'), r = cv.getBoundingClientRect();
+  const W = r.width, pad = W*0.055, cell = (W - pad*2)/14;
+  let x = Math.round((e.clientX - r.left - pad)/cell);
+  let y = Math.round((e.clientY - r.top - pad)/cell);
+  if (rec.flip) x = 14-x;
+  y = rec.flip ? y : 14-y;
+  if (x < 0 || x > 14 || y < 0 || y > 14) return null;
+  return {x, y};
+}
+function recSay(text){
+  text = text.trim();
+  if (!text) return;
+  const nick = ($('#recTeacher').value || '教师').trim();
+  rec.events.push({ t: recNow(), type:'100', nick, ident: '教师', chan: 4, text });
+  $('#recText').value = '';
+  recRepaint();
+}
+function renderRecList(){
+  const box = $('#recList');
+  const evs = rec.events.slice(-200);
+  if (!evs.length){ box.innerHTML = '<div class="empty">还没有内容</div>'; return; }
+  box.innerHTML = evs.map(e=>{
+    const k = e.type === '201' ? '棋谱盘面' : e.type === '202' ? '落子' : e.type === '203' ? '悔棋' : e.type === '204' ? '清盘'
+      : e.type === '212' ? (e.act === 'X' ? '取消标记' : '圆圈')
+      : e.type === 'MK' ? (MARK_KIND_NAME[e.kind] || '标记')
+      : e.type === 'MKX' ? '取消标记'
+      : e.type === '100' ? '讲解' : '事件';
+    let v = e.type === '201' ? (e.total+' 手') : '';
+    if (e.type === '202') v = ptLabel(e.x,e.y)+' · '+(e.color===0?'黑':'白');
+    else if (e.type === '212') v = ptLabel(e.x,e.y)+' #'+e.mark;
+    else if (e.type === 'MK'){
+      v = ptLabel(e.x,e.y) + ((e.x2 != null && (e.x2 !== e.x || e.y2 !== e.y)) ? '→' + ptLabel(e.x2,e.y2) : '');
+    }
+    else if (e.type === '100') v = e.text;
+    return '<div class="evrow"><span class="t">'+hms(e.t)+'</span><span class="k">'+k+'</span><span class="v">'+esc(v)+'</span></div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+/* 课件文件名：日期《课程名》教师，例 2026-12-13《云月变化第三课》爱五子棋 */
+function courseFileName(){
+  const name = ($('#recName').value || '未命名课程').trim();
+  const teacher = ($('#recTeacher').value || '教师').trim();
+  const date = ($('#recDate').value || ymd()).trim();
+  return (date + '《' + name + '》' + teacher).replace(/[\\/:*?"<>|]/g,'_');
+}
+function saveBlob(blob, fileName){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ================= .iwzq 课件（JSON，可保存箭头等全部标记） ================= */
+function buildIWZQ(){
+  const name = ($('#recName').value || '未命名课程').trim();
+  const teacher = ($('#recTeacher').value || '教师').trim();
+  const date = $('#recDate').value || ymd();
+  const events = rec.events.map(e => Object.assign({}, e));
+  const duration = events.length ? events[events.length-1].t : 0;
+  return JSON.stringify({
+    format: 'iwzq',
+    version: 1,
+    app: '五子棋课件工坊',
+    name, teacher, date,
+    startClock: clockNowStr(new Date(rec.t0 || Date.now())),
+    createdAt: new Date(rec.t0 || Date.now()).toISOString(),
+    duration: Math.ceil(duration*1000)/1000,
+    events
+  }, null, 1);
+}
+function downloadIWZQ(){
+  const name = courseFileName();
+  if (!rec.events.length){ toast('还没有录制内容'); return; }
+  saveBlob(new Blob([buildIWZQ()], {type:'application/json;charset=utf-8'}), name + '.iwzq');
+  toast('已保存 ' + name + '.iwzq');
+}
+/* 预演事件流，取整场最大手数（播放页「手数」用） */
+function simulateMoves(events){
+  let moves = [], pos = 0, max = 0;
+  for (const e of events){
+    if (e.type === '202' && e.x != null){
+      if (pos < moves.length) moves.length = pos;
+      moves.push({}); pos = moves.length;
+    } else if (e.type === '300' && e.seq){
+      moves = e.seq.slice(); pos = Math.min(e.cur || moves.length, moves.length);
+    } else if (e.type === '201' && e.seq){
+      moves = e.seq.slice(); pos = moves.length;
+    } else if (e.type === '203'){
+      if (pos > 0) pos--;
+    } else if (e.type === '204'){
+      moves = []; pos = 0;
+    } else if (e.type === '208'){
+      pos = Math.min(e.num || 0, moves.length);
+    }
+    if (pos > max) max = pos;
+  }
+  return max;
+}
+function parseIWZQ(text, name){
+  let obj;
+  try{ obj = JSON.parse(text); }
+  catch(e){ toast('课件内容解析失败，可能不是有效的 .iwzq 文件'); return null; }
+  const raws = Array.isArray(obj.events) ? obj.events : [];
+  const m = /^(\d{1,2}):(\d{2}):(\d{2})$/.exec(String(obj.startClock || ''));
+  const base = m ? +m[1]*3600 + +m[2]*60 + +m[3] : 0;
+  const events = raws
+    .filter(e => e && typeof e.t === 'number')
+    .map(e => Object.assign({ abs: base + e.t }, e))
+    .sort((a,b)=>a.t-b.t);
+  const chats = events.filter(e=>e.type === '100');
+  chats.forEach(c => { if (!c.ident) c.ident = '教师'; if (!c.nick) c.nick = obj.teacher || '教师'; });
+
+  let date = obj.date || '';
+  if (!date && name){
+    const dm = /(20\d{6}|0\d{5})/.exec(name);
+    if (dm){
+      let s = dm[1];
+      if (s.length === 6) s = '20' + s;
+      date = s.slice(0,4) + '-' + s.slice(4,6) + '-' + s.slice(6,8);
+    }
+  }
+  return {
+    events, chats,
+    teacher: obj.teacher || '',
+    date,
+    duration: Math.max(1, +obj.duration || 0, (events.length ? events[events.length-1].t : 0)),
+    maxMoves: simulateMoves(events),
+    name: obj.name || '',
+    fmt: 'iwzq'
+  };
+}
+
+function previewRec(){
+  if (!rec.events.length){ toast('还没有录制内容'); return; }
+  const name = ($('#recName').value || '录制预览').trim();
+  const data = parseIWZQ(buildIWZQ(), name + '.iwzq');
+  if (!data) return;
+  player.load(data, name + '（预览）');
+  switchView('play');
+  toast('已载入预览：' + data.chats.length + ' 条讲解，' + data.events.length + ' 个事件');
+}
+
+/* ================= 视图切换 ================= */
+function switchView(to){
+  const from = $('#viewPlay').classList.contains('on') ? 'play' : 'rec';
+  if (from === to) return;
+  player.pause();
+  $('#openLib').hidden = to!=='rec';
+  $('#btnOpen').hidden = to==='rec';
+  setRecording(to==='rec');
+  $('#viewPlay').classList.toggle('on', to === 'play');
+  $('#viewRec').classList.toggle('on', to === 'rec');
+  $('#tabPlay').classList.toggle('on', to === 'play');
+  $('#tabRec').classList.toggle('on', to === 'rec');
+  // 同一帧内完成尺寸计算与重绘，避免棋盘闪动
+  void $('#viewPlay').offsetWidth;
+  fitAll();
+  player.paint();
+  recRepaint();
+}
+function fitAll(){
+  fitCanvas($('#boardPlay'));
+  fitCanvas($('#boardRec'));
+}
+function detectFmt(text){
+  const t = String(text).replace(/^\uFEFF/, '').trimStart();
+  if (t.startsWith('{') && /"format"\s*:\s*"iwzq"/.test(t.slice(0, 4000))) return 'iwzq';
+  for (const line of String(text).split(/\r?\n/)){
+    const m = /^<\d{2}:\d{2}:\d{2}>\[([^\]]+)\]/.exec(line);
+    if (!m) continue;
+    return /^\d{3}$/.test(m[1]) ? 'zjr' : 'orc';
+  }
+  return 'zjr';
+}
+function loadText(text, name, fmt){
+  fmt = fmt || detectFmt(text);
+  let data;
+  if (fmt === 'iwzq') data = parseIWZQ(text, name);
+  else data = fmt === 'orc' ? parseORC(text, name) : parseZJR(text, name);
+  if (!data || !data.events.length){ toast('没有解析到课程内容'); return; }
+  const label = fmt === 'iwzq' ? ' IWZQ 课件：' : fmt === 'orc' ? ' ORC 课件：' : '：';
+  player.load(data, name);
+  toast('已载入' + label + (data.date || name) + '，' + data.chats.length + ' 条讲解');
+}
+function loadBuffer(buf, name){
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let text = '';
+  try { text = new TextDecoder('utf-8', {fatal:true}).decode(bytes); } catch(e){ text = ''; }
+  if (!text || detectFmt(text) !== 'iwzq'){
+    try { text = new TextDecoder('gbk').decode(bytes); }
+    catch(e){ if (!text) text = new TextDecoder('utf-8').decode(bytes); }
+  }
+  loadText(text, name);
+}
+
+/* ================= 交互绑定 ================= */
+$('#tabPlay').addEventListener('click', ()=> switchView('play'));
+$('#tabRec').addEventListener('click', ()=> switchView('rec'));
+$('#btnPlay').addEventListener('click', ()=> player.playing ? player.pause() : player.play());
+$('#btnPrev').addEventListener('click', ()=> player.step(-1));
+$('#btnNext').addEventListener('click', ()=> player.step(1));
+$('#speedRange').addEventListener('input', e=>{
+  player.speed = Math.min(100, Math.max(1, +e.target.value));
+  $('#speedVal').textContent = player.speed + '×';
+});
+$('#btnFirst').addEventListener('click', ()=>{ player.pause(); player.seek(0); });
+$('#btnLast').addEventListener('click', ()=>{ player.pause(); player.seek(player.duration); });
+$('#btnFlip').addEventListener('click', ()=>{ player.flip = !player.flip; player.paint(); });
+$('#btnNum').addEventListener('click', ()=>{
+  player.numbers = !player.numbers;
+  $('#btnNum').classList.toggle('on', player.numbers);
+  player.paint();
+});
+$('#btnFlipRec').addEventListener('click', ()=>{ rec.flip = !rec.flip; recRepaint(); });
+$('#btnNumRec').addEventListener('click', ()=>{
+  rec.numbers = !rec.numbers;
+  $('#btnNumRec').classList.toggle('on', rec.numbers);
+  recRepaint();
+});
+$('#onlyTeacher').addEventListener('change', ()=>{
+  player.rebuildChatView();
+  player.syncUI(true);
+});
+$('#btnAllEvents').addEventListener('click', openEventModal);
+$('#btnCloseModal').addEventListener('click', closeEventModal);
+$('#evModal').addEventListener('click', e=>{ if (e.target.id === 'evModal') closeEventModal(); });
+document.addEventListener('keydown', e=>{
+  if (e.key === 'Escape'){ closeEventModal(); $('#helpModal').classList.remove('on'); }
+});
+
+const track = $('#track');
+function trackSeek(e){
+  const r = track.getBoundingClientRect();
+  const pct = Math.min(1, Math.max(0, (e.clientX - r.left)/r.width));
+  player.pause();
+  player.seek(pct * player.duration);
+}
+track.addEventListener('pointerdown', e=>{
+  track.setPointerCapture(e.pointerId);
+  trackSeek(e);
+  const mv = ev => trackSeek(ev);
+  const up = ()=>{ track.removeEventListener('pointermove', mv); track.removeEventListener('pointerup', up); };
+  track.addEventListener('pointermove', mv);
+  track.addEventListener('pointerup', up);
+});
+
+$('#btnOpen').addEventListener('click', ()=> $('#fileInput').click());
+$('#fileInput').addEventListener('change', e=>{
+  const f = e.target.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = ()=> loadBuffer(fr.result, f.name);
+  fr.readAsArrayBuffer(f);
+  e.target.value = '';
+});
+
+const boxPlay = $('#boardBoxPlay');
+['dragenter','dragover'].forEach(t=> boxPlay.addEventListener(t, e=>{ e.preventDefault(); boxPlay.classList.add('dragover'); }));
+['dragleave','drop'].forEach(t=> boxPlay.addEventListener(t, e=>{ e.preventDefault(); boxPlay.classList.remove('dragover'); }));
+window.addEventListener('drop', e=>{
+  const f = e.dataTransfer?.files?.[0];
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = ()=> loadBuffer(fr.result, f.name);
+  fr.readAsArrayBuffer(f);
+});
+window.addEventListener('dragover', e=> e.preventDefault());
+
+const boardRecEl = $('#boardRec');
+let recDown = null;
+boardRecEl.addEventListener('pointerdown', e=>{
+  if (e.button !== 0) return;
+  const p = recPointFromEvent(e); if (!p) return;
+  e.preventDefault();
+  recDown = { x:p.x, y:p.y, moved:false };
+  if (rec.tool && rec.tool !== 'dot'){
+    try { boardRecEl.setPointerCapture(e.pointerId); } catch(err){}
+    rec.drag = { kind:rec.tool, x:p.x, y:p.y, x2:p.x, y2:p.y, color:rec.color };
+    recRepaint();
+  }
+});
+boardRecEl.addEventListener('pointermove', e=>{
+  if (!recDown || !rec.drag) return;
+  const p = recPointFromEvent(e); if (!p) return;
+  if (p.x !== recDown.x || p.y !== recDown.y) recDown.moved = true;
+  rec.drag.x2 = p.x; rec.drag.y2 = p.y;
+  recRepaint();
+});
+boardRecEl.addEventListener('pointerup', e=>{
+  if (!recDown) return;
+  const down = recDown, drag = rec.drag;
+  recDown = null; rec.drag = null;
+  const p = recPointFromEvent(e) || {x:down.x, y:down.y};
+  if (recApplyTool(down.x, down.y, p.x, p.y, !!drag && down.moved)) return;
+  if (rec.st.board.has(down.x*15 + down.y)){ toast('这里已经有子了'); recRepaint(); return; }
+  recPlace(down.x, down.y);
+});
+boardRecEl.addEventListener('pointercancel', ()=>{ recDown = null; rec.drag = null; recRepaint(); });
+boardRecEl.addEventListener('contextmenu', e=>{ e.preventDefault(); recUndo(); });
+
+/* 标记工具与颜色 */
+const TOOL_TIP = { arrow:'按住从起点拖到终点', rect:'按住拖出方框', circle:'点交叉点放圆', tri:'点交叉点放实心三角', cross:'点交叉点放叉' };
+function syncToolUI(){
+  $('#toolSeg').querySelectorAll('button').forEach(b=> b.classList.toggle('on', rec.tool === b.dataset.tool));
+  boardRecEl.classList.toggle('marking', !!rec.tool);
+}
+$('#toolSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if (!b) return;
+  const tool = b.dataset.tool;
+  rec.tool = rec.tool === tool ? null : tool;
+  syncToolUI();
+  toast(rec.tool ? MARK_KIND_NAME[rec.tool] + '：' + (TOOL_TIP[rec.tool] || '') : '已回到落子');
+});
+$('#colorSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if (!b) return;
+  rec.color = b.dataset.color;
+  $('#colorSeg').querySelectorAll('button').forEach(x=> x.classList.toggle('on', x === b));
+});
+$('#turnSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if (!b) return;
+  rec.turn = +b.dataset.c; recRepaint();
+});
+$('#btnUndo').addEventListener('click', recUndo);
+$('#btnClear').addEventListener('click', recClear);
+$('#btnClearMark').addEventListener('click', recClearMarks);
+$('#btnSay').addEventListener('click', ()=> recSay($('#recText').value));
+$('#recText').addEventListener('keydown', e=>{
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); recSay($('#recText').value); }
+});
+$('#btnExportIwzq').addEventListener('click', downloadIWZQ);
+$('#btnPreview').addEventListener('click', previewRec);
+async function toggleFullscreen(){
+  try{
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(e){ toast('当前环境不支持全屏'); }
+}
+$('#btnFull').addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', ()=>{
+  const on = !!document.fullscreenElement;
+  const b = $('#btnFull');
+  if (b){ b.textContent = on ? '退出全屏' : '全屏'; b.classList.toggle('on', on); }
+  setTimeout(()=>{ fitAll(); player.paint(); recRepaint(); }, 150);
+});
+$('#btnSound').addEventListener('click', ()=>{
+  soundOn = !soundOn;
+  $('#btnSound').classList.toggle('on', soundOn);
+  toast(soundOn ? '落子音效已开' : '落子音效已关');
+});
+
+/* 草稿 */
+const DRAFT_KEY = 'zjr_course_draft_v2';
+function saveDraft(silent){
+  localStorage.setItem(DRAFT_KEY, JSON.stringify({
+    name: $('#recName').value, teacher: $('#recTeacher').value, date: $('#recDate').value,
+    events: rec.events, markSeq: rec.markSeq, t0: rec.t0,
+    color: rec.color
+  }));
+  if (!silent) toast('草稿已保存（' + rec.events.length + ' 个事件）');
+}
+function loadDraft(silent){
+  const s = localStorage.getItem(DRAFT_KEY);
+  if (!s){ if (!silent) toast('没有找到草稿'); return; }
+  try{
+    const d = JSON.parse(s);
+    $('#recName').value = d.name || '';
+    $('#recTeacher').value = d.teacher || '爱五子棋';
+    $('#recDate').value = d.date || ymd();
+    rec.events = d.events || [];
+    rec.markSeq = d.markSeq || 1;
+    closeLib();
+    rec.t0 = Date.now()-1000*(rec.events.at(-1)?.t||0);
+    suspendedAt=null;
+    rec.started = rec.events.length > 0;
+    rec.tool = null; rec.drag = null;
+    rec.color = d.color || rec.color;
+    rec.st = {moves:[], pos:0, board:new Map(), last:null, marks:[]};
+    rec.turn = 0;
+    rec.events.forEach(e=>{
+      if(e.type==='201'&&Array.isArray(e.seq)){
+        rec.st.moves=e.seq.map(m=>({...m}));rec.st.pos=e.seq.length;
+        rec.turn=e.turn??(e.seq.length%2);
+      }else if (e.type === '202'){
+        rec.st.moves.length=rec.st.pos;
+        rec.st.moves.push({x:e.x,y:e.y,color:e.color}); rec.st.pos = rec.st.moves.length; rec.turn = e.color===0?1:0;
+      } else if (e.type === '203'){
+        if (rec.st.pos > 0){ rec.st.pos--; const u = rec.st.moves[rec.st.pos]; if (u) rec.turn = u.color; }
+      } else if (e.type === '204'){
+        rec.st.moves = []; rec.st.pos = 0; rec.st.marks = [];
+      } else if (e.type === '212'){
+        if (e.act === 'X') rec.st.marks = rec.st.marks.filter(m=>!(m.x===e.x && m.y===e.y));
+        else rec.st.marks.push({kind:'dot', x:e.x, y:e.y, seq:e.mark, color:e.color, id:e.id != null ? e.id : e.mark});
+      } else if (e.type === 'MK'){
+        rec.st.marks.push({kind:e.kind, x:e.x, y:e.y, x2:e.x2, y2:e.y2, color:e.color, id:e.id});
+      } else if (e.type === 'MKX'){
+        if (e.all) rec.st.marks = [];
+        else rec.st.marks = rec.st.marks.filter(m=>m.id !== e.id);
+      }
+    });
+    // 草稿重开后编号接着排，不重复
+    rec.events.forEach(e=>{ if (typeof e.id === 'number' && e.id >= rec.markSeq) rec.markSeq = e.id + 1; });
+    $('#colorSeg').querySelectorAll('button').forEach(x=> x.classList.toggle('on', x.dataset.color === rec.color));
+    syncToolUI();
+    recBoardRebuild(); recRepaint();
+    if (!silent) toast('草稿已恢复（' + rec.events.length + ' 个事件）');
+  } catch(err){ if (!silent) toast('草稿读取失败'); }
+}
+$('#btnSaveDraft').addEventListener('click', ()=> saveDraft(false));
+$('#btnLoadDraft').addEventListener('click', ()=> loadDraft(false));
+setInterval(()=>{ if (rec.events.length && suspendedAt===null) saveDraft(true); }, 20000);
+setInterval(()=>{ if (rec.started && suspendedAt===null) $('#recClock').textContent = hmsFull((Date.now()-rec.t0)/1000); }, 1000);
+
+/* 帮助 */
+$('#btnHelp').addEventListener('click', ()=> $('#helpModal').classList.add('on'));
+$('#btnCloseHelp').addEventListener('click', ()=> $('#helpModal').classList.remove('on'));
+$('#helpModal').addEventListener('click', e=>{ if (e.target.id === 'helpModal') e.currentTarget.classList.remove('on'); });
+
+/* 键盘 */
+document.addEventListener('keydown', e=>{
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (!$('#viewPlay').classList.contains('on') || e.target.closest('button')) return;
+  if (e.code === 'Space'){ e.preventDefault(); player.playing ? player.pause() : player.play(); }
+  if (e.key === 'ArrowRight') player.step(1);
+  if (e.key === 'ArrowLeft') player.step(-1);
+});
+
+/* 尺寸自适应 */
+let roTick = 0;
+const ro = new ResizeObserver(()=>{
+  clearTimeout(roTick);
+  roTick = setTimeout(()=>{ fitAll(); player.paint(); recRepaint(); }, 60);
+});
+ro.observe($('#viewPlay'));
+ro.observe($('#viewRec'));
+window.addEventListener('resize', ()=>{ fitAll(); player.paint(); recRepaint(); });
+
+/* LESSON_CONTROLS */
+/* 启动 */
+(function init(){
+  $('#recDate').value = ymd();
+  fitAll();
+  if (window.SAMPLE_ZJR_B64){
+    try{
+      const bin = atob(window.SAMPLE_ZJR_B64);
+      const arr = new Uint8Array(bin.length);
+      for (let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+      loadBuffer(arr.buffer, window.SAMPLE_NAME || '示例课程.zjr');
+    } catch(e){ console.warn(e); }
+  }
+  syncToolUI();
+  recRepaint();
+  if (!window.SAMPLE_ZJR_B64) player.syncUI(true);
+})();
+</script>
+</body>
+</html>

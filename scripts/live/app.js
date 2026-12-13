@@ -494,6 +494,7 @@ function setupLive(){
     show(Object.values(f).some(Boolean)||state.history.length>=3?'List':'Stats');draw();
   };
   bind('dbReset',()=>{form.reset();filters={};pinned=null;refresh(true);show('Stats');lookup();draw()});
+  paint.hold=hold;paint.resume=resume;
   paint.active=()=>active;
   paint.note=()=>note;
   return paint;
