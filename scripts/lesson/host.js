@@ -12,6 +12,7 @@
     const main=boardArea.getBoundingClientRect(),aside=boardArea.querySelector('aside').getBoundingClientRect();
     return {width:stage.clientWidth,height:stage.clientHeight,gap:Math.max(0,aside.left-main.left-stage.clientWidth),stacked:aside.left<main.left+stage.clientWidth-1};
   };
+  window.paintLessonLabel=paintMoveLabel;
   window.paintLessonBoard=(ctx,size,stones,flip)=>{
     const pad=Math.round(size*.062),cell=(size-pad*2)/(N-1),grid={size,pad,cell};
     const x=i=>pad+i*cell,y=i=>x(N-1-i);

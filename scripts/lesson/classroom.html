@@ -790,21 +790,10 @@ function drawBoard(cv, st, opts){
 
   const stones = st.board ? Array.from(st.board.values()) : (st.moves||[]).slice(0, st.pos||0);
   cv.style.outlineColor=parent.paintLessonBoard(ctx,W,stones,flip);
-  stones.forEach((m, idx)=>{
-    const cx = bx(m.x), cy = by(m.y);
-    if (opts.numbers){
-      ctx.fillStyle = m.color === 0 ? '#f3f4f6' : '#1f2937';
-      ctx.font = 'bold ' + Math.max(8, Math.round(r*0.95)) + 'px system-ui,sans-serif';
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(String(m.no || (idx+1)), cx, cy+.5);
-    }
+  stones.forEach((m,idx)=>{
+    const current=st.last?.x===m.x&&st.last?.y===m.y;
+    parent.paintLessonLabel(ctx,bx(m.x),by(m.y),cell,m.color===0,current,opts.numbers?(m.no||idx+1):0);
   });
-
-  if (st.last&&!opts.numbers){
-    const cx = bx(st.last.x), cy = by(st.last.y);
-    ctx.beginPath(); ctx.arc(cx, cy, Math.max(3,cell*.13), 0, Math.PI*2);
-    ctx.fillStyle = '#e2452c'; ctx.fill();
-  }
 
   const mg = {bx, by, cell, r, W};
   (st.marks||[]).forEach(mk=> drawOneMark(ctx, mk, mg, false));
