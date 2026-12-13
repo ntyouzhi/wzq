@@ -1,7 +1,7 @@
 function setupLive(){
   const dialog=$('dbDialog'),bar=document.createElement('div'),entry=$('dbEntry');
   bar.id='dbBar';bar.hidden=true;
-  bar.innerHTML='<button id="dbSummary"></button><button id="dbShowList">对局</button><button id="dbNew">录入</button><button id="dbExit">退出</button>';
+  bar.innerHTML='<button id="dbSummary"></button><button id="dbFind">筛选</button><button id="dbShowList">对局</button><button id="dbNew">录入</button><button id="dbExit">退出</button>';
   document.querySelector('.boardStage').before(bar);
   const bind=(id,fn)=>$(id).addEventListener('click',fn);
   let active=false,worker,serial=0,stamp='',result,filters={},page=0,next=null,tab='Stats',timer,stored,revision=0;
@@ -9,7 +9,7 @@ function setupLive(){
   const text=(id,s)=>$(id).textContent=s;
   const button=(s,fn)=>{const b=document.createElement('button');b.textContent=s;b.onclick=fn;return b};
   const node=(tag,s)=>{const e=document.createElement(tag);e.textContent=s;return e};
-  const label=()=>($('dbStrict').checked?'严格手顺':'同局面')+(Object.values(filters).some(Boolean)?' · 已筛选':'');
+  const label=()=>($('dbStrict').checked?'严格手顺':'同局面')+(filters.all?' · 全库':Object.values(filters).some(Boolean)?' · 已筛选':'');
   const scores=r=>'黑胜 '+r[0]+' · 和 '+r[1]+' · 白胜 '+r[2]+(r[3]?' · 未知 '+r[3]:'');
   function message(s){text('dbMessage',s);text('dbSummary',s)}
   function fail(s){
@@ -18,10 +18,56 @@ function setupLive(){
   }
   const sourceBase=new URL('./live/',document.baseURI).href;
   let pending=null,local,warmed=false;
+  const form=$('dbFilterForm'),field=k=>form.elements.namedItem(k);
+  let choiceId=0,choiceTimer,choices=null;
+  function selection(){
+    const f=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
+    if(f.from&&!f.to)f.to=f.from;
+    return f;
+  }
+  function options(k,values){
+    const select=field(k),old=select.value;
+    select.replaceChildren(select.options[0],...values.map(v=>new Option(v,v)));
+    if(old&&values.some(v=>String(v)===old))select.value=old;
+  }
+  function suggest(k,id,values){
+    const part=field(k).value.trim().toLowerCase();
+    $(id).replaceChildren(...values.filter(v=>v.toLowerCase().includes(part)).slice(0,120).map(v=>new Option(v,v)));
+  }
+  function lookup(){
+    const q={type:'choices',serial:++choiceId,selection:selection()};
+    text('dbScope','正在读取选项…');
+    if(local)local({data:q});else worker?.postMessage(q);
+  }
+  function updateChoices(d){
+    if(d.serial!==choiceId)return;
+    if(d.error){text('dbScope','选项读取失败，请重新展开筛选');return}
+    choices=d;
+    options('from',d.years);options('to',d.years.filter(y=>y>=+field('from').value));
+    field('to').options[0].textContent=field('from').value?'同年':'不限';
+    options('category',d.categories);options('opening',d.openings);options('rule',d.rules);
+    suggest('event','liveEvents',d.events);suggest('player','livePlayers',d.players);
+    text('dbScope','空盘查全库，有棋子时查当前局面。输入关键词可缩小候选范围。');
+  }
+  $('dbFilters').ontoggle=()=>{if($('dbFilters').open)lookup()};
+  for(const k of ['from','to','category'])field(k).onchange=()=>{
+    if(k==='from'){field('to').value='';field('to').options[0].textContent=field('from').value?'同年':'不限'}
+    if(k!=='category')field('category').value='';
+    for(const name of ['event','player','opening','rule'])field(name).value='';
+    lookup();
+  };
+  field('event').oninput=()=>{
+    for(const name of ['player','opening','rule'])field(name).value='';
+    if(choices)suggest('event','liveEvents',choices.events);
+    clearTimeout(choiceTimer);choiceId++;choiceTimer=setTimeout(lookup,200);
+  };
+  field('player').oninput=()=>{if(choices)suggest('player','livePlayers',choices.players)};
+
   function fallback(){
     worker?.terminate();worker=null;
     if(!active)return;
     local=createSearch(sourceBase,receive);
+    if($('dbFilters').open)lookup();
     if(pending?.type==='warm'){local({data:pending});return}
     if(!pending||pending.type!=='search'){refresh(true);return}
     local({data:pending});
@@ -109,7 +155,7 @@ function setupLive(){
   function describeGame(g){
     return ['黑方：'+g.black,'白方：'+g.white,[tournament(g),g.round?'第 '+g.round+' 轮':''].filter(Boolean).join(' · '),
       [g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.opening,g.rule,g.result,g.length+' 手'].filter(Boolean).join(' · '),
-      [g.source,g.eventUrl?'赛事资料来自励精':'',g.id].filter(Boolean).join(' · '),g.comment].filter(Boolean).join('\n');
+      [g.source,g.board?'第 '+g.board+' 谱':g.eventUrl?'赛事资料来自励精':'',g.id].filter(Boolean).join(' · '),g.comment].filter(Boolean).join('\n');
   }
   function selected(){
     return pinned&&libBook===pinned.book&&state.history.length<=pinned.moves.length&&state.history.every((h,j)=>h.i===pinned.moves[j]);
@@ -243,11 +289,11 @@ function setupLive(){
     if(!force&&key===stamp)return;
     serial++;queryId=0;busy=false;stamp=key;result=null;next=null;page=0;clearTimeout(timer);
     $('dbRows').replaceChildren();$('dbGames').replaceChildren();text('dbPage','');text('dbTrends','');
-    $('dbShowList').disabled=$('dbTabList').disabled=moves.length<3;
+    $('dbShowList').disabled=$('dbTabList').disabled=moves.length<3&&!Object.values(filters).some(Boolean);
     if(state.history.some((h,j)=>h.color!==1+j%2)||state.turn!==1+moves.length%2){
       fail('仅支持黑先、黑白交替的实战局面');return;
     }
-    if(moves.length<3){openingGuide(moves);return}
+    if(moves.length<3&&!Object.values(filters).some(Boolean)){openingGuide(moves);return}
     const opening=moves.length===3&&classify(moves);
     setNote(atEnd()?describeGame(pinned.game):opening?opening.name+' · 正在读取开局资料…':'正在匹配当前局面…');
     message((opening?opening.name+' · ':'')+'匹配中，可继续落子');
@@ -311,6 +357,7 @@ function setupLive(){
   }
   function receive(d){
     if(!active)return;
+    if(d.type==='choices'){updateChoices(d);return}
     if(d.type==='info'){
       if(d.serial===queryId&&result){
         if(d.error&&!atEnd())setNote('对局资料读取失败，请点“对局”重试');
@@ -347,7 +394,7 @@ function setupLive(){
     }else if(d.type==='game'){
       if(dialog.open&&tab!=='List')return;
       const g=d.game,book=RenLibReader.fromRecord(d.moves.map((i,j)=>({i,color:j%2+1})),1+d.moves.length%2);
-      const note=[g.black+'（黑） vs '+g.white+'（白）',tournament(g),g.round?'轮次 '+g.round:'',g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.rule+' · '+g.opening+' · '+g.result,[g.source,g.eventUrl?'赛事资料来自励精':'',g.id].filter(Boolean).join(' · '),g.comment].filter(Boolean).join('\n');
+      const note=[g.black+'（黑） vs '+g.white+'（白）',tournament(g),g.round?'轮次 '+g.round:'',g.date||[g.start,g.end].filter(Boolean).join(' 至 ')||g.year,g.rule+' · '+g.opening+' · '+g.result,[g.source,g.board?'第 '+g.board+' 谱':g.eventUrl?'赛事资料来自励精':'',g.id].filter(Boolean).join(' · '),g.comment].filter(Boolean).join('\n');
       book.root.comment=book.moveNodes.at(-1).comment=note;book.stats.comments=2;
       pinned={book,game:g,moves:d.moves,origin:hold()};
       dialog.close();state.rule=/^Gomoku/i.test(g.rule)?'standard':'renju';openLibBook(book,g.black+' — '+g.white);
@@ -428,6 +475,7 @@ function setupLive(){
   els.modeSeg.addEventListener('click',e=>{if(active&&e.target.closest('[data-mode]'))closeLive()},true);
   bind('dbExit',closeLive);bind('dbClose',()=>dialog.close());
   dialog.onclose=()=>{if(active&&result){if(!busy)serial++;stats()}};
+  bind('dbFind',()=>{show('Stats');$('dbFilters').open=true});
   bind('dbSummary',()=>{if(!result)refresh(true);show('Stats')});
   bind('dbShowList',()=>{next=null;page=0;show('List')});bind('dbNew',()=>show('Add'));
   for(const t of ['Stats','List','Add'])bind('dbTab'+t,()=>show(t));
@@ -435,11 +483,17 @@ function setupLive(){
   bind('dbAll',()=>{next=null;page=0;list()});
   $('dbStrict').onchange=()=>{pinned=null;refresh(true);draw()};
   $('dbFilterForm').onsubmit=e=>{
-    e.preventDefault();const f=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));
+    e.preventDefault();const f=selection();
     if(f.from&&f.to&&f.from>f.to)return toast('起始年份应早于或等于截止年份');
-    filters=f;pinned=null;refresh(true);draw();
+    const exact=['category','rule','opening'].filter(k=>f[k]);
+    if(choices?.events.includes(f.event))exact.push('event');
+    if(choices?.players.includes(f.player))exact.push('player');
+    if(exact.length)f.exact=exact;
+    if(!Object.values(f).some(Boolean)&&state.history.length<3)f.all=true;
+    filters=f;pinned=null;refresh(true);
+    show(Object.values(f).some(Boolean)||state.history.length>=3?'List':'Stats');draw();
   };
-  bind('dbReset',()=>{$('dbFilterForm').reset();filters={};pinned=null;refresh(true);draw()});
+  bind('dbReset',()=>{form.reset();filters={};pinned=null;refresh(true);show('Stats');lookup();draw()});
   paint.active=()=>active;
   paint.note=()=>note;
   return paint;

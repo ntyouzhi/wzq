@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),zlib=require('zlib')
 const {database,parseMoves,notation,canonical,maps}=require('../scripts/live/core');
 const moves=parseMoves('H8H7G9F9I8G8E10I7J7F7F6H6G7I9G5H9I10E8E7D8F8D6D7H10J5J8G11H5G6K6K7H4H3G12I12L7L10J12E11F10I11H11H13G13J6');
 const bytes=fs.readFileSync('pages-release/live/moves.bin'),db=database(zlib.gunzipSync(bytes));
-assert.ok(db.count>=104194);
+assert.ok(db.count>=110717);
 assert.throws(()=>parseMoves('A1A1'));assert.throws(()=>parseMoves('B16'));
 const data=JSON.parse(zlib.gunzipSync(fs.readFileSync('pages-release/live/games.bin')));
 assert.equal(db.count,data.data.length);
@@ -135,9 +135,32 @@ for(const g of many.games){
   assert.equal(game.game.id,g.id);
   assert.deepEqual([...game.moves].slice(0,6).map((i,j)=>i*2+j%2).sort(),moves.slice(0,6).map((i,j)=>i*2+j%2).sort());
 }
-assert.equal((await run('search',{moves:[0],filters:{},withNames:true})).games.length,0);
+// Historical free openings include valid corner starts, e.g. the Beijing Christmas challenge.
+const corner=await run('search',{moves:[0],filters:{},withNames:true});
+assert.ok(corner.total>=4);
+assert.equal(corner.total,db.search({moves:[0]}).hits.length);
+assert.equal((await run('search',{moves:[0],filters:{category:'世界',from:'1962',to:'1962'},withNames:true})).total,0);
 
 
+ const early=await run('search',{moves:[],filters:{from:'1962',to:'1962',category:'日本',event:'第1期全日本连珠名人战',player:'新井华石'},withNames:true});
+ assert.ok(early.games.some(g=>g.id==='local-lj-6e9e8dac24f678'&&g.sourceUrl.endsWith('mei1ear2.htm')));
+ const additions=data.data.filter(r=>r[0].startsWith('local-lj-'));
+ assert.ok(additions.filter(r=>r[4]<2017).length>=4083);
+ assert.ok(additions.filter(r=>r[4]>=2017).length>=2440);
+ const selection={from:'2017',to:'2017',category:'世界',event:'第15届世界连珠锦标赛'};
+ const choices=await run('choices',{selection});
+ assert.ok(choices.years.includes(2017)&&choices.categories.includes('世界'));
+ assert.ok(choices.events.includes(selection.event));
+ const player=choices.players.find(v=>v.includes('祁观'));
+ const op=choices.openings.find(v=>v.includes('丘月'));
+ assert.ok(player&&op);
+ const scoped=await run('search',{moves:[],filters:{...selection,opening:op,player,exact:['event','player','opening','category']},withNames:true});
+ assert.ok(scoped.total>0);
+ const filtered=await run('page',{offset:0,next:null});
+ assert.ok(filtered.list.some(g=>g.id==='renjunet:71434'));
+ assert.ok(filtered.list.every(g=>g.year===2017&&g.category==='世界'&&g.event===selection.event&&g.opening===op&&[g.black,g.white].includes(player)));
+ assert.match(html,/id="dbFind"/);
+ assert.match(html,/list="livePlayers"/);
  handle=init(admin);
  assert.ok((await run('batch',{lines:[moves,moves]})).errors.length>=2);
  assert.equal((await run('batch',{lines:[[0,1,2,3]]})).errors.length,0);

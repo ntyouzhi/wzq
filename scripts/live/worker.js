@@ -16,7 +16,7 @@ function ready(name){
 const describe=hit=>describeHit(db,meta,hit);
 function filters(f){
   if(!Object.values(f).some(Boolean))return ()=>true;
-  const keys=Object.fromEntries(['player','event','category','rule','opening'].map(a=>[a,f[a]?new Set(meta.text.flatMap((s,i)=>s.toLowerCase().includes(f[a].toLowerCase())?[i]:[])):null]));
+  const keys=Object.fromEntries(['player','event','category','rule','opening'].map(a=>[a,f[a]?new Set(meta.text.flatMap((s,i)=>(f.exact?.includes(a)?(s===f[a]||a==='player'&&s.split(' / ').includes(f[a])):s.toLowerCase().includes(f[a].toLowerCase()))?[i]:[])):null]));
   return k=>{
     const row=meta.data[k],[,b,w,e,y,r,o]=row;
     return (!keys.player||keys.player.has(b)||keys.player.has(w))&&(!keys.event||keys.event.has(e)||keys.event.has(row[14])||keys.event.has(row[15]))&&(!keys.category||keys.category.has(row[13]))&&(!keys.rule||keys.rule.has(r))&&(!keys.opening||keys.opening.has(o))&&(!f.from||y>=+f.from)&&(!f.to||y&&y<=+f.to);
@@ -25,6 +25,23 @@ function filters(f){
 return async({data:q})=>{
   const {serial,type}=q,send=x=>postMessage({serial,type,...x});
   try{
+    if(type==='choices'){
+      await ready('games');
+      const {from,to,category,event}=q.selection,years=new Set(),categories=new Set(),events=new Set(),players=new Set(),openings=new Set(),rules=new Set();
+      const t=meta.text,term=event.toLowerCase(),ordered=items=>[...items].filter(Boolean).sort(new Intl.Collator('zh-CN',{numeric:true}).compare);
+      for(const row of meta.data){
+        const [,b,w,e,y,r,o]=row,c=t[row[13]];
+        if(y)years.add(y);
+        if(from&&y<+from||to&&(!y||y>+to))continue;
+        categories.add(c);
+        if(category&&category!==c)continue;
+        events.add(t[e]);
+        if(term&&![e,row[14],row[15]].some(i=>(t[i]||'').toLowerCase().includes(term)))continue;
+        players.add(t[b]);players.add(t[w]);openings.add(t[o]);rules.add(t[r]);
+      }
+      send({years:[...years].sort((a,b)=>b-a),categories:ordered(categories),events:ordered(events),players:ordered(players),openings:ordered(openings),rules:ordered(rules)});
+      return;
+    }
     if(type==='warm'){
       // Share the in-flight downloads with later searches. Only foreground requests report errors.
       await Promise.allSettled(['openings','moves','games'].map(ready));

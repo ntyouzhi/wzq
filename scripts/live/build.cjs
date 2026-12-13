@@ -4,8 +4,8 @@ const {canonical,parseMoves,database,describeHit}=require('./core');
 const dest='pages-release/live/';
 fs.mkdirSync(dest,{recursive:true});
 const hashes={
-  "moves.bin": "8e592b244f8b76d1428ed6b1ab9a0bcecc719c4c56a52ae4aeaa6b4e4a3d2cbe",
-  "games.bin": "f31d096ea53a22bd473f1a618587c04bf53b8a22be71f5030a4f7ac7bad44eec"
+  "moves.bin": "353715bf1171762a29b302bb4668e889ea44bc33ebd6ff58508017deb0576ea2",
+  "games.bin": "8be86b6286b049d34f883baf1d4e97c45ab2469b2a264f1b086ca1b54486662b"
 };
 function base(name){
   const b=fs.readFileSync('database/base/'+name);
@@ -13,7 +13,7 @@ function base(name){
   return zlib.gunzipSync(b);
 }
 const raw=base('moves.bin'),games=database(raw),{text,data}=JSON.parse(base('games.bin'));
-if(games.count!==104194||data.length!==games.count)throw Error('基础库对局数不符');
+if(games.count!==110717||data.length!==games.count)throw Error('基础库对局数不符');
 const ids=new Map(text.map((s,i)=>[s,i])),chunks=[raw],known=new Set(),keys=new Set(data.map(row=>row[0]));
 const submissions=fs.readdirSync('database/inbox').sort().filter(x=>x.endsWith('.json'));
 if(submissions.length){
