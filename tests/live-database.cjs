@@ -58,7 +58,7 @@ async function run(type,args){
  const moveGate=new Promise(resolve=>releaseMoves=resolve),gameGate=new Promise(resolve=>releaseGames=resolve);
  const messages=[];
  const slow=init(html,path=>path.endsWith('moves.bin')?moveGate:path.endsWith('games.bin')?gameGate:null,m=>messages.push(m));
- const warm=slow({data:{type:'warm',serial:1}});
+ const warm=slow({data:{type:'warm',serial:1,notify:true}});
  const files=['/wzq/live/openings.bin','/wzq/live/moves.bin','/wzq/live/games.bin'];
  assert.deepEqual(requests,files);
  const play=n=>slow({data:{type:'search',serial:n,moves:moves.slice(0,n),filters:{},withNames:true,quick:n===3}});
@@ -70,8 +70,9 @@ async function run(type,args){
  await fourth;
  releaseGames();
  await Promise.all([warm,fifth]);
- assert.deepEqual(messages.map(m=>m.serial),[3,5,5]);
- assert.equal(messages.at(-1).type,'info');
+ assert.equal(messages.find(m=>m.type==='warm').ready,true);
+ assert.deepEqual(messages.filter(m=>m.type!=='warm').map(m=>m.serial),[3,5,5]);
+ assert.equal(messages.filter(m=>m.type!=='warm').at(-1).type,'info');
  assert.deepEqual(requests,files);
  requests.length=0;
  const packed=fs.readFileSync('pages-release/live/openings.bin');

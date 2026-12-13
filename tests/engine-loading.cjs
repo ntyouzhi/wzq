@@ -79,7 +79,7 @@ const pendingOnAbort=(_,opts)=>new Promise((resolve,reject)=>opts.signal.addEven
   ui.toggleEngineLoadPanel(false,true);ui.renderEngineLoad('download','loading',{...info,percent:55});assert.equal(dom.engineLoadPanel.classList.contains('hidden'),true,'updates respect a dismissed panel');
   ui.renderEngineLoad('initializing','loading',{...info,phase:'initializing',percent:100});assert.match(dom.engineStatusBtn.textContent,/初始化/);assert.match(dom.engineLoadStage.textContent,/初始化/);assert.doesNotMatch(dom.engineLoadTitle.textContent,/超级引擎已就绪/);
   ui.renderEngineLoad('awaiting','loading',{...info,phase:'awaiting',percent:100});assert.match(dom.engineStatusBtn.textContent,/待切换/);assert.equal(dom.engineLoadRetry.classList.contains('hidden'),true);
-  ui.renderEngineLoad('ready','nnue',{...info,phase:'ready',activeMode:'nnue',percent:100});assert.equal(dom.engineStatusBtn.textContent,'超级引擎');assert.equal(dom.engineLoadBar.attrs['aria-valuenow'],'100');
+  ui.renderEngineLoad('ready','nnue',{...info,phase:'ready',activeMode:'nnue',percent:100});assert.equal(dom.engineStatusBtn.textContent,'超级引擎已就位');assert.equal(dom.engineLoadBar.attrs['aria-valuenow'],'100');
   ui.toggleEngineLoadPanel(true,true);uiTimers.forEach(fn=>fn());assert.equal(dom.engineLoadPanel.classList.contains('hidden'),false,'manual details remain open after ready');
   ui.renderEngineLoad('failed','inline',{...info,phase:'inline',error:'HTTP 503'});assert.match(dom.engineLoadHint.textContent,/503/);assert.equal(dom.engineStatusBtn.textContent,'轻量引擎');
   console.log('PASS: streaming without length, compressed byte accounting, arrayBuffer fallback, staged startup, duplicate init, stall detection/timeout, network/worker retry isolation, HTTP fallback and timer/URL cleanup');

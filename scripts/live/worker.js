@@ -43,8 +43,8 @@ return async({data:q})=>{
       return;
     }
     if(type==='warm'){
-      // Share the in-flight downloads with later searches. Only foreground requests report errors.
-      await Promise.allSettled(['openings','moves','games'].map(ready));
+      const status=await Promise.allSettled(['openings','moves','games'].map(ready));
+      if(q.notify)send({ready:status.every(item=>item.status==='fulfilled')});
       return;
     }
     if(type==='search'){

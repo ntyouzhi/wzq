@@ -5,7 +5,9 @@ module.exports=html=>{
   const decoder=core.slice(core.indexOf(' function payload('),core.indexOf(' function metadata('));
   if(!decoder.includes('function row('))throw Error('RenLib decoder unavailable');
   const tools="const RenLibCoreForLesson=(()=>{const fail=m=>{throw Error(m)};"+decoder+";return {row,payload,text,failSource:'const fail=m=>{throw Error(m)};'};})();";
-  const page=read('classroom.html').replace('/* LESSON_CONTROLS */',()=>[tools,read('lib.js'),read('controls.js')].join('\n'));
+  const grid=html.match(/<div class="transformGrid"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  if(!grid||grid.match(/data-transform=/g)?.length!==9)throw Error('Missing transform controls');
+  const page=read('classroom.html').replace('<!-- TRANSFORM_BUTTONS -->',grid.replaceAll('data-transform=', 'data-xf=')).replace('/* LESSON_CONTROLS */',()=>[tools,read('lib.js'),read('controls.js')].join('\n'));
   for(const [,js] of page.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(js);
   const source=Buffer.from(page).toString('base64');
   return html.replace(/<!-- CLASSROOM -->[\s\S]*?<!-- END_CLASSROOM -->/,()=>`<!-- CLASSROOM -->

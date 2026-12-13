@@ -5,7 +5,7 @@ function make(){
  const h=harness(),c=h.c;Object.assign(c.state,{thinkMs:3000,maxDepth:64,scanCount:8,scanFormat:'score',hashMB:64,nodeLimit:0,caution:1,threads:4,ponderEnabled:false});
  c.navigator={hardwareConcurrency:16,maxTouchPoints:0};c.document.addEventListener=(type,fn)=>{h.events['document:'+type]=fn;};
  c.localStorage={values:{},setItem(k,v){this.values[k]=String(v);}};
- vm.runInContext(part('  function threadLimit()','  const scanBtnEl')+part("  ['difficultyRange','thinkRange'","  $('posCode').addEventListener('input'"),c);
+ vm.runInContext(part('  function threadLimit()','  const scanBtnEl')+part("  ['difficultyRange','thinkRange'","  $('stepBtn').addEventListener"),c);
  return h;
 }
 (async()=>{

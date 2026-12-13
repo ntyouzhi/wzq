@@ -12,6 +12,17 @@
     const main=boardArea.getBoundingClientRect(),aside=boardArea.querySelector('aside').getBoundingClientRect();
     return {width:stage.clientWidth,height:stage.clientHeight,gap:Math.max(0,aside.left-main.left-stage.clientWidth),stacked:aside.left<main.left+stage.clientWidth-1};
   };
+  window.mapLessonPoint=(kind,x,y)=>positionTransforms[kind==='rotateBack'?'rotate':displayTransformKind(kind)].map(x,y);
+  window.saveLessonBlob=(blob,name)=>{
+    const link=document.createElement('a'),url=URL.createObjectURL(blob);
+    link.download=name;link.href=url;document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  };
+  window.lessonFile=(seq,turn,format)=>{
+    const raw=code(seq,turn),position=parsePositionCode(raw);
+    if(format==='lib')return RenLibReader.serialize(RenLibReader.fromRecord(position.history,position.turn));
+    return raw;
+  };
   window.paintLessonLabel=paintMoveLabel;
   window.paintLessonBoard=(ctx,size,stones,flip)=>{
     const pad=Math.round(size*.062),cell=(size-pad*2)/(N-1),grid={size,pad,cell};

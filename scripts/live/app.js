@@ -65,18 +65,19 @@ function setupLive(){
 
   function fallback(){
     worker?.terminate();worker=null;
-    if(!active)return;
     local=createSearch(sourceBase,receive);
+    if(warmed)local({data:{type:'warm',serial:0,notify:true}});
+    if(!active)return;
     if($('dbFilters').open)lookup();
-    if(pending?.type==='warm'){local({data:pending});return}
     if(!pending||pending.type!=='search'){refresh(true);return}
     local({data:pending});
   }
   function ask(type,args={}){
-    pending={type,serial:++serial,...args};
+    const request=type==='warm'?{type,serial:0,notify:true}:{type,serial:++serial,...args};
+    if(type!=='warm')pending=request;
     if(type==='search')queryId=serial;
-    if(type!=='advance'&&type!=='previous'&&busy){busy=false;controls()}
-    if(local){local({data:pending});return}
+    if(type!=='warm'&&type!=='advance'&&type!=='previous'&&busy){busy=false;controls()}
+    if(local){local({data:request});return}
     try{
       if(!worker){
         // Inherit the document's isolation policy, even on a static host.
@@ -86,10 +87,19 @@ function setupLive(){
         worker.onmessage=({data})=>receive(data);
         worker.onerror=e=>{e.preventDefault();fallback()};
       }
-      worker.postMessage(pending);
+      worker.postMessage(request);
     }catch{fallback()}
   }
 
+  const badge=$('dbStatus');
+  function warm(){
+    if(warmed)return;
+    warmed=true;badge.dataset.phase='loading';badge.textContent='谱库后台载入中…';
+    ask('warm');
+  }
+  badge.onclick=()=>{if(!warmed)warm()};
+  // The engine starts first. Opening the library immediately skips this delay.
+  setTimeout(warm,650);
   // Keep the research tree, local-library context and unsaved input separate.
   let study=null,browse=null,pinned=null,note='',busy=false,queryId=0;
   const comment=$('libComment');
@@ -98,8 +108,29 @@ function setupLive(){
   nav.innerHTML='<button id="liveBack">到上一分叉</button><button id="livePrev">上一步</button><button id="liveNext">下一步</button><button id="liveJump" title="沿已选路线或唯一续着走到下一分叉或终局（End）">到下一分叉</button>';
   $('replayPanel').append(nav);
   const help=document.createElement('div');
-  help.id='liveHelp';help.innerHTML='<button id="liveHome">开头</button><span id="liveHint"></span><button id="liveImport" title="从对战研究复制当前盘面，不改动原棋谱">带入研究局面</button>';
+  help.id='liveHelp';help.innerHTML='<button id="liveHome">开头</button><span id="liveHint"></span>';
   $('replayPanel').after(help);
+  const sendStudy=button('带入研究 →',transfer),restoreStudy=button('返回原研究局面',restorePrior);
+  sendStudy.id='liveImport';restoreStudy.id='priorStudy';restoreStudy.hidden=true;
+  help.after(sendStudy,restoreStudy);
+  let prior=null;
+  function transfer(){
+    if(!active||!state.history.length||routePreview)return;
+    const code='WZQ1:'+state.history.map(m=>(m.color===BLACK?'b':'w')+m.i%N+','+Math.floor(m.i/N)).join(';')+':'+(state.turn===BLACK?'b':'w');
+    const rule=state.rule,numbers=state.showNumbers;
+    closeLive();
+    prior=hold();
+    restoreStudy.hidden=false;
+    state.aiMask=0;state.rule=state.pveRule=rule;state.showNumbers=numbers;
+    state.score={...state.score};clearBackup=null;researchSnapshot=null;libView='comment';
+    loadPositionFromCode(code);layout();draw();savePositionNow();
+    toast('已带入研究 · 第 '+state.history.length+' 手');
+  }
+  function restorePrior(){
+    if(!prior||active)return;
+    cancelAIWork();resetAnalyzer();resume(prior);prior=null;restoreStudy.hidden=true;
+    layout();draw();savePositionNow();
+  }
   const matches=node('div','');matches.id='liveMatches';comment.after(matches);
   const back=button('返回原局面',()=>{
     const origin=pinned.origin;
@@ -124,10 +155,10 @@ function setupLive(){
     cancelAIWork();resetAnalyzer();savePositionNow();study=hold();
     localTreeRequest++;localTreeBusy=false;localGameContext=null;localTreeContext=null;
     active=true;bar.hidden=false;document.body.classList.add('liveMode');
-    if(!warmed){warmed=true;ask('warm')}
+    warm();
     $('renjuOnline').setAttribute('aria-pressed','true');
     comment.readOnly=true;comment.placeholder='实战对局信息';comment.setAttribute('aria-label','当前分支的实战对局');
-    $('liveImport').disabled=!study.position.history.length;
+    sendStudy.disabled=true;
     if(browse)resume(browse);
     else{
       researchSnapshot=null;clearBackup=null;state.score={black:0,white:0};state.aiMask=0;
@@ -221,10 +252,10 @@ function setupLive(){
     $('liveBack').disabled=locked||!n||!result;
     $('liveJump').disabled=locked||!canAdvance();
     back.hidden=!selected();back.disabled=locked;
-    $('liveImport').hidden=!!selected();
+    sendStudy.disabled=!n||locked;
     const count=result?.rows.filter(r=>r.i>=0).length;
     text('liveHint',busy?'正在查找分叉':result?.guide?result.hint:atEnd()?'已到终局':!result?'可继续落子':!result.total?'无匹配实战':!count?'已到终局':one?'唯一续着 · 可直达分叉或终局':count+(canAdvance()?' 种续着 · 可沿原谱前进':' 种续着 · 点棋盘选择'));
-    text('compactPlayLabel','实战棋谱');
+    text('compactPlayLabel','谱库');
     if(!state.over)els.status.textContent=atEnd()||result?.total&&!count?'实战终局 · 共 '+n+' 手':(result?.guide?'选择开局':game?'实战回放':'实战检索')+' · '+(state.turn===BLACK?'黑':'白')+'方第 '+(n+1)+' 手';
   }
   function step(){
@@ -266,11 +297,7 @@ function setupLive(){
   bind('liveHome',()=>jumpReplay(0));
   bind('livePrev',()=>jumpReplay(state.history.length-1));
   bind('liveNext',step);bind('liveJump',advance);
-  bind('liveImport',()=>{
-    const h=study.position.history;
-    if(h.some((m,i)=>m.color!==i%2+1)||study.position.turn!==h.length%2+1)return toast('仅可带入黑先交替的局面');
-    pinned=null;libView='comment';loadPositionFromCode(h.map(m=>pt(m.i)).join(''));
-  });
+
   document.addEventListener('keydown',e=>{
     if(!active||dialog.open||e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||
        e.target.closest('input,textarea,select,[contenteditable="true"]')||document.querySelector('dialog[open]')||
@@ -356,6 +383,11 @@ function setupLive(){
     else if(result)stats();
   }
   function receive(d){
+    if(d.type==='warm'){
+      warmed=!!d.ready;badge.dataset.phase=warmed?'ready':'error';
+      badge.textContent=warmed?'谱库已就位':'谱库未就位 · 重试';
+      badge.title=warmed?'棋谱、开局和对局资料已载入':'点击重新载入谱库';return;
+    }
     if(!active)return;
     if(d.type==='choices'){updateChoices(d);return}
     if(d.type==='info'){

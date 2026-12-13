@@ -207,12 +207,33 @@
     .ctrl .btn.mini{min-width:23px}
     .meta{grid-template-columns:minmax(0,1fr)}
   }
-  @container (min-width:550px){
-    .details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-    .subs-panel,.reclog-panel{grid-column:2;grid-row:1/4}
-    .reclog-panel{height:100%;min-height:250px}
-    .meta{grid-template-columns:minmax(0,1fr)}
+  @container (min-width:550px){.meta{grid-template-columns:minmax(0,1fr)}}
+  #lessonBoardTools{padding:14px;gap:7px;flex:none;color:#33443f;border-radius:14px}
+  #lessonBoardTools h2{font-size:16px;margin:0;font-weight:700}
+  #lessonBoardTools p,.viewStatus{margin:0;font-size:12px;color:#74817c;line-height:1.5}
+  .viewStatus{display:flex;justify-content:space-between}
+  .lessonGrid,.toolLine,.saveRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #lessonBoardTools button{background:#f5f9f6;color:#375c50;border:1px solid #dce5df;border-radius:9px;font-size:13px;padding:6px 2px;line-height:1.35}
+  .lessonGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:53px;gap:2px}
+  .lessonGrid b{font:22px/1.05 system-ui}
+  .toolLine button{min-height:33px}
+  #lessonBoardTools button.on{background:#e4f1e8;border-color:#bddac8}
+  #lessonBoardTools button:hover:not(:disabled){border-color:#86b69d;background:#e6f1eb}
+  #lessonBoardTools button:disabled{opacity:.4;cursor:default}
+  #lessonBoardTools .saveRow{grid-template-columns:1fr 1fr;margin-top:4px;padding-top:9px;border-top:1px solid #e4eae6}
+  #lessonBoardTools .saveRow button{color:#126950;font-weight:600}
+  @container(max-width:380px){#lessonBoardTools{padding:9px;gap:5px}#lessonBoardTools button{font-size:11px}.lessonGrid b{font-size:19px}.lessonGrid button{min-height:46px}}
+  .lessonLower .details{min-width:0;align-items:stretch}
+  #lessonBoardTools h2{display:flex;align-items:center;justify-content:space-between}
+  #lessonBoardTools #toggleViewTools{display:none;background:none;border:0;font-size:12px;padding:0}
+  @container(max-width:549px){
+    #lessonBoardTools #toggleViewTools{display:inline-block}
+    #lessonBoardTools.folded>:not(h2){display:none}
+    #lessonBoardTools.folded{padding:8px 11px}
+    #lessonBoardTools.folded h2{font-size:13px}
   }
+  .lessonLower{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;flex:none}
+  @container(min-width:550px){.lessonLower{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -251,15 +272,27 @@
         </div>
         <button class="btn mini" id="btnFirst" title="到第一手">首</button>
         <button class="btn mini" id="btnLast" title="到最后一手">末</button>
-        <button class="btn mini" id="btnFlip" title="翻转棋盘">翻</button>
-        <button class="btn mini on" id="btnNum" title="显示手数编号">号</button>
-        <button class="btn mini on" id="btnSound" title="落子音效">音</button>
 
         <div class="track" id="track" title="进度条"><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
         <span class="pill hidden"><b id="handNow">0</b>/<b id="handAll">0</b></span>
         <span class="pill hidden"><b id="clockNow">00:00</b></span>
         <span class="sub" id="playFile">未载入</span>
       </div>
+    <div class="lessonLower">
+    <div class="panel" id="lessonBoardTools">
+      <h2>盘面变换<button id="toggleViewTools" aria-expanded="true">收起</button></h2>
+      <div class="toolLine">
+        <button id="shotBtn" aria-label="截图保存" title="截图保存">📷</button>
+        <button id="btnSound" aria-label="落子音效开关" title="落子音效开关">🔊</button>
+        <button id="btnNum" class="on" title="显示序号">序号</button>
+      </div>
+      <p id="viewScope">棋子与标记同步变换，原课件保持不变。</p>
+      <div class="viewStatus"><span id="viewCount"></span><span>平移每次一格</span></div>
+      <div class="lessonGrid"><!-- TRANSFORM_BUTTONS --></div>
+      <p>到达边界时禁用对应方向。</p>
+      <button id="undoView" disabled>撤销变换</button>
+      <div class="saveRow"><button data-file="wzq" title="将当前局面保存为 WZQ">保存 WZQ</button><button data-file="lib" title="将当前局面保存为 LIB">保存 LIB</button></div>
+    </div>
     <div class="details">
       <div class="panel">
         <div class="panel-h">课程信息<span class="sub" id="infoHint">载入后显示</span></div>
@@ -294,6 +327,7 @@
 
     </div>
     </div>
+    </div>
   </section>
 
   <!-- 录制 -->
@@ -325,8 +359,6 @@
           <div class="grow"></div>
           <button class="btn" id="btnUndo" title="右键棋盘也可悔棋">悔棋</button>
           <button class="btn" id="btnClear">清盘</button>
-          <button class="btn" id="btnFlipRec">翻</button>
-          <button class="btn on" id="btnNumRec">号</button>
 
         </div>
         <div class="ctrl-row" style="margin-top:6px">
@@ -348,6 +380,7 @@
           <button class="btn" id="btnClearMark" title="清除全部标记">清标记</button>
         </div>
       </div>
+    <div class="lessonLower">
     <div class="details">
       <div class="panel">
         <div class="panel-h">课程信息</div>
@@ -401,6 +434,7 @@
         <div class="panel reclog-panel">
       <div class="panel-h">录制记录<span class="sub" id="recCount"></span></div>
       <div class="evlist" id="recList"><div class="empty">还没有内容</div></div>
+    </div>
     </div>
     </div>
     </div>
@@ -783,7 +817,8 @@ function drawBoard(cv, st, opts){
   const pad = Math.round(W*0.062);
   const cell = (W - pad*2) / 14;
   const r = cell*0.44;
-  const flip = !!opts.flip;
+  if(cv.id===(recording()?'boardRec':'boardPlay'))syncViewTools(st);
+  const flip = false;
   // 横坐标 A–O 自左向右；纵坐标 1–15 自下向上
   const bx = x => pad + (flip ? 14-x : x)*cell;
   const by = y => pad + (flip ? y : 14-y)*cell;
@@ -885,6 +920,7 @@ const player = {
   _chatIdx:-2, _evPtr:-1,
 
   load(data, name){
+    this.viewSteps=[];
     this.data = data;
     this.events = data.events;
     this.chats = data.chats;
@@ -1064,7 +1100,7 @@ const player = {
 
   paint(){
     fitCanvas($('#boardPlay'));
-    drawBoard($('#boardPlay'), this.st, {flip:this.flip, numbers:this.numbers});
+    drawBoard($('#boardPlay'), playView(), {numbers:this.numbers});
   },
 
   syncUI(force){
@@ -1231,7 +1267,7 @@ function recDropMarks(t){
 function recClear(){
   const t = recNow();
   recDropMarks(t);
-  rec.events.push({ t, type:'204' });
+  rec.viewSteps=[];closeLib();rec.events.push({ t, type:'204' });
   rec.st.moves = []; rec.st.pos = 0;
   recBoardRebuild(); recRepaint();
 }
@@ -1278,8 +1314,7 @@ function recPointFromEvent(e){
   const W = r.width, pad = Math.round(W*0.062), cell = (W - pad*2)/14;
   let x = Math.round((e.clientX - r.left - pad)/cell);
   let y = Math.round((e.clientY - r.top - pad)/cell);
-  if (rec.flip) x = 14-x;
-  y = rec.flip ? y : 14-y;
+  y = 14-y;
   if (x < 0 || x > 14 || y < 0 || y > 14) return null;
   return {x, y};
 }
@@ -1428,6 +1463,8 @@ function switchView(to){
   setRecording(to==='rec');
   $('#viewPlay').classList.toggle('on', to === 'play');
   $('#viewRec').classList.toggle('on', to === 'rec');
+  $(to==='rec'?'#viewRec .lessonLower':'#viewPlay .lessonLower').prepend($('#lessonBoardTools'));
+  $('#btnNum').classList.toggle('on',to==='rec'?rec.numbers:player.numbers);
   $('#tabPlay').classList.toggle('on', to === 'play');
   $('#tabRec').classList.toggle('on', to === 'rec');
   // 同一帧内完成尺寸计算与重绘，避免棋盘闪动
@@ -1438,6 +1475,7 @@ function switchView(to){
 }
 function fitAll(){
   const root=document.documentElement,slot=parent.lessonLayout();
+  if(!viewToolsTouched)foldViewTools(slot.stacked&&!document.fullscreenElement);
   const full=!!document.fullscreenElement;
   const narrow=full?innerWidth<=580:slot.stacked;
   root.classList.toggle('stacked',narrow);
@@ -1490,18 +1528,6 @@ $('#speedRange').addEventListener('input', e=>{
 });
 $('#btnFirst').addEventListener('click', ()=>{ player.pause(); player.seek(0); });
 $('#btnLast').addEventListener('click', ()=>{ player.pause(); player.seek(player.duration); });
-$('#btnFlip').addEventListener('click', ()=>{ player.flip = !player.flip; player.paint(); });
-$('#btnNum').addEventListener('click', ()=>{
-  player.numbers = !player.numbers;
-  $('#btnNum').classList.toggle('on', player.numbers);
-  player.paint();
-});
-$('#btnFlipRec').addEventListener('click', ()=>{ rec.flip = !rec.flip; recRepaint(); });
-$('#btnNumRec').addEventListener('click', ()=>{
-  rec.numbers = !rec.numbers;
-  $('#btnNumRec').classList.toggle('on', rec.numbers);
-  recRepaint();
-});
 $('#onlyTeacher').addEventListener('change', ()=>{
   player.rebuildChatView();
   player.syncUI(true);
@@ -1628,7 +1654,7 @@ document.addEventListener('fullscreenchange', ()=>{
 });
 $('#btnSound').addEventListener('click', ()=>{
   soundOn = !soundOn;
-  $('#btnSound').classList.toggle('on', soundOn);
+  $('#btnSound').textContent=soundOn?'🔊':'🔇';
   toast(soundOn ? '落子音效已开' : '落子音效已关');
 });
 
@@ -1650,7 +1676,7 @@ function loadDraft(silent){
     $('#recName').value = d.name || '';
     $('#recTeacher').value = d.teacher || '爱五子棋';
     $('#recDate').value = d.date || ymd();
-    rec.events = d.events || [];
+    rec.viewSteps=[];rec.events = d.events || [];
     rec.markSeq = d.markSeq || 1;
     closeLib();
     rec.t0 = Date.now()-1000*(rec.events.at(-1)?.t||0);
@@ -1666,7 +1692,7 @@ function loadDraft(silent){
         rec.turn=e.turn??(e.seq.length%2);
       }else if (e.type === '202'){
         rec.st.moves.length=rec.st.pos;
-        rec.st.moves.push({x:e.x,y:e.y,color:e.color}); rec.st.pos = rec.st.moves.length; rec.turn = e.color===0?1:0;
+        rec.st.moves.push({x:e.x,y:e.y,color:e.color}); rec.st.pos = rec.st.moves.length; rec.turn = e.turn??(e.color===0?1:0);
       } else if (e.type === '203'){
         if (rec.st.pos > 0){ rec.st.pos--; const u = rec.st.moves[rec.st.pos]; if (u) rec.turn = u.color; }
       } else if (e.type === '204'){
